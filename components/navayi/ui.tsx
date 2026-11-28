@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Animated,
   Pressable,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -86,8 +87,8 @@ export function AmbientBackdrop({
   useEffect(() => {
     const animation = Animated.loop(
       Animated.sequence([
-        Animated.timing(glow, { toValue: 1, duration: 3200, useNativeDriver: true }),
-        Animated.timing(glow, { toValue: 0.82, duration: 3200, useNativeDriver: true }),
+        Animated.timing(glow, { toValue: 1, duration: 3200, useNativeDriver: Platform.OS !== "web" }),
+        Animated.timing(glow, { toValue: 0.82, duration: 3200, useNativeDriver: Platform.OS !== "web" }),
       ]),
     );
     animation.start();
@@ -308,8 +309,8 @@ export function LivingLight({ accent = "lavender", progress = 0.22, compact = fa
   const scale = useMemo(() => new Animated.Value(0.95), []);
   useEffect(() => {
     const animation = Animated.loop(Animated.sequence([
-      Animated.timing(scale, { toValue: 1.08, duration: 2500, useNativeDriver: true }),
-      Animated.timing(scale, { toValue: 0.95, duration: 2500, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1.08, duration: 2500, useNativeDriver: Platform.OS !== "web" }),
+      Animated.timing(scale, { toValue: 0.95, duration: 2500, useNativeDriver: Platform.OS !== "web" }),
     ]));
     animation.start();
     return () => animation.stop();
@@ -325,6 +326,7 @@ export function LivingLight({ accent = "lavender", progress = 0.22, compact = fa
 
 export function MiniPlayer({ title = "Moonlit Harbor", subtitle = "Warm voice · 08:24", onPress }: { title?: string; subtitle?: string; onPress?: () => void }) {
   const router = useRouter();
+  const [playing, setPlaying] = useState(true);
   const handlePress = onPress ?? (() => router.push("/player"));
   return (
     <Pressable onPress={handlePress} style={({ pressed }) => [localStyles.miniPlayer, pressed && { opacity: 0.82 }]}> 
@@ -333,7 +335,7 @@ export function MiniPlayer({ title = "Moonlit Harbor", subtitle = "Warm voice ·
         <Text numberOfLines={1} style={localStyles.miniTitle}>{title}</Text>
         <Text style={localStyles.miniMeta}>{subtitle}</Text>
       </View>
-      <IconButton icon="pause" size={36} filled label="Pause" />
+      <IconButton icon={playing ? "pause" : "play"} size={36} filled label={playing ? "Pause" : "Play"} onPress={() => setPlaying((value) => !value)} />
     </Pressable>
   );
 }

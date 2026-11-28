@@ -49,8 +49,10 @@ export const AUDIO_ITEMS: AudioItem[] = [
 
 export const CATEGORIES = [
   { title: "Sleep stories", subtitle: "6–10 minute journeys", icon: "moon-outline" as IconName, accent: "lavender" as Accent },
+  { title: "Relaxation", subtitle: "Slow the room down", icon: "water-outline" as IconName, accent: "teal" as Accent },
   { title: "Nature sounds", subtitle: "Rain, water, forest", icon: "leaf-outline" as IconName, accent: "teal" as Accent },
   { title: "Narrations", subtitle: "Voices with a point of view", icon: "book-outline" as IconName, accent: "warm" as Accent },
+  { title: "Ambient soundscapes", subtitle: "Music, air and space", icon: "musical-notes-outline" as IconName, accent: "blue" as Accent },
   { title: "Focus spaces", subtitle: "Ambient, slow and clear", icon: "radio-outline" as IconName, accent: "blue" as Accent },
   { title: "Smart Discovery", subtitle: "Popular, then personal", icon: "sparkles-outline" as IconName, accent: "gold" as Accent },
 ];

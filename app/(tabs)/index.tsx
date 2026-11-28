@@ -21,6 +21,13 @@ import {
 export default function HomeScreen() {
   const router = useRouter();
   const [selectedMood, setSelectedMood] = useState(MOODS[0]);
+  const moodRoutes: Record<string, "/sleep" | "/player" | "/explore" | "/voice"> = {
+    "Sleep deeply": "/sleep",
+    Unwind: "/player",
+    Focus: "/explore",
+    "Feel close": "/voice",
+    Explore: "/explore",
+  };
   return (
     <NavayiScreen>
       <View style={[styles.between, { marginBottom: 24 }]}> 
@@ -38,7 +45,7 @@ export default function HomeScreen() {
             <Pill accent={selectedMood.accent} icon={selectedMood.icon}>For your {selectedMood.label.toLowerCase()}</Pill>
             <Text style={homeStyles.heroTitle}>{selectedMood.prompt}</Text>
             <Text style={homeStyles.heroBody}>Curated around your mood, not a playlist.</Text>
-            <Pressable onPress={() => router.push("/sleep")} style={({ pressed }) => [homeStyles.heroCta, pressed && { opacity: 0.7 }]}> 
+            <Pressable onPress={() => router.push(moodRoutes[selectedMood.label])} style={({ pressed }) => [homeStyles.heroCta, pressed && { opacity: 0.7 }]}> 
               <Text style={homeStyles.heroCtaText}>Enter this space</Text>
               <Ionicons name="arrow-forward" size={16} color={COLORS.ink} />
             </Pressable>
@@ -51,6 +58,12 @@ export default function HomeScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 18 }}>
         {MOODS.map((mood) => <MoodOrb key={mood.label} mood={mood} selected={mood.label === selectedMood.label} onPress={() => setSelectedMood(mood)} />)}
       </ScrollView>
+
+      <View style={homeStyles.quickGrid}>
+        <QuickPath icon="moon-outline" title="Sleep" subtitle="Stories & timers" accent="lavender" onPress={() => router.push("/sleep")} />
+        <QuickPath icon="mic-outline" title="Voice" subtitle="A private moment" accent="warm" onPress={() => router.push("/voice")} />
+        <QuickPath icon="compass-outline" title="Explore" subtitle="Find a new realm" accent="teal" onPress={() => router.push("/explore")} />
+      </View>
 
       <SectionHeader title="Continue listening" action="See all" onAction={() => router.push("/player")} />
       <Pressable onPress={() => router.push("/player")} style={({ pressed }) => [homeStyles.continueCard, pressed && { opacity: 0.8 }]}> 
@@ -95,4 +108,13 @@ const homeStyles = StyleSheet.create({
   progressFill: { height: 4, borderRadius: 3, backgroundColor: COLORS.lavender },
   dailyCard: { borderRadius: 23, padding: 18, backgroundColor: `${COLORS.gold}10`, borderWidth: 1, borderColor: `${COLORS.gold}35` },
   dailyTitle: { color: COLORS.text, fontSize: 18, fontWeight: "800", marginTop: 5 },
+  quickGrid: { flexDirection: "row", gap: 8, marginTop: 18 },
+  quickPath: { flex: 1, minHeight: 82, borderRadius: 18, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surface, padding: 11 },
+  quickIcon: { width: 28, height: 28, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 7 },
+  quickTitle: { color: COLORS.text, fontSize: 12, fontWeight: "800" },
+  quickSubtitle: { color: COLORS.muted, fontSize: 10, marginTop: 3 },
 });
+
+function QuickPath({ icon, title, subtitle, accent, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; subtitle: string; accent: "lavender" | "warm" | "teal"; onPress: () => void }) {
+  return <Pressable onPress={onPress} style={({ pressed }) => [homeStyles.quickPath, pressed && { opacity: 0.72 }]}><View style={[homeStyles.quickIcon, { backgroundColor: `${COLORS[accent]}1B` }]}><Ionicons name={icon} size={16} color={COLORS[accent]} /></View><Text style={homeStyles.quickTitle}>{title}</Text><Text style={homeStyles.quickSubtitle}>{subtitle}</Text></Pressable>;
+}

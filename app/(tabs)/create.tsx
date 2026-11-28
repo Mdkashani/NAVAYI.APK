@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AMBIENCES, COLORS, NARRATORS } from "@/constants/navayi";
+import { addCreated } from "@/constants/navayi-state";
 import { AmbientBackdrop, IconButton, InfoBanner, NavayiScreen, Pill, PrimaryButton, styles } from "@/components/navayi/ui";
 
 const EXPERIENCE_TYPES = [
@@ -19,7 +20,14 @@ export default function CreateScreen() {
   const [experience, setExperience] = useState(EXPERIENCE_TYPES[0]);
   const [narrator, setNarrator] = useState(NARRATORS[0]);
   const [selectedAmbience, setSelectedAmbience] = useState<string[]>(["Rain"]);
+  const [intensity, setIntensity] = useState(0.63);
+  const [previewPlaying, setPreviewPlaying] = useState(false);
   const toggleAmbience = (name: string) => setSelectedAmbience((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
+  const handleCreate = () => {
+    const title = experience.title === "Sleep story" ? "A Room Made of Rain" : experience.title;
+    addCreated({ id: `${Date.now()}`, createdAt: "just now", title, subtitle: `${narrator.name} · ${narrator.detail}`, duration: "08:00", icon: experience.icon, accent: experience.accent, type: experience.title });
+    router.push({ pathname: "/player", params: { title } });
+  };
 
   return (
     <NavayiScreen>
@@ -30,13 +38,13 @@ export default function CreateScreen() {
       {step === 1 && <>
         <Text style={createStyles.prompt}>What would you like to create?</Text>
         <Text style={styles.body}>Start with a feeling or a format. You can shape every detail next.</Text>
-        <View style={{ marginTop: 21 }}>{EXPERIENCE_TYPES.map((item) => <Pressable key={item.title} onPress={() => setExperience(item)} style={({ pressed }) => [createStyles.choice, item.title === experience.title && createStyles.choiceSelected, pressed && { opacity: 0.75 }]}> <View style={[createStyles.choiceIcon, { backgroundColor: `${COLORS[item.accent]}18` }]}><Ionicons name={item.icon} size={21} color={COLORS[item.accent]} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={createStyles.choiceTitle}>{item.title}</Text><Text style={styles.tiny}>{item.subtitle}</Text></View>{item.title === experience.title ? <Ionicons name="checkmark-circle" size={22} color={COLORS.lavender} /> : <Ionicons name="ellipse-outline" size={21} color={COLORS.dim} />}</Pressable>)}</View>
+        <View style={{ marginTop: 21 }}>{EXPERIENCE_TYPES.map((item) => <Pressable key={item.title} onPress={() => setExperience(item)} style={({ pressed }) => [createStyles.choice, item.title === experience.title && createStyles.choiceSelected, pressed && { opacity: 0.75 }]}><View style={[createStyles.choiceIcon, { backgroundColor: `${COLORS[item.accent]}18` }]}><Ionicons name={item.icon} size={21} color={COLORS[item.accent]} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={createStyles.choiceTitle}>{item.title}</Text><Text style={styles.tiny}>{item.subtitle}</Text></View>{item.title === experience.title ? <Ionicons name="checkmark-circle" size={22} color={COLORS.lavender} /> : <Ionicons name="ellipse-outline" size={21} color={COLORS.dim} />}</Pressable>)}</View>
       </>}
 
       {step === 2 && <>
         <Text style={createStyles.prompt}>Choose a voice.</Text>
         <Text style={styles.body}>Preview the feeling of a narrator before you invite them into your experience.</Text>
-        <View style={{ marginTop: 21 }}>{NARRATORS.map((item) => <Pressable key={item.name} onPress={() => setNarrator(item)} style={({ pressed }) => [createStyles.voiceCard, item.name === narrator.name && createStyles.choiceSelected, pressed && { opacity: 0.75 }]}> <View style={[createStyles.voiceAvatar, { backgroundColor: `${COLORS[item.accent]}1F` }]}><Ionicons name={item.icon} size={21} color={COLORS[item.accent]} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={createStyles.choiceTitle}>{item.name}</Text><Text style={styles.tiny}>{item.detail}</Text></View><IconButton icon="play" size={36} label={`Preview ${item.name}`} onPress={() => setNarrator(item)} /></Pressable>)}</View>
+        <View style={{ marginTop: 21 }}>{NARRATORS.map((item) => <Pressable key={item.name} onPress={() => setNarrator(item)} style={({ pressed }) => [createStyles.voiceCard, item.name === narrator.name && createStyles.choiceSelected, pressed && { opacity: 0.75 }]}><View style={[createStyles.voiceAvatar, { backgroundColor: `${COLORS[item.accent]}1F` }]}><Ionicons name={item.icon} size={21} color={COLORS[item.accent]} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={createStyles.choiceTitle}>{item.name}</Text><Text style={styles.tiny}>{item.detail}</Text></View><IconButton icon="play" size={36} label={`Preview ${item.name}`} onPress={() => setNarrator(item)} /></Pressable>)}</View>
         <InfoBanner icon="mic-outline" title="A voice is more than a setting." body="NAVAYI keeps this choice visible so the experience always feels intentional." accent="lavender" />
       </>}
 
@@ -45,7 +53,7 @@ export default function CreateScreen() {
         <Text style={styles.body}>Choose the sounds that should hold the voice. You can tune them later in the player.</Text>
         <AmbientBackdrop accent="teal" secondary="blue" style={createStyles.atmosphere}>
           <View style={styles.between}><View><Pill accent="teal">YOUR MIX</Pill><Text style={createStyles.atmosphereTitle}>{selectedAmbience.length ? selectedAmbience.join(" + ") : "Voice only"}</Text></View><Ionicons name="options-outline" size={23} color={COLORS.teal} /></View>
-          <View style={createStyles.fakeSlider}><View style={[createStyles.fakeSliderFill, { width: "63%" }]} /></View><View style={styles.between}><Text style={styles.tiny}>Soft</Text><Text style={styles.tiny}>Present</Text></View>
+          <Pressable onPress={() => setIntensity((value) => value > 0.8 ? 0.25 : value + 0.18)} style={createStyles.fakeSlider}><View style={[createStyles.fakeSliderFill, { width: `${intensity * 100}%` }]} /></Pressable><View style={styles.between}><Text style={styles.tiny}>Soft</Text><Text style={styles.tiny}>{Math.round(intensity * 100)}% present</Text></View>
         </AmbientBackdrop>
         <View style={createStyles.ambienceGrid}>{AMBIENCES.map((item) => <Pressable key={item.name} onPress={() => toggleAmbience(item.name)} style={[createStyles.ambienceChip, selectedAmbience.includes(item.name) && { borderColor: COLORS[item.accent], backgroundColor: `${COLORS[item.accent]}16` }]}><Ionicons name={item.icon} size={19} color={selectedAmbience.includes(item.name) ? COLORS[item.accent] : COLORS.muted} /><Text style={[createStyles.ambienceText, selectedAmbience.includes(item.name) && { color: COLORS.text }]}>{item.name}</Text>{selectedAmbience.includes(item.name) && <Ionicons name="checkmark" size={15} color={COLORS[item.accent]} />}</Pressable>)}</View>
       </>}
@@ -53,13 +61,13 @@ export default function CreateScreen() {
       {step === 4 && <>
         <Text style={createStyles.prompt}>Your space is ready.</Text>
         <Text style={styles.body}>Take one last look before NAVAYI shapes the first version of your experience.</Text>
-        <View style={createStyles.previewCard}><View style={styles.between}><Pill accent={experience.accent}>PREVIEW</Pill><Text style={styles.tiny}>01:00 sample</Text></View><Text style={createStyles.previewTitle}>{experience.title}</Text><Text style={styles.body}>with {narrator.name} · {selectedAmbience.length ? selectedAmbience.join(" + ") : "voice only"}</Text><View style={createStyles.previewLight}><Ionicons name="play" size={24} color={COLORS.ink} /></View></View>
-        <InfoBanner icon="sparkles-outline" title="This is a concept preview." body="The final experience will be created by NAVAYI's audio engine when this feature is connected." accent="gold" />
+        <View style={createStyles.previewCard}><View style={styles.between}><Pill accent={experience.accent}>PREVIEW</Pill><Text style={styles.tiny}>{previewPlaying ? "Playing sample" : "01:00 sample"}</Text></View><Text style={createStyles.previewTitle}>{experience.title}</Text><Text style={styles.body}>with {narrator.name} · {selectedAmbience.length ? selectedAmbience.join(" + ") : "voice only"}</Text><Pressable onPress={() => setPreviewPlaying((value) => !value)} style={[createStyles.previewLight, previewPlaying && { backgroundColor: COLORS.teal }]}><Ionicons name={previewPlaying ? "pause" : "play"} size={24} color={COLORS.ink} /></Pressable></View>
+        <InfoBanner icon="sparkles-outline" title="This is a concept preview." body="The final experience will be created by NAVAYI’s audio engine when this feature is connected." accent="gold" />
       </>}
 
       <View style={[styles.row, { marginTop: 25 }]}>
         {step > 1 && <View style={{ flex: 1, marginRight: 10 }}><PrimaryButton title="Back" onPress={() => setStep((value) => value - 1)} accent="blue" /></View>}
-        <View style={{ flex: 2 }}><PrimaryButton title={step === 4 ? "Create my experience" : "Continue"} icon={step === 4 ? "sparkles-outline" : "arrow-forward"} onPress={() => step === 4 ? router.push("/player") : setStep((value) => value + 1)} /></View>
+        <View style={{ flex: 2 }}><PrimaryButton title={step === 4 ? "Create my experience" : "Continue"} icon={step === 4 ? "sparkles-outline" : "arrow-forward"} onPress={() => step === 4 ? handleCreate() : setStep((value) => value + 1)} /></View>
       </View>
     </NavayiScreen>
   );

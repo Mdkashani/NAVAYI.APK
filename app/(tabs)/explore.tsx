@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { AUDIO_ITEMS, CATEGORIES, COLORS, REALMS } from "@/constants/navayi";
 import { AudioRow, IconButton, MiniPlayer, NavayiScreen, Pill, RealmCard, SectionHeader, styles } from "@/components/navayi/ui";
@@ -39,12 +39,12 @@ export default function ExploreScreen() {
         {REALMS.map((realm) => <RealmCard key={realm.title} {...realm} onPress={() => router.push("/player")} />)}
       </ScrollView>
 
-      <SectionHeader title="Selected on YouTube" action="View all" />
-      <View style={exploreStyles.youtubeCard}>
+      <SectionHeader title="Selected on YouTube" action="View all" onAction={() => Linking.openURL("https://www.youtube.com/results?search_query=quiet+rain+soundscape")} />
+      <Pressable onPress={() => Linking.openURL("https://www.youtube.com/results?search_query=quiet+rain+soundscape")} style={({ pressed }) => [exploreStyles.youtubeCard, pressed && { opacity: 0.72 }]}>
         <View style={exploreStyles.youtubeArtwork}><Ionicons name="logo-youtube" size={28} color={COLORS.warm} /></View>
         <View style={{ flex: 1, marginLeft: 13 }}><Pill accent="warm">REFERENCED CONTENT</Pill><Text style={exploreStyles.youtubeTitle}>Quiet places to listen to rain</Text><Text style={styles.tiny}>YouTube · 18 min · selected for Night Worlds</Text></View>
         <Ionicons name="open-outline" size={18} color={COLORS.muted} />
-      </View>
+      </Pressable>
 
       <SectionHeader title={query ? "Matching experiences" : "Keep exploring"} />
       {filtered.slice(0, 4).map((item) => <AudioRow key={item.title} item={item} onPress={() => router.push("/player")} />)}

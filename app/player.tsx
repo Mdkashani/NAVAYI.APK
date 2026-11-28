@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { COLORS } from "@/constants/navayi";
+import { addHistory, toggleSaved } from "@/constants/navayi-state";
 import { AmbientBackdrop, BackHeader, IconButton, LivingLight, NavayiScreen, Pill, PrimaryButton, Waveform, styles } from "@/components/navayi/ui";
 
 export default function PlayerScreen() {
@@ -13,7 +14,16 @@ export default function PlayerScreen() {
   const [mode, setMode] = useState("Immersive");
   const [ambientOn, setAmbientOn] = useState(true);
   const [volume, setVolume] = useState(0.68);
+  const [repeatOn, setRepeatOn] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [queueIndex, setQueueIndex] = useState(0);
   const title = params.title ?? "Moonlit Harbor";
+  const queue = [title, "River, 3 AM", "A Soft Place to Land"];
+  const displayTitle = queue[queueIndex];
+
+  useEffect(() => {
+    addHistory(displayTitle);
+  }, [displayTitle]);
 
   return (
     <NavayiScreen>
@@ -21,13 +31,13 @@ export default function PlayerScreen() {
       <AmbientBackdrop accent="lavender" secondary="blue" style={playerStyles.stage} intensity={1.35}>
         <View style={playerStyles.stageTop}><Pill accent="lavender" icon="moon-outline">SLEEP STORY</Pill><Text style={styles.tiny}>08:24 / 21:00</Text></View>
         <View style={playerStyles.artwork}><LivingLight accent="lavender" progress={0.39} /><View style={playerStyles.starOne} /><View style={playerStyles.starTwo} /><View style={playerStyles.cloudLine} /></View>
-        <Text style={playerStyles.title}>{title}</Text>
+        <Text style={playerStyles.title}>{displayTitle}</Text>
         <Text style={playerStyles.subtitle}>Warm female narrator  ·  Moonlit Harbor</Text>
         <Waveform active={10} color={COLORS.lavender} />
         <View style={styles.between}><Text style={styles.tiny}>08:24</Text><Text style={styles.tiny}>21:00</Text></View>
       </AmbientBackdrop>
 
-      <View style={playerStyles.controlRow}><IconButton icon="repeat" label="Repeat" /><IconButton icon="play-skip-back" label="Previous" /><Pressable onPress={() => setPlaying((value) => !value)} style={({ pressed }) => [playerStyles.playButton, pressed && { transform: [{ scale: 0.95 }], opacity: 0.82 }]}><Ionicons name={playing ? "pause" : "play"} size={28} color={COLORS.ink} /></Pressable><IconButton icon="play-skip-forward" label="Next" /><IconButton icon="heart-outline" label="Save" /></View>
+      <View style={playerStyles.controlRow}><IconButton icon="repeat" tint={repeatOn ? COLORS.lavender : COLORS.text} label="Repeat" onPress={() => setRepeatOn((value) => !value)} /><IconButton icon="play-skip-back" label="Previous" onPress={() => setQueueIndex((value) => (value + queue.length - 1) % queue.length)} /><Pressable onPress={() => setPlaying((value) => !value)} style={({ pressed }) => [playerStyles.playButton, pressed && { transform: [{ scale: 0.95 }], opacity: 0.82 }]}><Ionicons name={playing ? "pause" : "play"} size={28} color={COLORS.ink} /></Pressable><IconButton icon="play-skip-forward" label="Next" onPress={() => setQueueIndex((value) => (value + 1) % queue.length)} /><IconButton icon={saved ? "heart" : "heart-outline"} tint={saved ? COLORS.warm : COLORS.text} label="Save" onPress={() => { toggleSaved(displayTitle); setSaved((value) => !value); }} /></View>
 
       <View style={playerStyles.controlPanel}>
         <View style={styles.between}><View style={styles.row}><Ionicons name="volume-medium-outline" size={18} color={COLORS.muted} /><Text style={playerStyles.panelLabel}>Volume</Text></View><Text style={styles.tiny}>{Math.round(volume * 100)}%</Text></View>
