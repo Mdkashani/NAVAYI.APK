@@ -838,9 +838,10 @@ class _Group {
   final String title;final String eyebrow;final List<int> indices;
 }
 class _Spec {
-  const _Spec(this.fa,this.en,this.sub,this.section,this.headline,this.featuresText,this.icon);
-  final String fa,en,sub,section,headline,featuresText;
+  const _Spec(this.fa,this.en,this.sub,this.headline,this.featuresText,this.icon);
+  final String fa,en,sub,headline,featuresText;
   final IconData icon;
+  String get section => fa;
   List<String> get features => featuresText.split('، ');
 }
 const _colors=<Color>[
