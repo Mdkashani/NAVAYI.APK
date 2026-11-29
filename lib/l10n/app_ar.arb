@@ -52,5 +52,9 @@
   "savePlan": "حفظ الخطة",
   "rejectOrder": "رفض الطلب",
   "confirmActivateVip": "تأكيد وتفعيل VIP",
-  "noPaymentOrders": "لا توجد طلبات دفع بعد."
+  "noPaymentOrders": "لا توجد طلبات دفع بعد.",
+  "orderId": "رقم الطلب",
+  "userId": "معرّف المستخدم",
+  "transactionId": "معرّف المعاملة",
+  "statusLabel": "الحالة"
 }
