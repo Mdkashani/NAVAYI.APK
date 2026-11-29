@@ -1,6 +1,6 @@
 # NAVAYI delivery tracker
 
-Last updated: 2026-11-29 19:22 UTC
+Last updated: 2026-11-29 19:24 UTC
 
 ## Delivery target
 A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
@@ -10,10 +10,10 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - [x] Five-tab bottom navigation retained.
 - [x] Create Studio first-pass screen retained.
 - [x] Immersive cosmic Home redesign committed (commit bd081f5).
-- [x] Explore/Library collection panels made interactive with clearly labelled demo content (commit f7d2aee).
+- [x] Build Explore's six visual sound-world collections with a route into Create Studio (commit bc9289b).
 - [x] Replace Profile placeholder with separate app, narrator and AI conversation language controls (commit c47fbc3).
 - [x] Align shared theme tokens with Living Aurora palette (commit a490735).
-- [x] Add Living Light enable/intensity controls to Create Studio, with honest notice that live audio analysis is not connected (commit 9b57dad).
+- [x] Add Living Light enable/intensity controls and independent ambient-layer volume controls to Create Studio, with honest notices that live audio analysis and sound files are not connected yet (commits 9b57dad, df86e3a).
 - [x] Add immersive audio player UI, playback controls, volume, Living Light toggle and sleep timer (commit ab45146); Home start-session now opens it (commit 7db7416).
 - [x] Point intro and immersive player playback to the user's Dropbox MP3 filename; asset binary itself is still pending transfer (commit 93944c6).
 - [x] Record exact Dropbox audio/image asset manifests in the repository (commits d80e101 and 820819c).
@@ -22,7 +22,7 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - [x] Existing Flutter CI consolidated to build both debug and release APKs; duplicate workflow removed (commit 1ac7735).
 
 ## In progress
-- [ ] Confirm the latest post-redesign CI run succeeds and inspect analyzer/build logs. Current run is installing Flutter SDK; no result yet.
+- [ ] Confirm the latest post-redesign CI run succeeds and inspect analyzer/build logs. Latest source commit df86e3a is queued for CI; earlier runs were cancelled by newer commits before reaching analysis.
 - [ ] Download and verify the latest release artifact (the earlier successful APK predates the latest Home/collection UI commits).
 - [ ] Complete Home/Create design using the eight Grok reference images; visual motifs are currently approximated in code, but original binaries are not yet bundled.
 - [ ] Import the user's Dropbox audio file (1000006329.mp3) into assets/audio; player is wired to this path but will show a clear missing-asset state until the binary is bundled.
