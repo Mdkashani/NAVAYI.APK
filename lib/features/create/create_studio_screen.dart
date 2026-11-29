@@ -296,7 +296,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
           _previewRow(t('حال‌وهوا', 'Mood'), t(selectedMood.fa, selectedMood.en)),
           if (videoMode) _previewRow(t('راوی', 'Narrator'), t(selectedVoice.fa, selectedVoice.en)),
           _previewRow(t('صداهای محیطی', 'Ambient layers'), selectedSounds.isEmpty ? t('انتخاب نشده', 'None selected') : selectedSounds),
-          _previewRow(t('مدت', 'Duration'), '\${duration.round()} \${t('ثانیه', 'seconds')}'),
+          _previewRow(t('مدت', 'Duration'), '${duration.round()} ${_secondsLabel()}'),
           _previewRow(t('نور زنده', 'Living Light'), livingLightEnabled ? '\${(livingLightIntensity * 100).round()}%' : t('خاموش', 'Off')),
           const SizedBox(height: 10),
           if (_promptController.text.trim().isNotEmpty)
@@ -327,6 +327,8 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       ),
     );
   }
+
+  String _secondsLabel() => t('ثانیه', 'seconds');
 
   Widget _previewRow(String label, String value) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 6),
