@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class NavayiColors {
   static const midnight = Color(0xFF080B1B);
@@ -11,18 +12,28 @@ class NavayiColors {
 }
 
 class NavayiTheme {
-  static ThemeData dark() {
+  static ThemeData dark({Locale locale = const Locale('fa')}) {
     final scheme = ColorScheme.fromSeed(
       seedColor: NavayiColors.indigo,
       brightness: Brightness.dark,
       surface: NavayiColors.surface,
     );
-    return ThemeData(
+    final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: scheme,
       scaffoldBackgroundColor: NavayiColors.midnight,
-      fontFamily: 'Roboto',
+    );
+    final code = locale.languageCode;
+    final textTheme = code == 'fa'
+        ? GoogleFonts.vazirmatnTextTheme(base.textTheme)
+        : code == 'ar'
+            ? GoogleFonts.notoSansArabicTextTheme(base.textTheme)
+            : GoogleFonts.manropeTextTheme(base.textTheme);
+    return base.copyWith(
+      textTheme: textTheme,
+      primaryTextTheme: textTheme,
+      visualDensity: VisualDensity.adaptivePlatformDensity,
       cardTheme: CardThemeData(
         color: NavayiColors.surface.withValues(alpha: .88),
         elevation: 0,
@@ -35,6 +46,15 @@ class NavayiTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: .035),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: .12)),
+        ),
       ),
     );
   }
