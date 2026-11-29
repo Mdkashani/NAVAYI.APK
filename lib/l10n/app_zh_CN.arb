@@ -52,5 +52,9 @@
   "savePlan": "保存套餐",
   "rejectOrder": "拒绝",
   "confirmActivateVip": "确认并开通 VIP",
-  "noPaymentOrders": "暂无付款订单。"
+  "noPaymentOrders": "暂无付款订单。",
+  "orderId": "订单编号",
+  "userId": "用户编号",
+  "transactionId": "交易编号",
+  "statusLabel": "状态"
 }
