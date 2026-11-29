@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class NavayiColors {
-  static const midnight = Color(0xFF080B1B);
-  static const surface = Color(0xFF11172D);
-  static const elevated = Color(0xFF1A2140);
-  static const indigo = Color(0xFF7775F8);
+  static const midnight = Color(0xFF090B20);
+  static const cosmicPurple = Color(0xFF241448);
+  static const auroraViolet = Color(0xFF6545B9);
+  static const livingTeal = Color(0xFF20C6C1);
+  static const warmGold = Color(0xFFE5B982);
+  static const surface = Color(0xFF11152D);
+  static const elevated = Color(0xFF1B1B3B);
+  static const indigo = Color(0xFF6545B9);
   static const violet = Color(0xFFB18AF8);
   static const textPrimary = Color(0xFFF4F2FF);
   static const textSecondary = Color(0xFFAAAFC8);
