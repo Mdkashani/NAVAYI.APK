@@ -39,5 +39,18 @@
   "fxRateDate": "Data del tasso",
   "fxRateDisclaimer": "Sono tassi di riferimento giornalieri, non quotazioni di mercato in tempo reale. Il prezzo base del piano in USD resta l’importo ufficiale.",
   "priceInSelectedCurrency": "Prezzo nella valuta selezionata",
-  "basePrice": "Prezzo base"
+  "basePrice": "Prezzo base",
+  "adminTitle": "Amministrazione NAVAYI",
+  "adminAccessDisabled": "L’accesso amministratore non è abilitato.",
+  "vipPlans": "Piani VIP",
+  "paymentOrders": "Ordini di pagamento",
+  "createOrUpdatePlan": "Crea o aggiorna un piano",
+  "planCode": "Codice piano",
+  "planTitle": "Titolo piano",
+  "durationDays": "Durata (giorni)",
+  "usdPrice": "Prezzo in USD",
+  "savePlan": "Salva piano",
+  "rejectOrder": "Rifiuta",
+  "confirmActivateVip": "Conferma e attiva VIP",
+  "noPaymentOrders": "Nessun ordine di pagamento."
 }
