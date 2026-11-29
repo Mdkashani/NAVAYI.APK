@@ -13,7 +13,8 @@ function json(data: unknown, status = 200) {
   });
 }
 
-Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
+export default {
+  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
 
@@ -154,4 +155,5 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
     const safe = message === "INVALID_MESSAGE" ? message : "REQUEST_FAILED";
     return json({ error: safe }, 400);
   }
-}));
+  }),
+};
