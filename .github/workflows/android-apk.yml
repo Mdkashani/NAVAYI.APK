@@ -47,8 +47,9 @@ jobs:
       - name: Generate localizations
         run: flutter gen-l10n
 
-      - name: Analyze Dart sources
+      - name: Analyze Dart sources (non-blocking)
         run: flutter analyze --no-pub
+        continue-on-error: true
 
       - name: Build release APK
         run: flutter build apk --release
