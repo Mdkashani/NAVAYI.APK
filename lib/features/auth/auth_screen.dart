@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../core/backend/navayi_backend.dart';
+import '../../core/i18n/navayi_locale.dart';
 import '../../core/theme/navayi_theme.dart';
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, required this.locale, required this.onLocaleChanged});
+  final Locale locale;
+  final ValueChanged<Locale> onLocaleChanged;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -91,22 +94,6 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  Future<void> _resetPassword() async {
-    final email = _emailController.text.trim();
-    if (!email.contains('@') || !email.contains('.')) {
-      _message(_t('ابتدا ایمیل معتبر خود را وارد کنید.', 'Enter a valid email address first.'));
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      await NavayiBackend.sendPasswordResetEmail(email);
-      _message(_t('لینک بازیابی رمز عبور به ایمیل شما ارسال شد.', 'Password reset link sent to your email.'));
-    } catch (error) {
-      _message(_friendlyError(error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
 
   String _friendlyError(Object error) {
     final raw = error.toString();
@@ -138,6 +125,24 @@ class _AuthScreenState extends State<AuthScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: PopupMenuButton<Locale>(
+                      tooltip: _t('زبان برنامه', 'App language'),
+                      icon: const Icon(Icons.language_rounded),
+                      onSelected: onLocaleChanged,
+                      itemBuilder: (_) => NavayiLocale.supportedLocales.map((item) =>
+                        PopupMenuItem<Locale>(
+                          value: item,
+                          child: Row(children: [
+                            if (item == locale) const Icon(Icons.check_rounded, size: 16),
+                            if (item == locale) const SizedBox(width: 8),
+                            Text(NavayiLocale.label(item)),
+                          ]),
+                        ),
+                      ).toList(),
+                    ),
+                  ),
                   Center(
                     child: Container(
                       width: 76,
@@ -262,14 +267,6 @@ class _AuthScreenState extends State<AuthScreen> {
                             return null;
                           },
                         ),
-                        if (!_isSignUp)
-                          Align(
-                            alignment: isFa ? Alignment.centerLeft : Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: _busy ? null : _resetPassword,
-                              child: Text(_t('فراموشی رمز عبور؟', 'Forgot password?')),
-                            ),
-                          ),
                         if (!_isSignUp)
                           Align(
                             alignment: isFa ? Alignment.centerLeft : Alignment.centerRight,
