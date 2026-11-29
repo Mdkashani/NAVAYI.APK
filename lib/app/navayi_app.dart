@@ -4,6 +4,7 @@ import 'package:navayi/l10n/generated/app_localizations.dart';
 import '../core/backend/navayi_backend.dart';
 import '../core/i18n/navayi_locale.dart';
 import '../core/theme/navayi_theme.dart';
+import '../features/auth/auth_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/splash/navayi_splash_screen.dart';
 
@@ -47,7 +48,7 @@ class _NavayiAppState extends State<NavayiApp> {
             _localeFromTag(prefs['conversation_locale'], _conversationLocale);
       });
     } catch (_) {
-      // Keep Persian defaults when offline or when no saved preferences exist.
+      // Keep defaults when offline or when no saved preferences exist.
     }
   }
 
@@ -97,17 +98,25 @@ class _NavayiAppState extends State<NavayiApp> {
           : TextDirection.ltr,
       child: child ?? const SizedBox.shrink(),
     ),
-    home: _splashComplete
-        ? HomeScreen(
-            uiLocale: _uiLocale,
-            narratorLocale: _narratorLocale,
-            conversationLocale: _conversationLocale,
-            onUiLocaleChanged: _setUiLocale,
-            onNarratorLocaleChanged: _setNarratorLocale,
-            onConversationLocaleChanged: _setConversationLocale,
-          )
-        : NavayiSplashScreen(onReady: () {
+    home: StreamBuilder(
+      stream: NavayiBackend.authChanges,
+      builder: (context, snapshot) {
+        final user = snapshot.data?.session?.user ?? NavayiBackend.currentUser;
+        if (user == null) return const AuthScreen();
+        if (!_splashComplete) {
+          return NavayiSplashScreen(onReady: () {
             if (mounted) setState(() => _splashComplete = true);
-          }),
+          });
+        }
+        return HomeScreen(
+          uiLocale: _uiLocale,
+          narratorLocale: _narratorLocale,
+          conversationLocale: _conversationLocale,
+          onUiLocaleChanged: _setUiLocale,
+          onNarratorLocaleChanged: _setNarratorLocale,
+          onConversationLocaleChanged: _setConversationLocale,
+        );
+      },
+    ),
   );
 }
