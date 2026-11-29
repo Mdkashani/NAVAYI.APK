@@ -39,5 +39,18 @@
   "fxRateDate": "환율 기준일",
   "fxRateDisclaimer": "실시간 장중 시세가 아닌 일일 기준 환율입니다. 요금제의 USD 기본 가격이 공식 금액으로 유지됩니다.",
   "priceInSelectedCurrency": "선택한 통화로 표시한 가격",
-  "basePrice": "기본 가격"
+  "basePrice": "기본 가격",
+  "adminTitle": "NAVAYI 관리자",
+  "adminAccessDisabled": "관리자 권한이 활성화되지 않았습니다.",
+  "vipPlans": "VIP 요금제",
+  "paymentOrders": "결제 주문",
+  "createOrUpdatePlan": "요금제 생성 또는 수정",
+  "planCode": "요금제 코드",
+  "planTitle": "요금제 이름",
+  "durationDays": "기간(일)",
+  "usdPrice": "USD 가격",
+  "savePlan": "요금제 저장",
+  "rejectOrder": "거절",
+  "confirmActivateVip": "확인 후 VIP 활성화",
+  "noPaymentOrders": "아직 결제 주문이 없습니다."
 }
