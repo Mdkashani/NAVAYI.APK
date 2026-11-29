@@ -33,6 +33,8 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
     _stateSubscription = _player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
         _finishSession(completed: true);
+      } else if (!state.playing && _sessionId != null) {
+        _finishSession(completed: false);
       }
     });
   }
