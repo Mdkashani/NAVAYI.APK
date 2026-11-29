@@ -33,5 +33,11 @@
   "cancel": "취소",
   "offline": "오프라인 상태입니다",
   "backendNotConfigured": "클라우드 서비스가 아직 설정되지 않았습니다.",
-  "audioUnavailable": "환영 오디오가 아직 설치되지 않았습니다."
+  "audioUnavailable": "환영 오디오가 아직 설치되지 않았습니다.",
+  "displayCurrency": "표시 통화",
+  "dailyReferenceRate": "일일 기준 환율",
+  "fxRateDate": "환율 기준일",
+  "fxRateDisclaimer": "실시간 장중 시세가 아닌 일일 기준 환율입니다. 요금제의 USD 기본 가격이 공식 금액으로 유지됩니다.",
+  "priceInSelectedCurrency": "선택한 통화로 표시한 가격",
+  "basePrice": "기본 가격"
 }
