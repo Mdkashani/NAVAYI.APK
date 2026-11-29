@@ -53,6 +53,7 @@ class NavayiBackend {
     await db.auth.signUp(
       email: email.trim(),
       password: password,
+      emailRedirectTo: oauthRedirectUrl,
     );
   }
 
