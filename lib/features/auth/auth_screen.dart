@@ -136,7 +136,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           value: item,
                           child: Row(children: [
                             if (item == widget.locale) const Icon(Icons.check_rounded, size: 16),
-                            if (item == locale) const SizedBox(width: 8),
+                            if (item == widget.locale) const SizedBox(width: 8),
                             Text(NavayiLocale.label(item)),
                           ]),
                         ),
