@@ -7,6 +7,7 @@ import '../payments/crypto_payments_screen.dart';
 import '../assistant/ai_assistant_screen.dart';
 import '../admin/admin_dashboard_screen.dart';
 import '../create/create_studio_screen.dart';
+import '../player/immersive_player_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -122,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
           index: selectedTab,
           children: [
             _HomeContent(
-              onStart: () => _goTo(2),
+              onStart: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ImmersivePlayerScreen())),
               onExplore: () => _goTo(1),
               onCreate: () => _goTo(2),
               onProfile: () => _goTo(4),
