@@ -95,7 +95,7 @@ class _NavayiAppState extends State<NavayiApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'NAVAYI',
     debugShowCheckedModeBanner: false,
-    theme: NavayiTheme.dark(),
+    theme: NavayiTheme.dark(locale: _uiLocale),
     locale: _uiLocale,
     supportedLocales: NavayiLocale.supportedLocales,
     localizationsDelegates: const [
@@ -117,7 +117,7 @@ class _NavayiAppState extends State<NavayiApp> {
         if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) {
           return const PasswordResetScreen();
         }
-        if (user == null) return const AuthScreen();
+        if (user == null) return AuthScreen(locale: _uiLocale, onLocaleChanged: _setUiLocale);
         if (_preferencesUserId != user.id) {
           if (!_preferencesLoading) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
