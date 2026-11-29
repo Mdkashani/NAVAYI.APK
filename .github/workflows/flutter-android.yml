@@ -34,11 +34,11 @@ jobs:
           import re
           # Allow portrait and all sensor-supported landscape rotations.
           def enable_rotation(match):
-              attrs = re.sub(r'\\s+android:screenOrientation="[^"]+"', "", match.group(1))
+              attrs = re.sub(r'\s+android:screenOrientation="[^"]+"', "", match.group(1))
               return '<activity' + attrs + ' android:screenOrientation="fullSensor">'
-          content = re.sub(r'<activity\\b([^>]*)>', enable_rotation, content, count=1)
+          content = re.sub(r'<activity\b([^>]*)>', enable_rotation, content, count=1)
           if 'android:scheme="io.navayi.app"' not in content:
-              content = content.replace("</activity>", deep_link + "\\n            </activity>", 1)
+              content = content.replace("</activity>", deep_link + "\n            </activity>", 1)
           manifest.write_text(content)
           PY
       - name: Resolve dependencies
