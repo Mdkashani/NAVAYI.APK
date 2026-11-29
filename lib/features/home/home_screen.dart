@@ -7,6 +7,7 @@ import '../payments/crypto_payments_screen.dart';
 import '../assistant/ai_assistant_screen.dart';
 import '../admin/admin_dashboard_screen.dart';
 import '../create/create_studio_screen.dart';
+import '../screen_map/navayi_screen_map.dart';
 import '../player/immersive_player_screen.dart';
 import '../../core/library/navayi_library_service.dart';
 
@@ -83,10 +84,11 @@ class _HomeScreenState extends State<HomeScreen> {
             tooltip: _isFa ? 'ابزارها' : 'Tools',
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: (value) {
-              final page = value == 'assistant' ? const AiAssistantScreen() : const AdminDashboardScreen();
+              final page = value == 'assistant' ? const AiAssistantScreen() : value == 'screen_map' ? const NavayiScreenMap() : const AdminDashboardScreen();
               Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
             },
             itemBuilder: (_) => [
+              PopupMenuItem(value: 'screen_map', child: Text(_isFa ? 'نقشه ۳۶ صفحه NAVAYI' : 'NAVAYI 36-screen map')),
               PopupMenuItem(value: 'assistant', child: Text(_isFa ? 'دستیار هوشمند' : 'AI assistant')),
               if (NavayiBackend.isAdmin)
                 PopupMenuItem(value: 'admin', child: Text(_isFa ? 'پنل مدیریت' : 'Admin dashboard')),
