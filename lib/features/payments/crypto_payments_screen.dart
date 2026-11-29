@@ -5,49 +5,26 @@ class CryptoPaymentsScreen extends StatelessWidget {
   const CryptoPaymentsScreen({super.key});
 
   static const _wallets = <_Wallet>[
-    _Wallet(
-      asset: 'Bitcoin (BTC)',
-      network: 'Bitcoin network',
-      address: 'bc1qmzh3mzrq06dva6lw0gfnhkqy3fr7f77kc7xrp7',
-    ),
-    _Wallet(
-      asset: 'Solana (SOL)',
-      network: 'Solana network',
-      address: 'xTzEWFu4kd7GptMtAJa9ybF4yC696LejtvDZjheaEJY',
-    ),
-    _Wallet(
-      asset: 'TRON (TRX)',
-      network: 'TRON network (TRC20)',
-      address: 'TSt72mBbMeywdakgHWDpBNcmEB3qRXijrG',
-    ),
-    _Wallet(
-      asset: 'BNB',
-      network: 'BNB Smart Chain (BEP20)',
-      address: '0xbc942Eb5FCFD557e86BA8205Fc99f9db9c6f1111',
-    ),
+    _Wallet(asset: 'Bitcoin (BTC)', network: 'Bitcoin network', address: 'bc1qmzh3mzrq06dva6lw0gfnhkqy3fr7f77kc7xrp7'),
+    _Wallet(asset: 'Solana (SOL)', network: 'Solana network', address: 'xTzEWFu4kd7GptMtAJa9ybF4yC696LejtvDZjheaEJY'),
+    _Wallet(asset: 'TRON (TRX)', network: 'TRON network (TRC20)', address: 'TSt72mBbMeywdakgHWDpBNcmEB3qRXijrG'),
+    _Wallet(asset: 'BNB', network: 'BNB Smart Chain (BEP20)', address: '0xbc942Eb5FCFD557e86BA8205Fc99f9db9c6f1111'),
     _Wallet(
       asset: 'XRP',
       network: 'XRP Ledger',
       address: 'rpdvKhNUrrfQXjdBfpLqHnhqQSov9vbrvE',
-      note: 'If your sending wallet asks for a Destination Tag, stop and contact support before transferring.',
+      note: 'destination-tag',
     ),
-    _Wallet(
-      asset: 'USDT (TRC20)',
-      network: 'TRON network (TRC20)',
-      address: 'TSt72mBbMeywdakgHWDpBNcmEB3qRXijrG',
-    ),
+    _Wallet(asset: 'USDT (TRC20)', network: 'TRON network (TRC20)', address: 'TSt72mBbMeywdakgHWDpBNcmEB3qRXijrG'),
   ];
 
-  bool _isPersian(BuildContext context) =>
-      Localizations.localeOf(context).languageCode == 'fa';
+  bool _isPersian(BuildContext context) => Localizations.localeOf(context).languageCode == 'fa';
 
   @override
   Widget build(BuildContext context) {
     final fa = _isPersian(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(fa ? 'پرداخت با رمزارز' : 'Crypto payments'),
-      ),
+      appBar: AppBar(title: Text(fa ? 'پرداخت با رمزارز' : 'Crypto payments')),
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -61,10 +38,8 @@ class CryptoPaymentsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  fa ? 'کیف‌پول‌های رسمی دریافت NAVAYI' : 'NAVAYI receiving wallets',
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                ),
+                Text(fa ? 'کیف‌پول‌های رسمی دریافت NAVAYI' : 'NAVAYI receiving wallets',
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 Text(
                   fa
@@ -92,13 +67,7 @@ class CryptoPaymentsScreen extends StatelessWidget {
 }
 
 class _Wallet {
-  const _Wallet({
-    required this.asset,
-    required this.network,
-    required this.address,
-    this.note,
-  });
-
+  const _Wallet({required this.asset, required this.network, required this.address, this.note});
   final String asset;
   final String network;
   final String address;
@@ -107,7 +76,6 @@ class _Wallet {
 
 class _WalletCard extends StatelessWidget {
   const _WalletCard({required this.wallet, required this.isPersian});
-
   final _Wallet wallet;
   final bool isPersian;
 
@@ -121,31 +89,22 @@ class _WalletCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      wallet.asset,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-                  ),
+                  Expanded(child: Text(wallet.asset, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF34346D),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                    decoration: BoxDecoration(color: const Color(0xFF34346D), borderRadius: BorderRadius.circular(20)),
                     child: Text(wallet.network, style: const TextStyle(fontSize: 10)),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              SelectableText(
-                wallet.address,
-                style: const TextStyle(fontSize: 12, height: 1.5, fontFamily: 'monospace'),
-              ),
+              SelectableText(wallet.address, style: const TextStyle(fontSize: 12, height: 1.5, fontFamily: 'monospace')),
               if (wallet.note != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  wallet.note!,
+                  isPersian
+                      ? 'اگر کیف‌پول مبدأ درخواست Destination Tag کرد، پیش از انتقال متوقف شوید و با پشتیبانی تماس بگیرید.'
+                      : 'If your sending wallet asks for a Destination Tag, stop and contact support before transferring.',
                   style: const TextStyle(color: Colors.amberAccent, fontSize: 11, height: 1.4),
                 ),
               ],
