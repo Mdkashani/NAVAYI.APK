@@ -290,7 +290,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
           _controlPanel(
             icon: Icons.volume_up_rounded,
             title: _t('شدت صدا', 'Volume'),
-            trailing: '\${(_volume * 100).round()}%',
+            trailing: '${(_volume * 100).round()}%',
             child: Slider(
               value: _volume,
               onChanged: (v) {
