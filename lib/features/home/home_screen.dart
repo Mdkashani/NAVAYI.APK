@@ -8,6 +8,7 @@ import '../assistant/ai_assistant_screen.dart';
 import '../admin/admin_dashboard_screen.dart';
 import '../create/create_studio_screen.dart';
 import '../player/immersive_player_screen.dart';
+import '../../core/library/navayi_library_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -130,12 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             _ExploreTab(onCreate: () => _goTo(2)),
             const CreateStudioScreen(),
-            _SimpleTab(
-              title: l10n.library,
-              subtitle: _isFa ? 'مجموعه تجربه‌ها و ساخته‌های تو در یک مکان.' : 'Your saved experiences and creations in one place.',
-              icon: Icons.library_music_rounded,
-              details: [_isFa ? 'ذخیره‌شده‌ها' : 'Saved', _isFa ? 'تاریخچه پخش' : 'Listening history', _isFa ? 'ساخته‌های من' : 'My creations'],
-            ),
+            const _LibraryTab(),
             _ProfileTab(
               uiLocale: widget.uiLocale,
               narratorLocale: widget.narratorLocale,
@@ -758,4 +754,139 @@ class _ExploreTab extends StatelessWidget {
       ],
     );
   }
+}
+
+
+class _LibraryTab extends StatefulWidget {
+  const _LibraryTab();
+  @override
+  State<_LibraryTab> createState() => _LibraryTabState();
+}
+
+class _LibraryTabState extends State<_LibraryTab> {
+  bool _loading = true;
+  String? _error;
+  List<Map<String, dynamic>> _items = [];
+  bool get _fa => Localizations.localeOf(context).languageCode == 'fa';
+  String _t(String fa, String en) => _fa ? fa : en;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() { _loading = true; _error = null; });
+    try {
+      final items = await NavayiLibraryService.loadItems();
+      if (mounted) setState(() => _items = items);
+    } catch (_) {
+      if (mounted) setState(() => _error = _t('دریافت کتابخانه ممکن نشد.', 'Could not load your library.'));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String _label(String id) {
+    const fa = {
+      'deep_sleep': 'خواب عمیق',
+      'living_nature': 'طبیعت زنده',
+      'audio_stories': 'داستان صوتی',
+      'meditation': 'مدیتیشن',
+      'focus': 'تمرکز',
+      'ambient_music': 'موسیقی محیطی',
+    };
+    const en = {
+      'deep_sleep': 'Deep sleep',
+      'living_nature': 'Living nature',
+      'audio_stories': 'Audio stories',
+      'meditation': 'Meditation',
+      'focus': 'Focus',
+      'ambient_music': 'Ambient music',
+    };
+    return (_fa ? fa[id] : en[id]) ?? id.replaceAll('_', ' ');
+  }
+
+  Future<void> _remove(String id) async {
+    try {
+      await NavayiLibraryService.remove(id);
+      if (mounted) setState(() => _items.removeWhere((item) => item['id'] == id));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_t('حذف مورد ناموفق بود.', 'Could not remove this item.'))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: _load,
+    child: ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(21),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(25),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [NavayiColors.cosmicPurple, Color(0xFF172E48), Color(0xFF103B3B)]),
+            border: Border.all(color: Colors.white.withValues(alpha: .10)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.library_music_rounded, color: NavayiColors.warmGold, size: 29),
+            const SizedBox(height: 14),
+            Text(_t('کتابخانه شخصی تو', 'YOUR PERSONAL LIBRARY'),
+              style: const TextStyle(fontSize: 9, letterSpacing: 1.5, color: NavayiColors.warmGold, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 7),
+            Text(_t('جهان‌هایی که انتخاب کرده‌ای', 'Worlds you have collected'),
+              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text(_t('مجموعه‌های ذخیره‌شده با حساب تو همگام می‌شوند.', 'Saved collections sync with your account.'),
+              style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+          ]),
+        ),
+        const SizedBox(height: 20),
+        Row(children: [
+          Expanded(child: Text(_t('ذخیره‌شده‌ها', 'SAVED ITEMS'), style: const TextStyle(fontSize: 10, letterSpacing: 1.5, color: NavayiColors.violet, fontWeight: FontWeight.w800))),
+          IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: _t('به‌روزرسانی', 'Refresh')),
+        ]),
+        if (_loading) const Padding(padding: EdgeInsets.all(35), child: Center(child: CircularProgressIndicator()))
+        else if (_error != null) Padding(padding: const EdgeInsets.all(18), child: Text(_error!, style: const TextStyle(color: Colors.redAccent)))
+        else if (_items.isEmpty)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+            decoration: BoxDecoration(color: NavayiColors.surface, borderRadius: BorderRadius.circular(20)),
+            child: Column(children: [
+              const Icon(Icons.bookmark_border_rounded, size: 36, color: NavayiColors.violet),
+              const SizedBox(height: 12),
+              Text(_t('کتابخانه هنوز خالی است', 'Your library is empty'),
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              const SizedBox(height: 6),
+              Text(_t('از بخش کاوش، مجموعه‌های مورد علاقه‌ات را ذخیره کن.', 'Save your favorite collections from Explore.'),
+                textAlign: TextAlign.center, style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 11, height: 1.5)),
+            ]),
+          )
+        else
+          ..._items.map((item) {
+            final id = item['id'].toString();
+            final contentId = item['content_id'].toString();
+            return Card(
+              margin: const EdgeInsets.only(bottom: 9),
+              child: ListTile(
+                leading: const Icon(Icons.bookmark_rounded, color: NavayiColors.violet),
+                title: Text(_label(contentId), style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(_t('مجموعه ذخیره‌شده', 'Saved collection'), style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
+                trailing: IconButton(
+                  tooltip: _t('حذف از کتابخانه', 'Remove from library'),
+                  onPressed: () => _remove(id),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ),
+            );
+          }),
+      ],
+    ),
+  );
 }
