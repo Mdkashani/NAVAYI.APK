@@ -4,9 +4,21 @@ import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.locale, required this.onLocaleChanged});
-  final Locale locale;
-  final ValueChanged<Locale> onLocaleChanged;
+  const HomeScreen({
+    super.key,
+    required this.uiLocale,
+    required this.narratorLocale,
+    required this.conversationLocale,
+    required this.onUiLocaleChanged,
+    required this.onNarratorLocaleChanged,
+    required this.onConversationLocaleChanged,
+  });
+  final Locale uiLocale;
+  final Locale narratorLocale;
+  final Locale conversationLocale;
+  final ValueChanged<Locale> onUiLocaleChanged;
+  final ValueChanged<Locale> onNarratorLocaleChanged;
+  final ValueChanged<Locale> onConversationLocaleChanged;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -14,6 +26,26 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int selectedTab = 0;
+
+  PopupMenuButton<Locale> _localeMenu({
+    required String tooltip,
+    required Locale selected,
+    required ValueChanged<Locale> onSelected,
+  }) => PopupMenuButton<Locale>(
+    tooltip: tooltip,
+    icon: const Icon(Icons.language_rounded),
+    onSelected: onSelected,
+    itemBuilder: (_) => NavayiLocale.supportedLocales.map((locale) =>
+      PopupMenuItem(
+        value: locale,
+        child: Row(children: [
+          if (locale == selected) const Icon(Icons.check_rounded, size: 16),
+          if (locale == selected) const SizedBox(width: 8),
+          Text(NavayiLocale.label(locale)),
+        ]),
+      ),
+    ).toList(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -25,16 +57,24 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(l10n.tagline, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
         ]),
         actions: [
+          _localeMenu(tooltip: l10n.language, selected: widget.uiLocale, onSelected: widget.onUiLocaleChanged),
           PopupMenuButton<Locale>(
-            tooltip: l10n.language,
-            icon: const Icon(Icons.language_rounded),
-            onSelected: widget.onLocaleChanged,
+            tooltip: l10n.narratorLanguage,
+            icon: const Icon(Icons.record_voice_over_rounded),
+            onSelected: widget.onNarratorLocaleChanged,
             itemBuilder: (_) => NavayiLocale.supportedLocales.map((locale) =>
               PopupMenuItem(value: locale, child: Text(NavayiLocale.label(locale))),
             ).toList(),
           ),
-          IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none_rounded)),
-          const SizedBox(width: 8),
+          PopupMenuButton<Locale>(
+            tooltip: l10n.conversationLanguage,
+            icon: const Icon(Icons.forum_outlined),
+            onSelected: widget.onConversationLocaleChanged,
+            itemBuilder: (_) => NavayiLocale.supportedLocales.map((locale) =>
+              PopupMenuItem(value: locale, child: Text(NavayiLocale.label(locale))),
+            ).toList(),
+          ),
+          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
