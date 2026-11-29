@@ -52,5 +52,9 @@
   "savePlan": "ذخیره طرح",
   "rejectOrder": "رد سفارش",
   "confirmActivateVip": "تأیید و فعال‌سازی VIP",
-  "noPaymentOrders": "هنوز سفارشی ثبت نشده است."
+  "noPaymentOrders": "هنوز سفارشی ثبت نشده است.",
+  "orderId": "شناسه سفارش",
+  "userId": "شناسه کاربر",
+  "transactionId": "شناسه تراکنش",
+  "statusLabel": "وضعیت"
 }
