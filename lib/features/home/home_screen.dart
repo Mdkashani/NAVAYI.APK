@@ -81,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ]),
         actions: [
           PopupMenuButton<String>(
-            tooltip: _isFa ? 'ابزارها' : 'Tools',
+            tooltip: _isFa ? 'ابزارها و نقشه صفحات' : 'Tools and screen map',
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: (value) {
               final page = value == 'assistant' ? const AiAssistantScreen() : value == 'screen_map' ? const NavayiScreenMap() : const AdminDashboardScreen();
