@@ -214,6 +214,8 @@ class _InteractivePreviewPanel extends StatefulWidget {
 class _InteractivePreviewPanelState extends State<_InteractivePreviewPanel> {
   int choice = 0;
   bool enabled = true;
+  bool light = true;
+  bool reminders = true;
   bool playing = false;
   double level = .64;
   String language = 'فارسی';
@@ -778,19 +780,6 @@ class _Feature extends StatelessWidget {
             Icon(selected?Icons.check_circle_rounded:Icons.add_circle_outline_rounded,size:19,
               color:selected?color:NavayiColors.textSecondary),
           ])))));
-}
-
-class _Slider extends StatelessWidget {
-  const _Slider({required this.title,required this.value,required this.color,required this.onChanged});
-  final String title;final double value;final Color color;final ValueChanged<double> onChanged;
-  @override
-  Widget build(BuildContext context)=>Container(padding:const EdgeInsets.fromLTRB(14,12,14,8),
-    decoration:BoxDecoration(color:NavayiColors.surface,borderRadius:BorderRadius.circular(17)),
-    child:Column(children:[
-      Row(children:[Expanded(child:Text(title,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w600))),
-        Text((value*100).round().toString()+'%',style:TextStyle(fontSize:10,color:color,fontWeight:FontWeight.w700))]),
-      Slider(value:value,onChanged:onChanged,activeColor:color),
-    ]));
 }
 
 class _GroupTitle extends StatelessWidget {
