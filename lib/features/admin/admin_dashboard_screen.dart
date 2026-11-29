@@ -119,8 +119,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   const SizedBox(height: 10),
                   ..._plans.map((p) => Card(
                     child: ListTile(
-                      title: Text('\${p['title']} (\${p['code']})'),
-                      subtitle: Text('\${p['duration_days']} days • \$\${p['price_usd']} • \${p['is_active'] == true ? 'Active' : 'Inactive'}'),
+                      title: Text('${p['title']} (${p['code']})'),
+                      subtitle: Text('${p['duration_days']} days • \$${p['price_usd']} • ${p['is_active'] == true ? 'Active' : 'Inactive'}'),
                     ),
                   )),
                   const SizedBox(height: 10),
@@ -163,12 +163,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('\${o['asset_code']} • \${o['network']} • \$\${o['expected_usd']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                            Text('${o['asset_code']} • ${o['network']} • \$${o['expected_usd']}', style: const TextStyle(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 5),
-                            SelectableText('Order: \${o['id']}'),
-                            SelectableText('User: \${o['user_id']}'),
-                            SelectableText('TXID: \${o['tx_hash'] ?? '-'}'),
-                            Text('Status: \${o['status']}'),
+                            SelectableText('Order: ${o['id']}'),
+                            SelectableText('User: ${o['user_id']}'),
+                            SelectableText('TXID: ${o['tx_hash'] ?? '-'}'),
+                            Text('Status: ${o['status']}'),
                             if (submitted) ...[
                               const SizedBox(height: 8),
                               Row(children: [
