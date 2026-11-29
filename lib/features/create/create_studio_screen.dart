@@ -158,8 +158,23 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
               Text(t('میکس لایه‌های صوتی', 'SOUND LAYER MIX'), style: const TextStyle(fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: NavayiColors.violet)),
             ]),
             const SizedBox(height: 8),
-            ...sounds.toList()..sort(),
-          ].take(2).toList()),
+            ...sounds.map((i) {
+              final sound = soundOptions[i];
+              final volume = soundVolumes[i] ?? .5;
+              return Row(children: [
+                SizedBox(width: 66, child: Text(t(sound.fa, sound.en), style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary))),
+                Expanded(child: Slider(
+                  value: volume,
+                  onChanged: (v) => setState(() => soundVolumes[i] = v),
+                  activeColor: NavayiColors.livingTeal,
+                )),
+                SizedBox(width: 34, child: Text('${(volume * 100).round()}%', textAlign: TextAlign.end, style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary))),
+              ]);
+            }),
+            Text(t('کنترل میکس در این نسخه تعاملی است؛ فایل‌های لایه‌ای هنوز متصل نشده‌اند.',
+              'Mix controls are interactive; individual sound files are not connected yet.'),
+              style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
+          ]),
         ),
       ],
       const SizedBox(height: 24),
