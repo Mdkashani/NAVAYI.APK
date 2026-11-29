@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/i18n/navayi_locale.dart';
+import '../../core/backend/navayi_backend.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 
@@ -73,6 +74,13 @@ class _HomeScreenState extends State<HomeScreen> {
             itemBuilder: (_) => NavayiLocale.supportedLocales.map((locale) =>
               PopupMenuItem(value: locale, child: Text(NavayiLocale.label(locale))),
             ).toList(),
+          ),
+          IconButton(
+            tooltip: Localizations.localeOf(context).languageCode == 'fa'
+                ? 'خروج از حساب'
+                : 'Sign out',
+            onPressed: () => NavayiBackend.signOut(),
+            icon: const Icon(Icons.logout_rounded),
           ),
           const SizedBox(width: 4),
         ],
