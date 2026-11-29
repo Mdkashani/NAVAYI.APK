@@ -52,5 +52,9 @@
   "savePlan": "Save plan",
   "rejectOrder": "Reject",
   "confirmActivateVip": "Confirm and activate VIP",
-  "noPaymentOrders": "No payment orders yet."
+  "noPaymentOrders": "No payment orders yet.",
+  "orderId": "Order ID",
+  "userId": "User ID",
+  "transactionId": "Transaction ID",
+  "statusLabel": "Status"
 }
