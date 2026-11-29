@@ -17,6 +17,7 @@ class _NavayiAppState extends State<NavayiApp> {
   Locale _uiLocale = const Locale('fa');
   Locale _narratorLocale = const Locale('fa');
   Locale _conversationLocale = const Locale('fa');
+  bool _splashComplete = false;
 
   Future<void> _savePreferences() => NavayiBackend.saveLanguagePreferences(
     uiLocale: _uiLocale.toLanguageTag(),
@@ -28,12 +29,10 @@ class _NavayiAppState extends State<NavayiApp> {
     setState(() => _uiLocale = value);
     _savePreferences();
   }
-
   void _setNarratorLocale(Locale value) {
     setState(() => _narratorLocale = value);
     _savePreferences();
   }
-
   void _setConversationLocale(Locale value) {
     setState(() => _conversationLocale = value);
     _savePreferences();
@@ -56,17 +55,17 @@ class _NavayiAppState extends State<NavayiApp> {
       textDirection: NavayiLocale.isRtl(_uiLocale) ? TextDirection.rtl : TextDirection.ltr,
       child: child ?? const SizedBox.shrink(),
     ),
-    home: NavayiSplashScreen(onReady: () {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => HomeScreen(
+    home: _splashComplete
+      ? HomeScreen(
           uiLocale: _uiLocale,
           narratorLocale: _narratorLocale,
           conversationLocale: _conversationLocale,
           onUiLocaleChanged: _setUiLocale,
           onNarratorLocaleChanged: _setNarratorLocale,
           onConversationLocaleChanged: _setConversationLocale,
-        ),
-      ));
-    }),
+        )
+      : NavayiSplashScreen(onReady: () {
+          if (mounted) setState(() => _splashComplete = true);
+        }),
   );
 }
