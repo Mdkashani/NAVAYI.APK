@@ -39,5 +39,18 @@
   "fxRateDate": "汇率日期",
   "fxRateDisclaimer": "这是每日参考汇率，并非实时盘中市场报价。套餐的美元基础价格仍是最终基准金额。",
   "priceInSelectedCurrency": "所选货币价格",
-  "basePrice": "基础价格"
+  "basePrice": "基础价格",
+  "adminTitle": "NAVAYI 管理",
+  "adminAccessDisabled": "管理员权限尚未启用。",
+  "vipPlans": "VIP 套餐",
+  "paymentOrders": "付款订单",
+  "createOrUpdatePlan": "创建或更新套餐",
+  "planCode": "套餐代码",
+  "planTitle": "套餐名称",
+  "durationDays": "时长（天）",
+  "usdPrice": "美元价格",
+  "savePlan": "保存套餐",
+  "rejectOrder": "拒绝",
+  "confirmActivateVip": "确认并开通 VIP",
+  "noPaymentOrders": "暂无付款订单。"
 }
