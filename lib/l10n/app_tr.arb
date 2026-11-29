@@ -33,5 +33,11 @@
   "cancel": "İptal",
   "offline": "Çevrimdışısınız",
   "backendNotConfigured": "Bulut hizmetleri henüz yapılandırılmadı.",
-  "audioUnavailable": "Karşılama sesi henüz yüklenmedi."
+  "audioUnavailable": "Karşılama sesi henüz yüklenmedi.",
+  "displayCurrency": "Görüntüleme para birimi",
+  "dailyReferenceRate": "Günlük referans kuru",
+  "fxRateDate": "Kur tarihi",
+  "fxRateDisclaimer": "Bunlar canlı gün içi piyasa fiyatları değil, günlük referans kurlarıdır. Planın USD temel fiyatı esas tutar olarak kalır.",
+  "priceInSelectedCurrency": "Seçilen para biriminde fiyat",
+  "basePrice": "Temel fiyat"
 }
