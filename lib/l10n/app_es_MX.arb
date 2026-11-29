@@ -33,5 +33,11 @@
   "cancel": "Cancelar",
   "offline": "No tienes conexión a internet",
   "backendNotConfigured": "Los servicios en la nube aún no están configurados.",
-  "audioUnavailable": "El audio de bienvenida todavía no está disponible."
+  "audioUnavailable": "El audio de bienvenida todavía no está disponible.",
+  "displayCurrency": "Moneda para mostrar",
+  "dailyReferenceRate": "Tipo de cambio de referencia diario",
+  "fxRateDate": "Fecha del tipo de cambio",
+  "fxRateDisclaimer": "Son tipos de referencia diarios, no cotizaciones del mercado en tiempo real. El precio base del plan en USD sigue siendo el importe oficial.",
+  "priceInSelectedCurrency": "Precio en la moneda elegida",
+  "basePrice": "Precio base"
 }
