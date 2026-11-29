@@ -15,6 +15,19 @@ class NavayiLibraryService {
     return rows.map((row) => Map<String, dynamic>.from(row)).toList();
   }
 
+  static Future<List<Map<String, dynamic>>> loadSessions() async {
+    final db = NavayiBackend.client;
+    final user = NavayiBackend.currentUser;
+    if (db == null || user == null) return [];
+    final rows = await db
+        .from('audio_sessions')
+        .select('id, content_id, content_type, duration_seconds, completed, started_at')
+        .eq('user_id', user.id)
+        .order('started_at', ascending: false)
+        .limit(20);
+    return rows.map((row) => Map<String, dynamic>.from(row)).toList();
+  }
+
   static Future<void> save({
     required String contentId,
     required String contentType,
@@ -48,17 +61,3 @@ class NavayiLibraryService {
         .eq('user_id', user.id);
   }
 }
-
-
-  static Future<List<Map<String, dynamic>>> loadSessions() async {
-    final db = NavayiBackend.client;
-    final user = NavayiBackend.currentUser;
-    if (db == null || user == null) return [];
-    final rows = await db
-        .from('audio_sessions')
-        .select('id, content_id, content_type, duration_seconds, completed, started_at')
-        .eq('user_id', user.id)
-        .order('started_at', ascending: false)
-        .limit(20);
-    return rows.map((row) => Map<String, dynamic>.from(row)).toList();
-  }
