@@ -3,6 +3,7 @@ import '../../core/i18n/navayi_locale.dart';
 import '../../core/backend/navayi_backend.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../payments/crypto_payments_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -58,6 +59,17 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(l10n.tagline, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
         ]),
         actions: [
+          IconButton(
+            tooltip: Localizations.localeOf(context).languageCode == 'fa'
+                ? 'پرداخت با رمزارز'
+                : 'Crypto payments',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CryptoPaymentsScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+          ),
           _localeMenu(tooltip: l10n.language, selected: widget.uiLocale, onSelected: widget.onUiLocaleChanged),
           PopupMenuButton<Locale>(
             tooltip: l10n.narratorLanguage,
