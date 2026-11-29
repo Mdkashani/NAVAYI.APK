@@ -68,12 +68,39 @@ export default {
       return json({ answer: answer.trim() });
     }
 
+    if (action === "fx_rates") {
+      const supported = ["USD","EUR","GBP","CAD","AUD","CHF","JPY","CNY","INR","KRW","MXN","TRY","BRL","PLN","SEK","NOK","SGD","HKD","IDR","ZAR","THB","PHP","MYR","NZD","CZK","DKK","HUF","ILS","RON","ISK"];
+      const response = await fetch("https://api.frankfurter.dev/v2/rates?base=USD&quotes=" + supported.filter((c) => c !== "USD").join(","), {
+        headers: { "Accept": "application/json" },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) return json({ error: "FX_PROVIDER_UNAVAILABLE" }, 503);
+      const rows = await response.json();
+      const rates: Record<string, number> = { USD: 1 };
+      let rateDate = "";
+      for (const row of rows) {
+        if (row?.base === "USD" && supported.includes(row?.quote) && Number.isFinite(Number(row?.rate)) && Number(row.rate) > 0) {
+          rates[row.quote] = Number(row.rate);
+          rateDate = String(row.date ?? rateDate);
+        }
+      }
+      if (Object.keys(rates).length < 2 || !rateDate) return json({ error: "FX_RATES_INCOMPLETE" }, 503);
+      return new Response(JSON.stringify({
+        base: "USD", rates, rate_date: rateDate,
+        source: "Frankfurter reference rates (daily; not an intraday market quote)",
+        fetched_at: new Date().toISOString(),
+      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=900" } });
+    }
+
     if (action.startsWith("admin_") && !admin) return json({ error: "ADMIN_REQUIRED" }, 403);
 
     if (action === "create_order") {
       const planCode = String(body.plan_code ?? "").trim();
       const asset = String(body.asset_code ?? "").trim().toUpperCase();
       const network = String(body.network ?? "").trim();
+      const currency = String(body.currency_code ?? "USD").trim().toUpperCase();
+      const supportedCurrencies = new Set(["USD","EUR","GBP","CAD","AUD","CHF","JPY","CNY","INR","KRW","MXN","TRY","BRL","PLN","SEK","NOK","SGD","HKD","IDR","ZAR","THB","PHP","MYR","NZD","CZK","DKK","HUF","ILS","RON","ISK"]);
+      if (!supportedCurrencies.has(currency)) return json({ error: "UNSUPPORTED_CURRENCY" }, 400);
       const { data: plan, error: planError } = await adminClient
         .from("vip_plans").select("code,price_usd,duration_days")
         .eq("code", planCode).eq("is_active", true).maybeSingle();
@@ -82,15 +109,33 @@ export default {
         .from("wallet_addresses").select("asset_code,network,address")
         .eq("asset_code", asset).eq("network", network).eq("is_active", true).maybeSingle();
       if (walletError || !wallet) return json({ error: "WALLET_NOT_AVAILABLE" }, 404);
+      let fxRate = 1;
+      let fxRateDate = new Date().toISOString().slice(0, 10);
+      if (currency !== "USD") {
+        const fxResponse = await fetch("https://api.frankfurter.dev/v2/rate/USD/" + currency, { signal: AbortSignal.timeout(10000) });
+        if (!fxResponse.ok) return json({ error: "FX_RATE_UNAVAILABLE" }, 503);
+        const fx = await fxResponse.json();
+        fxRate = Number(fx.rate);
+        fxRateDate = String(fx.date ?? "");
+        if (!Number.isFinite(fxRate) || fxRate <= 0 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(fxRateDate)) {
+          return json({ error: "FX_RATE_INVALID" }, 503);
+        }
+      }
+      const displayAmount = Number((Number(plan.price_usd) * fxRate).toFixed(6));
       const { data: order, error } = await adminClient.from("payment_orders").insert({
         user_id: userId,
         plan_code: plan.code,
         asset_code: asset,
         network,
         expected_usd: plan.price_usd,
+        currency_code: currency,
+        display_amount: displayAmount,
+        fx_rate: fxRate,
+        fx_rate_date: fxRateDate,
+        fx_source: "Frankfurter daily reference rates",
         wallet_address: wallet.address,
         status: "pending",
-      }).select("id,plan_code,asset_code,network,expected_usd,wallet_address,status,created_at").single();
+      }).select("id,plan_code,asset_code,network,expected_usd,currency_code,display_amount,fx_rate,fx_rate_date,fx_source,wallet_address,status,created_at").single();
       if (error) return json({ error: "ORDER_CREATE_FAILED" }, 500);
       return json({ order });
     }
