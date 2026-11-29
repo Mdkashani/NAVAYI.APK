@@ -39,5 +39,18 @@
   "fxRateDate": "匯率日期",
   "fxRateDisclaimer": "這是每日參考匯率，並非即時盤中市場報價。方案的美元基本價格仍是最終基準金額。",
   "priceInSelectedCurrency": "所選貨幣價格",
-  "basePrice": "基本價格"
+  "basePrice": "基本價格",
+  "adminTitle": "NAVAYI 管理",
+  "adminAccessDisabled": "管理員權限尚未啟用。",
+  "vipPlans": "VIP 方案",
+  "paymentOrders": "付款訂單",
+  "createOrUpdatePlan": "建立或更新方案",
+  "planCode": "方案代碼",
+  "planTitle": "方案名稱",
+  "durationDays": "期間（天）",
+  "usdPrice": "美元價格",
+  "savePlan": "儲存方案",
+  "rejectOrder": "拒絕",
+  "confirmActivateVip": "確認並啟用 VIP",
+  "noPaymentOrders": "目前沒有付款訂單。"
 }
