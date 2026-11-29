@@ -29,9 +29,11 @@ class NavayiTheme {
         ? GoogleFonts.vazirmatnTextTheme(base.textTheme)
         : code == 'ar'
             ? GoogleFonts.notoSansArabicTextTheme(base.textTheme)
-            : GoogleFonts.manropeTextTheme(base.textTheme);
+            : (code == 'zh' || code == 'hi' || code == 'ko')
+                ? GoogleFonts.notoSansTextTheme(base.textTheme)
+                : GoogleFonts.manropeTextTheme(base.textTheme);
     return base.copyWith(
-      textTheme: textTheme,
+      textTheme: textTheme.apply(fontSizeFactor: 1.0, bodyColor: NavayiColors.textPrimary, displayColor: NavayiColors.textPrimary),
       primaryTextTheme: textTheme,
       visualDensity: VisualDensity.adaptivePlatformDensity,
       cardTheme: CardThemeData(
