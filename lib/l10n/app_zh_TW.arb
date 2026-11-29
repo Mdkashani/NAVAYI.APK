@@ -33,5 +33,11 @@
   "cancel": "取消",
   "offline": "目前處於離線狀態",
   "backendNotConfigured": "雲端服務尚未設定。",
-  "audioUnavailable": "歡迎音訊尚未安裝。"
+  "audioUnavailable": "歡迎音訊尚未安裝。",
+  "displayCurrency": "顯示貨幣",
+  "dailyReferenceRate": "每日參考匯率",
+  "fxRateDate": "匯率日期",
+  "fxRateDisclaimer": "這是每日參考匯率，並非即時盤中市場報價。方案的美元基本價格仍是最終基準金額。",
+  "priceInSelectedCurrency": "所選貨幣價格",
+  "basePrice": "基本價格"
 }
