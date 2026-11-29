@@ -1,6 +1,6 @@
 # NAVAYI delivery tracker
 
-Last updated: 2026-11-29 19:27 UTC
+Last updated: 2026-11-29 19:30 UTC
 
 ## Delivery target
 A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
@@ -13,7 +13,7 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - [x] Build Explore's six visual sound-world collections with a route into Create Studio (commit bc9289b).
 - [x] Replace Profile placeholder with separate app, narrator and AI conversation language controls (commit c47fbc3).
 - [x] Align shared theme tokens with Living Aurora palette (commit a490735).
-- [x] Add Living Light enable/intensity controls and independent ambient-layer volume controls to Create Studio, with honest notices that live audio analysis and sound files are not connected yet (commits 9b57dad, df86e3a).
+- [x] Add Living Light enable/intensity controls, independent ambient-layer volume controls, a story/soundscape prompt editor and a configuration preview to Create Studio; live generation and individual sound files remain unconnected (commits 9b57dad, df86e3a, e434d43, 75bfb9b).
 - [x] Add immersive audio player UI, playback controls, volume, Living Light toggle and sleep timer (commit ab45146); Home start-session now opens it (commit 7db7416).
 - [x] Point intro and immersive player playback to the user's Dropbox MP3 filename; asset binary itself is still pending transfer (commit 93944c6).
 - [x] Record exact Dropbox audio/image asset manifests in the repository (commits d80e101 and 820819c).
