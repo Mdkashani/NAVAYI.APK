@@ -1,6 +1,6 @@
 # NAVAYI delivery tracker
 
-Last updated: 2026-11-29 19:15 UTC
+Last updated: 2026-11-29 19:17 UTC
 
 ## Delivery target
 A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
@@ -14,13 +14,14 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - [x] Align shared theme tokens with Living Aurora palette (commit a490735).
 - [x] Add Living Light enable/intensity controls to Create Studio, with honest notice that live audio analysis is not connected (commit 9b57dad).
 - [x] Add immersive audio player UI, playback controls, volume, Living Light toggle and sleep timer (commit ab45146); Home start-session now opens it (commit 7db7416).
-- [x] Point intro playback to the user's Dropbox MP3 filename; asset binary itself is still pending transfer (commit 93944c6).
+- [x] Point intro and immersive player playback to the user's Dropbox MP3 filename; asset binary itself is still pending transfer (commit 93944c6).
+- [x] Record exact Dropbox audio/image asset manifests in the repository (commits d80e101 and 820819c).
 - [x] Configure CI to cancel superseded builds and prioritize the latest APK (commit f6f029a).
 - [x] Android Release APK successfully built once by GitHub Actions (artifact 26.6 MB; run 46297824716; based on pre-Home-redesign commit c3bf282).
 - [x] Existing Flutter CI consolidated to build both debug and release APKs; duplicate workflow removed (commit 1ac7735).
 
 ## In progress
-- [ ] Confirm the latest post-redesign CI run succeeds and inspect analyzer/build logs.
+- [ ] Confirm the latest post-redesign CI run succeeds and inspect analyzer/build logs. Current run is installing Flutter SDK; no result yet.
 - [ ] Download and verify the latest release artifact (the earlier successful APK predates the latest Home/collection UI commits).
 - [ ] Complete Home/Create design using the eight Grok reference images; visual motifs are currently approximated in code, but original binaries are not yet bundled.
 - [ ] Import the user's Dropbox audio file (1000006329.mp3) into assets/audio; player is wired to this path but will show a clear missing-asset state until the binary is bundled.
