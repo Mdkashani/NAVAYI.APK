@@ -39,5 +39,18 @@
   "fxRateDate": "दर की तारीख",
   "fxRateDisclaimer": "ये दैनिक संदर्भ दरें हैं, लाइव इंट्राडे बाज़ार भाव नहीं। योजना की मूल USD कीमत ही आधिकारिक राशि रहेगी।",
   "priceInSelectedCurrency": "चुनी गई मुद्रा में कीमत",
-  "basePrice": "मूल कीमत"
+  "basePrice": "मूल कीमत",
+  "adminTitle": "NAVAYI व्यवस्थापन",
+  "adminAccessDisabled": "एडमिन एक्सेस सक्षम नहीं है।",
+  "vipPlans": "VIP योजनाएँ",
+  "paymentOrders": "भुगतान आदेश",
+  "createOrUpdatePlan": "योजना बनाएँ या अपडेट करें",
+  "planCode": "योजना कोड",
+  "planTitle": "योजना का शीर्षक",
+  "durationDays": "अवधि (दिन)",
+  "usdPrice": "USD में कीमत",
+  "savePlan": "योजना सहेजें",
+  "rejectOrder": "अस्वीकार करें",
+  "confirmActivateVip": "पुष्टि करें और VIP सक्रिय करें",
+  "noPaymentOrders": "अभी तक कोई भुगतान आदेश नहीं है।"
 }
