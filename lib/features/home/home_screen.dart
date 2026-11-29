@@ -4,6 +4,8 @@ import '../../core/backend/navayi_backend.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../payments/crypto_payments_screen.dart';
+import '../assistant/ai_assistant_screen.dart';
+import '../admin/admin_dashboard_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -59,6 +61,25 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(l10n.tagline, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
         ]),
         actions: [
+          IconButton(
+            tooltip: Localizations.localeOf(context).languageCode == 'fa'
+                ? 'دستیار هوشمند'
+                : 'AI assistant',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AiAssistantScreen()),
+            ),
+            icon: const Icon(Icons.auto_awesome_rounded),
+          ),
+          if (NavayiBackend.isAdmin)
+            IconButton(
+              tooltip: Localizations.localeOf(context).languageCode == 'fa'
+                  ? 'پنل مدیریت'
+                  : 'Admin dashboard',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AdminDashboardScreen()),
+              ),
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+            ),
           IconButton(
             tooltip: Localizations.localeOf(context).languageCode == 'fa'
                 ? 'پرداخت با رمزارز'
