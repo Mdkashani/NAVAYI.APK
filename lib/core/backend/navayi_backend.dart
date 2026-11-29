@@ -13,6 +13,9 @@ class NavayiBackend {
     defaultValue: 'sb_publishable_nnanZ_g4ztw25eVcQ1DAvw_4ZlirIay',
   );
 
+  // Must also be added to Supabase Auth > URL Configuration > Redirect URLs.
+  static const oauthRedirectUrl = 'io.navayi.app://login-callback/';
+
   static bool get isConfigured =>
       _projectUrl.isNotEmpty && _publishableKey.isNotEmpty;
 
@@ -35,7 +38,10 @@ class NavayiBackend {
   }) async {
     final db = client;
     if (db == null) throw StateError('Supabase is not configured.');
-    await db.auth.signInWithPassword(email: email.trim(), password: password);
+    await db.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    );
   }
 
   static Future<void> signUpWithEmail({
@@ -44,7 +50,28 @@ class NavayiBackend {
   }) async {
     final db = client;
     if (db == null) throw StateError('Supabase is not configured.');
-    await db.auth.signUp(email: email.trim(), password: password);
+    await db.auth.signUp(
+      email: email.trim(),
+      password: password,
+    );
+  }
+
+  static Future<void> signInWithGoogle() async {
+    final db = client;
+    if (db == null) throw StateError('Supabase is not configured.');
+    await db.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: oauthRedirectUrl,
+    );
+  }
+
+  static Future<void> sendPasswordResetEmail(String email) async {
+    final db = client;
+    if (db == null) throw StateError('Supabase is not configured.');
+    await db.auth.resetPasswordForEmail(
+      email.trim(),
+      redirectTo: oauthRedirectUrl,
+    );
   }
 
   static Future<void> signOut() async {
