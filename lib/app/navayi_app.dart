@@ -23,11 +23,6 @@ class _NavayiAppState extends State<NavayiApp> {
   bool _preferencesLoading = false;
   String? _preferencesUserId;
 
-  @override
-  void initState() {
-    super.initState();
-  }
-
   Locale _localeFromTag(Object? raw, Locale fallback) {
     if (raw is! String) return fallback;
     for (final locale in NavayiLocale.supportedLocales) {
@@ -56,9 +51,15 @@ class _NavayiAppState extends State<NavayiApp> {
       });
     } catch (_) {
       // Keep defaults when offline or when no saved preferences exist.
-      if (mounted) setState(() => _preferencesUserId = userId);
+      if (mounted && NavayiBackend.currentUser?.id == userId) {
+        setState(() => _preferencesUserId = userId);
+      }
     } finally {
-      _preferencesLoading = false;
+      if (mounted) {
+        setState(() => _preferencesLoading = false);
+      } else {
+        _preferencesLoading = false;
+      }
     }
   }
 
