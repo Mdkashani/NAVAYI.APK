@@ -75,6 +75,12 @@ class NavayiBackend {
     );
   }
 
+  static Future<void> updatePassword(String password) async {
+    final db = client;
+    if (db == null) throw StateError('Supabase is not configured.');
+    await db.auth.updateUser(UserAttributes(password: password));
+  }
+
   static Future<void> signOut() async {
     final db = client;
     if (db != null) await db.auth.signOut();
