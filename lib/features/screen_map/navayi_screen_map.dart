@@ -63,6 +63,8 @@ class NavayiScreenMap extends StatelessWidget {
       ])),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
         _Hero(fa: fa),
+        const SizedBox(height: 14),
+        _GrokGallery(fa: fa),
         const SizedBox(height: 22),
         Row(children: [
           Text(fa ? '۳۶ صفحه محصول' : '36 product screens',
@@ -165,6 +167,52 @@ class _DetailState extends State<NavayiScreenDetail> {
       ]),
     );
   }
+}
+
+
+class _GrokGallery extends StatelessWidget {
+  const _GrokGallery({required this.fa});
+  final bool fa;
+  static const urls = <String>[
+    'https://uc6112d4b872c1b994b520c0df83.previews.dropboxusercontent.com/p/thumb/ADS2sz2nYpN09BUo790QrPKRGEazLh2rkc0jep2Q9suiZ9K5f4NM8kmK5AMOFS7eYAlA1ZlB0Ia6Zjst4Y5QHzV92jU2nP7VLRRnkmMpw2v5ysySQr_NSth1EBsoXIvpI35EYApnVgiYJvk3OE2at8cZvahUhdc1s3NO16gJ2VRdw4AaEBIzdL1LIJxyku8sRE5BTIbBIjnLzLKFQXYabZRnunyzvKf1YBRhM3am6sF5cCMbj9Q23x7zs89TLupvFgNRFoYoS2pVbSkkOpzY0llqReTR9TXpM5w-PlWsaHQwtg/p.jpeg',
+    'https://uc937c393e2f8302af03e6c04fab.previews.dropboxusercontent.com/p/thumb/ADTKe_YU5GCn-cThINLoK_3HillyH8WRwsvbKgMcqwrSec2c-aKld6K3MT1lBflm1KP1nBccNjYQkuOt1NYeqkUHJSKblOUKZhndmKrehWUOFYelHFZ0bUMo2q9c_lrSYOPtG5-Pp1plhiaHlL4cSjGdlOgkoZ3B-KZ3jTpVsja7nqd7uMvYb8eVXWT_jqwglLg0zW_cyF_46Ugk8Vygn8bHISDdVkxsVtLYuA4s1fgBDyF9qcCl6wmeaikg1Xi9eI7cshlXUUZWxvX6b21OmwFuiQXp_1Lg808HwGAiUjQYCA/p.jpeg',
+    'https://uc384ba17f1be463fae9c5099a14.previews.dropboxusercontent.com/p/thumb/ADTv1WXJ_vVFLf9vstASgoWN3ukmseXVG_BisAcfqckiN3__a9_P4AVK13NCOerdo1huLPmv1ZFFwmqJRhtxVScWfVgN2TJDmpL9BVnHOMf9OM5pHFxhBDWQZgQ1I8HVDHUtgQH2I5L7urP_1WK5LJUs0gKqvdKfQY-QTGpqYzEAGU1oz3AYLyH0C3t2u2MypFPw4gd2E9xSAHDLWvaan4eTPhGiD1bszutMel-9OPrK2hGBd2LxwKe2BekjajmmohqxHX5LJWFuYwvmQJwvALksvUBV6aiEnsvrgiaoZRdxkA/p.jpeg',
+    'https://uc0152979f617b507a648403fed0.previews.dropboxusercontent.com/p/thumb/ADTh2cT1HUGSNjMA_xXR3rbu0H7BCdYjOW-gBv_zbqzwRFPLrSMERe7osWRu5vy1sJ1bkyHwScT6QrqQ2Fn8FxpoKxDTan1qCx9-zV0liGDH6o23bIFFgMNTi_B1LSwx9CNqaNH5Mf_fRNdD_eMG961wF0QkUH2pcnUYfCI4uIED-QatF-01JSYCkuQX4NnM2wjRmuZSaWgKoKMz8e-A1sddNcBl0h-G3SHdU9T7Hct_7dIdzIESDTSLqu76qdiSxLNUyThNd50NROA5b9oy-rp9SRz6o_f12Dio_03Kt_bakw/p.jpeg',
+    'https://uccf30b2fe5ff5e4903200b7967f.previews.dropboxusercontent.com/p/thumb/ADQwTQTHBy51sqoCzKaQRIthCw07XPyfrsu-vsAnuRL67q--afIwNKccAWGMUWIyKZ40CjdoH2A9PS7bO3bpMBj1By43XC0Ito-J8MFSNIYzNP_cgxOzNpIILmwz8Ku3-V4RvbcOJGVG3gxmitvxMClfk0O1Ss6S5JpDm713g8qi0MqCsS1Cj1KxjGWRQiO7CqzS8ItudCxTxgKm29b_sXz6D3owuSUjSkmlgAgLS4twmfOoXVpUKVaAxn7vK3gnrgEUhbX6LU1vIElbH1WmH4oOM_ZqvHGZ3J37dne_z6KNpg/p.jpeg',
+    'https://uc9bc40db2068a34b7c854f9c76b.previews.dropboxusercontent.com/p/thumb/ADSFK6er8NnAFjyM4jokWVC1-unC8QEzE8JUEchFR3iITeiFAocUKW1awI-Gpaml7HrCAC5wYUYk6pthaTP_A8JwAZOUKF0BBcl0yu0xNmglm0BcnkSQqXHvTl63RJpS74d6Vi7-0TuAnzNicMx8jFStpbOq3LPgifOM6Iwzsc6wgPXFArB5vEbErPq-Yi26KRCTIZf3VgimpmDanjQ5NMdxMZ7WPGsjWaTZdwoNeQHRzT7fmQ4TbdDFVMo-e-sR7OuPJfu2IUXyknzmFhcYbYjB0WWSmGoh8jWpf532GG1qhA/p.jpeg',
+    'https://uced0ee91fdf62e7c31b8b94fe60.previews.dropboxusercontent.com/p/thumb/ADSQKYEWr3jT5m11uF-HpnYPVOX2AaeP7XZQJBXWmO0b1UlkR8pqfT2N9z2xCc-SZdH5h5oMK-wOrguKreQzW0FMHuepb5ZCrY2Ifhf0b6Za745-066BgzhLC24N2gHDrwIh4LmI6BFZ_wwUEDR5LIoQd1sM0Y0vwNgISpXlql-kONqhAW1L791CMTjiBQPtlG4xtxG7dCOD-T2HRxyGdWc3JiXapAEr9GdYYebjj1mphiHOC2VuaVPQ7vOhLnDUXdoUqZcwA-B0-nzX6emJei0ja5hTAI_t7mkt-d0E1AlugA/p.jpeg',
+    'https://uc308a83b902a26360d556bda356.previews.dropboxusercontent.com/p/thumb/ADRuGnvmweO7yw4bxIc2XxHCXaJbsi0TL8DyHLcBNujHU-pfTNoe_yr4KTtJpbEVoKjyDgRyCRC0DtHU7J0tfbRBVmQ73mTejN47VR2ppi-WEgMA-k1tvS62HGveNL3bPLQlmh4rMewYc0MtZj2NdMS0z2u06iiQ5AsdS92GT0bSyhXa5cr_qDu8p8X9sIhhtmccxoF9xYi_qSQmjIFVaftGjHOS9D1co5U0QREuKUUjJJEfpjhG0dYh9LrgbWKowGO7EqFGamakYvTCfsPGoiR0Z9XTjpKcSDYivh2ITcd8Ug/p.jpeg',
+  ];
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(fa ? 'تصاویر مرجع Grok' : 'Grok visual references',
+      style: const TextStyle(fontSize: 10, letterSpacing: 1.2, color: NavayiColors.violet, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 9),
+    SizedBox(height: 142, child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: urls.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 10),
+      itemBuilder: (context, i) => ClipRRect(
+        borderRadius: BorderRadius.circular(17),
+        child: SizedBox(width: 218, child: Stack(fit: StackFit.expand, children: [
+          Image.network(urls[i], fit: BoxFit.cover,
+            loadingBuilder: (context, child, progress) => progress == null ? child :
+              Container(color: NavayiColors.surface, child: const Center(child: CircularProgressIndicator(strokeWidth: 2))),
+            errorBuilder: (_, __, ___) => Container(
+              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF30265F), Color(0xFF0B353A)])),
+              child: const Icon(Icons.image_not_supported_outlined, color: Colors.white54, size: 32))),
+          Positioned(left: 9, bottom: 8, child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(color: Colors.black.withValues(alpha: .5), borderRadius: BorderRadius.circular(20)),
+            child: Text('GROK 0' + (i + 1).toString(), style: const TextStyle(fontSize: 8, letterSpacing: 1, color: Colors.white)))),
+        ])),
+      ),
+    )),
+    const SizedBox(height: 5),
+    Text(fa ? 'پیش‌نمایش‌های متصل به Dropbox؛ برای نسخه آفلاین باید فایل اصلی در assets بسته‌بندی شود.'
+      : 'Dropbox previews. Original files still need to be bundled for offline use.',
+      style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
+  ]);
 }
 
 class _Hero extends StatelessWidget {
