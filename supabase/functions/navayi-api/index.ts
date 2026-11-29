@@ -40,6 +40,18 @@ export default {
         if (!content || content.length > 4000) throw new Error("INVALID_MESSAGE");
         return { role, content };
       });
+      const { data: vipRows } = await adminClient.from("vip_subscriptions")
+        .select("id").eq("user_id", userId).eq("status", "active")
+        .gt("expires_at", new Date().toISOString()).limit(1);
+      const dailyLimit = (vipRows?.length ?? 0) > 0 ? 100 : 20;
+      const { data: usageCount, error: usageError } = await adminClient.rpc(
+        "reserve_navayi_ai_usage",
+        { p_user_id: userId, p_daily_limit: dailyLimit },
+      );
+      if (usageError) {
+        const limited = String(usageError.message ?? "").includes("AI_DAILY_LIMIT_REACHED");
+        return json({ error: limited ? "AI_DAILY_LIMIT_REACHED" : "AI_USAGE_RESERVATION_FAILED" }, limited ? 429 : 503);
+      }
       const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -57,15 +69,16 @@ export default {
             },
             ...safeMessages,
           ],
-          max_tokens: 700,
+          max_tokens: dailyLimit > 20 ? 1200 : 700,
           temperature: 0.65,
         }),
+        signal: AbortSignal.timeout(25000),
       });
       const result = await response.json();
       if (!response.ok) return json({ error: "AI_PROVIDER_ERROR" }, 502);
       const answer = result?.choices?.[0]?.message?.content;
       if (typeof answer !== "string" || !answer.trim()) return json({ error: "EMPTY_AI_RESPONSE" }, 502);
-      return json({ answer: answer.trim() });
+      return json({ answer: answer.trim(), usage: { daily_limit: dailyLimit, requests_used_today: usageCount } });
     }
 
     if (action === "fx_rates") {
@@ -93,6 +106,16 @@ export default {
     }
 
     if (action.startsWith("admin_") && !admin) return json({ error: "ADMIN_REQUIRED" }, 403);
+
+    if (action === "admin_integrations_status") {
+      return json({
+        text_ai: { provider: "OpenRouter", configured: Boolean(Deno.env.get("OPENROUTER_API_KEY")), model: Deno.env.get("OPENROUTER_MODEL") ?? "openai/gpt-4o-mini" },
+        tts: { provider: "ElevenLabs", configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")) },
+        stt: { provider: "OpenAI", configured: Boolean(Deno.env.get("OPENAI_API_KEY")) },
+        tron: { provider: "TronGrid", configured: Boolean(Deno.env.get("TRONGRID_API_KEY")) },
+        crypto_pricing: { provider: Deno.env.get("CRYPTO_PRICE_PROVIDER") ?? "not_configured", configured: Boolean(Deno.env.get("CRYPTO_PRICE_API_KEY")) },
+      });
+    }
 
     if (action === "create_order") {
       const planCode = String(body.plan_code ?? "").trim();
@@ -145,7 +168,7 @@ export default {
       const txHash = String(body.tx_hash ?? "").trim();
       if (txHash.length < 8 || txHash.length > 200) return json({ error: "INVALID_TX_HASH" }, 400);
       const { data, error } = await adminClient.from("payment_orders")
-        .update({ tx_hash: txHash, status: "submitted", submitted_at: new Date().toISOString() })
+        .update({ tx_hash: txHash, status: "submitted", verification_state: "pending", submitted_at: new Date().toISOString() })
         .eq("id", orderId).eq("user_id", userId).eq("status", "pending")
         .select("id,status,tx_hash").maybeSingle();
       if (error || !data) return json({ error: "ORDER_NOT_SUBMITTABLE" }, 409);
@@ -182,6 +205,14 @@ export default {
       const orderId = String(body.order_id ?? "");
       const decision = String(body.decision ?? "");
       if (!["confirmed", "rejected"].includes(decision)) return json({ error: "INVALID_DECISION" }, 400);
+      if (decision === "confirmed") {
+        const { data: verifiedOrder } = await adminClient.from("payment_orders")
+          .select("verification_state,crypto_expected_amount,tx_hash")
+          .eq("id", orderId).maybeSingle();
+        if (verifiedOrder?.verification_state !== "verified" || !verifiedOrder.crypto_expected_amount || !verifiedOrder.tx_hash) {
+          return json({ error: "CHAIN_VERIFICATION_REQUIRED" }, 409);
+        }
+      }
       const { data, error } = await adminClient.from("payment_orders")
         .update({
           status: decision,
