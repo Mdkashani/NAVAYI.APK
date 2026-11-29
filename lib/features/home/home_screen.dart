@@ -61,25 +61,35 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(l10n.tagline, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
         ]),
         actions: [
-          IconButton(
+          PopupMenuButton<String>(
             tooltip: Localizations.localeOf(context).languageCode == 'fa'
-                ? 'دستیار هوشمند'
-                : 'AI assistant',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AiAssistantScreen()),
-            ),
-            icon: const Icon(Icons.auto_awesome_rounded),
-          ),
-          if (NavayiBackend.isAdmin)
-            IconButton(
-              tooltip: Localizations.localeOf(context).languageCode == 'fa'
-                  ? 'پنل مدیریت'
-                  : 'Admin dashboard',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AdminDashboardScreen()),
+                ? 'ابزارها'
+                : 'Tools',
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: (value) {
+              final page = value == 'assistant'
+                  ? const AiAssistantScreen()
+                  : const AdminDashboardScreen();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => page),
+              );
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'assistant',
+                child: Text(Localizations.localeOf(context).languageCode == 'fa'
+                    ? 'دستیار هوشمند'
+                    : 'AI assistant'),
               ),
-              icon: const Icon(Icons.admin_panel_settings_outlined),
-            ),
+              if (NavayiBackend.isAdmin)
+                PopupMenuItem(
+                  value: 'admin',
+                  child: Text(Localizations.localeOf(context).languageCode == 'fa'
+                      ? 'پنل مدیریت'
+                      : 'Admin dashboard'),
+                ),
+            ],
+          ),
           IconButton(
             tooltip: Localizations.localeOf(context).languageCode == 'fa'
                 ? 'پرداخت با رمزارز'
