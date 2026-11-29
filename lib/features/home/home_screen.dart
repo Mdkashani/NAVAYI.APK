@@ -677,6 +677,7 @@ class _LibraryTabState extends State<_LibraryTab> {
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _items = [];
+  List<Map<String, dynamic>> _sessions = [];
   bool get _fa => Localizations.localeOf(context).languageCode == 'fa';
   String _t(String fa, String en) => _fa ? fa : en;
 
@@ -689,8 +690,11 @@ class _LibraryTabState extends State<_LibraryTab> {
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final items = await NavayiLibraryService.loadItems();
-      if (mounted) setState(() => _items = items);
+      final results = await Future.wait([
+        NavayiLibraryService.loadItems(),
+        NavayiLibraryService.loadSessions(),
+      ]);
+      if (mounted) setState(() { _items = results[0]; _sessions = results[1]; });
     } catch (_) {
       if (mounted) setState(() => _error = _t('دریافت کتابخانه ممکن نشد.', 'Could not load your library.'));
     } finally {
@@ -792,6 +796,33 @@ class _LibraryTabState extends State<_LibraryTab> {
                   tooltip: _t('حذف از کتابخانه', 'Remove from library'),
                   onPressed: () => _remove(id),
                   icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ),
+            );
+          }),
+        const SizedBox(height: 24),
+        Text(_t('تاریخچه شنیدن', 'LISTENING HISTORY'),
+          style: const TextStyle(fontSize: 10, letterSpacing: 1.5, color: NavayiColors.violet, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 10),
+        if (_sessions.isEmpty)
+          Text(_t('هنوز جلسه شنیداری ثبت نشده است.', 'No listening sessions recorded yet.'),
+            style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary))
+        else
+          ..._sessions.map((session) {
+            final seconds = (session['duration_seconds'] as num?)?.toInt() ?? 0;
+            final rawDate = session['started_at']?.toString() ?? '';
+            final parsed = DateTime.tryParse(rawDate)?.toLocal();
+            final dateLabel = parsed == null ? '' : parsed.toString().substring(0, 16);
+            return Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                leading: const Icon(Icons.headphones_rounded, color: NavayiColors.livingTeal),
+                title: Text(_t('فضای صوتی نوایی', 'NAVAYI soundscape')),
+                subtitle: Text('${(seconds ~/ 60)} ${_t('دقیقه', 'min')} • $dateLabel',
+                  style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
+                trailing: Icon(
+                  session['completed'] == true ? Icons.check_circle_outline_rounded : Icons.history_rounded,
+                  color: NavayiColors.textSecondary,
                 ),
               ),
             );
