@@ -52,5 +52,9 @@
   "savePlan": "요금제 저장",
   "rejectOrder": "거절",
   "confirmActivateVip": "확인 후 VIP 활성화",
-  "noPaymentOrders": "아직 결제 주문이 없습니다."
+  "noPaymentOrders": "아직 결제 주문이 없습니다.",
+  "orderId": "주문 ID",
+  "userId": "사용자 ID",
+  "transactionId": "거래 ID",
+  "statusLabel": "상태"
 }
