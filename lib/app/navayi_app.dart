@@ -117,6 +117,11 @@ class _NavayiAppState extends State<NavayiApp> {
         if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) {
           return const PasswordResetScreen();
         }
+        if (!_splashComplete) {
+          return NavayiSplashScreen(onReady: () {
+            if (mounted) setState(() => _splashComplete = true);
+          });
+        }
         if (user == null) return AuthScreen(locale: _uiLocale, onLocaleChanged: _setUiLocale);
         if (_preferencesUserId != user.id) {
           if (!_preferencesLoading) {
@@ -127,11 +132,6 @@ class _NavayiAppState extends State<NavayiApp> {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
-        }
-        if (!_splashComplete) {
-          return NavayiSplashScreen(onReady: () {
-            if (mounted) setState(() => _splashComplete = true);
-          });
         }
         return HomeScreen(
           uiLocale: _uiLocale,
