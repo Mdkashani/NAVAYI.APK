@@ -33,5 +33,11 @@
   "cancel": "रद्द करें",
   "offline": "आप ऑफ़लाइन हैं",
   "backendNotConfigured": "क्लाउड सेवाएँ अभी कॉन्फ़िगर नहीं हैं।",
-  "audioUnavailable": "स्वागत ऑडियो अभी इंस्टॉल नहीं है।"
+  "audioUnavailable": "स्वागत ऑडियो अभी इंस्टॉल नहीं है।",
+  "displayCurrency": "प्रदर्शन मुद्रा",
+  "dailyReferenceRate": "दैनिक संदर्भ विनिमय दर",
+  "fxRateDate": "दर की तारीख",
+  "fxRateDisclaimer": "ये दैनिक संदर्भ दरें हैं, लाइव इंट्राडे बाज़ार भाव नहीं। योजना की मूल USD कीमत ही आधिकारिक राशि रहेगी।",
+  "priceInSelectedCurrency": "चुनी गई मुद्रा में कीमत",
+  "basePrice": "मूल कीमत"
 }
