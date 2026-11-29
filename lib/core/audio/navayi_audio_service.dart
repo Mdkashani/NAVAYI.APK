@@ -33,7 +33,7 @@ class NavayiAudioService {
   }
 
   Future<void> pause() => _player.pause();
-  Future<void> resume() => _player.play();
+  Future<void> resume() => _player.processingState == ProcessingState.completed ? Future<void>.value() : _player.play();
   Future<void> stop() => _player.stop();
   Future<void> dispose() => _player.dispose();
 }
