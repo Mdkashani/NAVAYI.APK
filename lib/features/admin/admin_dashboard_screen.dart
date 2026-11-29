@@ -136,7 +136,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final l10n = AppLocalizations.of(context)!;
     if (!NavayiBackend.isAdmin) return Scaffold(appBar: AppBar(title: Text(l10n.adminTitle)), body: Center(child: Text(l10n.adminAccessDisabled)));
     return Scaffold(
-      appBar: AppBar(title: Text(_t('مدیریت NAVAYI', 'NAVAYI Admin')), actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
+      appBar: AppBar(title: Text(l10n.adminTitle), actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
       body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.all(16), children: [
