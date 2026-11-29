@@ -39,5 +39,18 @@
   "fxRateDate": "Data da taxa",
   "fxRateDisclaimer": "Estas são taxas de referência diárias, não cotações intradiárias em tempo real. O preço-base do plano em USD continua sendo o valor oficial.",
   "priceInSelectedCurrency": "Preço na moeda selecionada",
-  "basePrice": "Preço-base"
+  "basePrice": "Preço-base",
+  "adminTitle": "Administração NAVAYI",
+  "adminAccessDisabled": "O acesso de administrador não está ativado.",
+  "vipPlans": "Planos VIP",
+  "paymentOrders": "Pedidos de pagamento",
+  "createOrUpdatePlan": "Criar ou atualizar um plano",
+  "planCode": "Código do plano",
+  "planTitle": "Título do plano",
+  "durationDays": "Duração (dias)",
+  "usdPrice": "Preço em USD",
+  "savePlan": "Salvar plano",
+  "rejectOrder": "Rejeitar",
+  "confirmActivateVip": "Confirmar e ativar VIP",
+  "noPaymentOrders": "Ainda não há pedidos de pagamento."
 }
