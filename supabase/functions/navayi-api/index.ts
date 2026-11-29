@@ -1,21 +1,10 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { withSupabase } from "npm:@supabase/server";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-
-function envKey(name: string, legacyName: string): string {
-  const bundle = Deno.env.get(name);
-  if (bundle) {
-    try {
-      const parsed = JSON.parse(bundle);
-      if (typeof parsed.default === "string") return parsed.default;
-    } catch { /* use legacy key */ }
-  }
-  return Deno.env.get(legacyName) ?? "";
-}
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -24,31 +13,20 @@ function json(data: unknown, status = 200) {
   });
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
 
   try {
-    const url = Deno.env.get("SUPABASE_URL") ?? "";
-    const publishableKey = envKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
-    const secretKey = envKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
-    if (!url || !publishableKey) return json({ error: "BACKEND_NOT_CONFIGURED" }, 503);
+    const claims = ctx.userClaims as Record<string, unknown> | undefined;
+    const userId = String(claims?.sub ?? claims?.id ?? "");
+    if (!userId) return json({ error: "AUTH_REQUIRED" }, 401);
 
-    const authorization = req.headers.get("Authorization") ?? "";
-    const token = authorization.replace(/^Bearer\s+/i, "");
-    if (!token || token === authorization) return json({ error: "AUTH_REQUIRED" }, 401);
-
-    const userClient = createClient(url, publishableKey, {
-      global: { headers: { Authorization: authorization } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: userData, error: userError } = await userClient.auth.getUser(token);
-    const user = userData.user;
-    if (userError || !user) return json({ error: "AUTH_REQUIRED" }, 401);
-
+    const appMetadata = claims?.app_metadata as Record<string, unknown> | undefined;
+    const admin = appMetadata?.role === "admin";
+    const adminClient = ctx.supabaseAdmin;
     const body = await req.json();
     const action = String(body?.action ?? "");
-    const admin = user.app_metadata?.role === "admin";
 
     if (action === "assistant") {
       const apiKey = Deno.env.get("OPENROUTER_API_KEY") ?? "";
@@ -89,10 +67,7 @@ Deno.serve(async (req: Request) => {
       return json({ answer: answer.trim() });
     }
 
-    if (!secretKey) return json({ error: "SERVER_SECRET_NOT_CONFIGURED" }, 503);
-    const adminClient = createClient(url, secretKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    if (action.startsWith("admin_") && !admin) return json({ error: "ADMIN_REQUIRED" }, 403);
 
     if (action === "create_order") {
       const planCode = String(body.plan_code ?? "").trim();
@@ -107,7 +82,7 @@ Deno.serve(async (req: Request) => {
         .eq("asset_code", asset).eq("network", network).eq("is_active", true).maybeSingle();
       if (walletError || !wallet) return json({ error: "WALLET_NOT_AVAILABLE" }, 404);
       const { data: order, error } = await adminClient.from("payment_orders").insert({
-        user_id: user.id,
+        user_id: userId,
         plan_code: plan.code,
         asset_code: asset,
         network,
@@ -125,13 +100,11 @@ Deno.serve(async (req: Request) => {
       if (txHash.length < 8 || txHash.length > 200) return json({ error: "INVALID_TX_HASH" }, 400);
       const { data, error } = await adminClient.from("payment_orders")
         .update({ tx_hash: txHash, status: "submitted", submitted_at: new Date().toISOString() })
-        .eq("id", orderId).eq("user_id", user.id).eq("status", "pending")
+        .eq("id", orderId).eq("user_id", userId).eq("status", "pending")
         .select("id,status,tx_hash").maybeSingle();
       if (error || !data) return json({ error: "ORDER_NOT_SUBMITTABLE" }, 409);
       return json({ order: data });
     }
-
-    if (action.startsWith("admin_") && !admin) return json({ error: "ADMIN_REQUIRED" }, 403);
 
     if (action === "admin_overview") {
       const [orders, plans] = await Promise.all([
@@ -181,4 +154,4 @@ Deno.serve(async (req: Request) => {
     const safe = message === "INVALID_MESSAGE" ? message : "REQUEST_FAILED";
     return json({ error: safe }, 400);
   }
-});
+}));
