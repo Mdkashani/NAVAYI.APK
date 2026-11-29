@@ -33,5 +33,11 @@
   "cancel": "取消",
   "offline": "当前处于离线状态",
   "backendNotConfigured": "云服务尚未配置。",
-  "audioUnavailable": "欢迎音频尚未安装。"
+  "audioUnavailable": "欢迎音频尚未安装。",
+  "displayCurrency": "显示货币",
+  "dailyReferenceRate": "每日参考汇率",
+  "fxRateDate": "汇率日期",
+  "fxRateDisclaimer": "这是每日参考汇率，并非实时盘中市场报价。套餐的美元基础价格仍是最终基准金额。",
+  "priceInSelectedCurrency": "所选货币价格",
+  "basePrice": "基础价格"
 }
