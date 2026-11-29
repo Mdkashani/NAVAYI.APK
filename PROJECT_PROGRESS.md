@@ -1,6 +1,6 @@
 # NAVAYI delivery tracker
 
-Last updated: 2026-11-29 19:34 UTC
+Last updated: 2026-11-29 19:37 UTC
 
 ## Delivery target
 A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
@@ -22,7 +22,7 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - [x] Existing Flutter CI consolidated to build both debug and release APKs; duplicate workflow removed (commit 1ac7735).
 
 ## In progress
-- [ ] Confirm the latest post-redesign CI run succeeds and inspect analyzer/build logs. Latest source commit df86e3a is queued for CI; earlier runs were cancelled by newer commits before reaching analysis.
+- [ ] Confirm the corrected source passes analysis/tests and produces the latest Release APK. Flutter SDK setup, Android generation, dependencies and localization generation succeeded; analysis exposed string-interpolation syntax errors in Create/Player, which were corrected in commits 9ede1f3, 46ead8a and f89b38e. A fresh CI run is queued.
 - [ ] Download and verify the latest release artifact (the earlier successful APK predates the latest Home/collection UI commits).
 - [ ] Complete Home/Create design using the eight Grok reference images; visual motifs are currently approximated in code, but original binaries are not yet bundled.
 - [ ] Import the user's Dropbox audio file (1000006329.mp3) into assets/audio; player is wired to this path but will show a clear missing-asset state until the binary is bundled.
