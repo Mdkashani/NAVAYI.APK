@@ -104,12 +104,22 @@ class _NavayiAppState extends State<NavayiApp> {
       GlobalWidgetsLocalizations.delegate,
       GlobalCupertinoLocalizations.delegate,
     ],
-    builder: (context, child) => Directionality(
-      textDirection: NavayiLocale.isRtl(_uiLocale)
-          ? TextDirection.rtl
-          : TextDirection.ltr,
-      child: child ?? const SizedBox.shrink(),
-    ),
+    builder: (context, child) {
+      final media = MediaQuery.of(context);
+      final accessibleScaler = media.textScaler.clamp(
+        minScaleFactor: 0.85,
+        maxScaleFactor: 1.35,
+      );
+      return MediaQuery(
+        data: media.copyWith(textScaler: accessibleScaler),
+        child: Directionality(
+          textDirection: NavayiLocale.isRtl(_uiLocale)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      );
+    },
     home: StreamBuilder(
       stream: NavayiBackend.authChanges,
       builder: (context, snapshot) {
