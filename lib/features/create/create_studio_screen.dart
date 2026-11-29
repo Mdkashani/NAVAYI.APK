@@ -263,10 +263,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       ]),
       const SizedBox(height: 16),
       SizedBox(height: 54, child: FilledButton.icon(
-        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(t('انتخاب‌ها آماده‌اند؛ موتور تولید محتوا هنوز متصل نشده است.', 'Selections are ready; the generation engine is not connected yet.')),
-          behavior: SnackBarBehavior.floating,
-        )),
+        onPressed: _showPreview,
         icon: const Icon(Icons.auto_awesome),
         label: Text(t('آماده‌سازی پیش‌نمایش', 'Prepare preview'), style: const TextStyle(fontWeight: FontWeight.w700)),
         style: FilledButton.styleFrom(backgroundColor: NavayiColors.indigo, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
@@ -274,6 +271,69 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       const SizedBox(height: 10),
       Center(child: Text(t('این مرحله نمونه تعاملی طراحی است؛ تولید واقعی بعداً متصل می‌شود.', 'Interactive design prototype; live generation will be connected later.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary))),
     ],
+  );
+
+  Future<void> _showPreview() async {
+    final selectedMood = moods[mood];
+    final selectedVoice = voices[voice];
+    final selectedSounds = sounds.map((i) => t(soundOptions[i].fa, soundOptions[i].en)).join('، ');
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: NavayiColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(22, 18, 22, 30),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4)))),
+          const SizedBox(height: 22),
+          Text(t('پیش‌نمایش تنظیمات تجربه', 'EXPERIENCE SETUP PREVIEW'),
+            style: const TextStyle(fontSize: 10, letterSpacing: 1.3, color: NavayiColors.violet, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          Text(t(videoMode ? 'کلیپ و روایت' : 'موسیقی و طبیعت', videoMode ? 'Video & narration' : 'Music & nature'),
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 14),
+          _previewRow(t('حال‌وهوا', 'Mood'), t(selectedMood.fa, selectedMood.en)),
+          if (videoMode) _previewRow(t('راوی', 'Narrator'), t(selectedVoice.fa, selectedVoice.en)),
+          _previewRow(t('صداهای محیطی', 'Ambient layers'), selectedSounds.isEmpty ? t('انتخاب نشده', 'None selected') : selectedSounds),
+          _previewRow(t('مدت', 'Duration'), '\${duration.round()} \${t('ثانیه', 'seconds')}'),
+          _previewRow(t('نور زنده', 'Living Light'), livingLightEnabled ? '\${(livingLightIntensity * 100).round()}%' : t('خاموش', 'Off')),
+          const SizedBox(height: 10),
+          if (_promptController.text.trim().isNotEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(color: NavayiColors.elevated, borderRadius: BorderRadius.circular(15)),
+              child: Text(_promptController.text.trim(), style: const TextStyle(fontSize: 12, height: 1.5)),
+            ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(color: NavayiColors.cosmicPurple.withValues(alpha: .5), borderRadius: BorderRadius.circular(15)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.info_outline_rounded, color: NavayiColors.warmGold, size: 19),
+              const SizedBox(width: 9),
+              Expanded(child: Text(t('تنظیمات ذخیره نشده‌اند و موتور تولید واقعی هنوز متصل نیست. این پنجره فقط پیش‌نمایش انتخاب‌هاست.',
+                'Settings are not saved and the live generation engine is not connected. This is a preview of your selections only.'),
+                style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary, height: 1.45))),
+            ]),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(width: double.infinity, child: FilledButton(
+            onPressed: () => Navigator.pop(sheetContext),
+            child: Text(t('بازگشت به استودیو', 'Back to studio')),
+          )),
+        ]),
+      ),
+    );
+  }
+
+  Widget _previewRow(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(width: 110, child: Text(label, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary))),
+      Expanded(child: Text(value, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
+    ]),
   );
 
   Widget _heading(String title) => Text(title, style: const TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w800, color: NavayiColors.violet));
