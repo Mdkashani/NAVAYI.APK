@@ -11,6 +11,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   bool videoMode = true;
   int voice = 0, mood = 0;
   final Set<int> sounds = {0, 2};
+  final Map<int, double> soundVolumes = {0: .62, 2: .38};
   double duration = 30;
   bool livingLightEnabled = true;
   double livingLightIntensity = .65;
@@ -145,6 +146,22 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
           labelStyle: TextStyle(fontSize: 11, color: selected ? Colors.white : NavayiColors.textSecondary),
         );
       })),
+      if (sounds.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(color: NavayiColors.surface, borderRadius: BorderRadius.circular(17)),
+          child: Column(children: [
+            Row(children: [
+              const Icon(Icons.tune_rounded, color: NavayiColors.violet, size: 18),
+              const SizedBox(width: 8),
+              Text(t('میکس لایه‌های صوتی', 'SOUND LAYER MIX'), style: const TextStyle(fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: NavayiColors.violet)),
+            ]),
+            const SizedBox(height: 8),
+            ...sounds.toList()..sort(),
+          ].take(2).toList()),
+        ),
+      ],
       const SizedBox(height: 24),
       _heading(t('نور زنده', 'LIVING LIGHT')),
       const SizedBox(height: 8),
