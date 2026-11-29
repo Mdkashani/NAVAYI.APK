@@ -19,20 +19,60 @@ class _NavayiAppState extends State<NavayiApp> {
   Locale _conversationLocale = const Locale('fa');
   bool _splashComplete = false;
 
-  Future<void> _savePreferences() => NavayiBackend.saveLanguagePreferences(
-    uiLocale: _uiLocale.toLanguageTag(),
-    narratorLocale: _narratorLocale.toLanguageTag(),
-    conversationLocale: _conversationLocale.toLanguageTag(),
-  );
+  @override
+  void initState() {
+    super.initState();
+    _restorePreferences();
+  }
+
+  Locale _localeFromTag(Object? raw, Locale fallback) {
+    if (raw is! String) return fallback;
+    for (final locale in NavayiLocale.supportedLocales) {
+      if (locale.toLanguageTag().toLowerCase() == raw.toLowerCase()) {
+        return locale;
+      }
+    }
+    return fallback;
+  }
+
+  Future<void> _restorePreferences() async {
+    try {
+      final prefs = await NavayiBackend.loadLanguagePreferences();
+      if (!mounted || prefs == null) return;
+      setState(() {
+        _uiLocale = _localeFromTag(prefs['ui_locale'], _uiLocale);
+        _narratorLocale =
+            _localeFromTag(prefs['narrator_locale'], _narratorLocale);
+        _conversationLocale =
+            _localeFromTag(prefs['conversation_locale'], _conversationLocale);
+      });
+    } catch (_) {
+      // Keep Persian defaults when offline or when no saved preferences exist.
+    }
+  }
+
+  Future<void> _savePreferences() async {
+    try {
+      await NavayiBackend.saveLanguagePreferences(
+        uiLocale: _uiLocale.toLanguageTag(),
+        narratorLocale: _narratorLocale.toLanguageTag(),
+        conversationLocale: _conversationLocale.toLanguageTag(),
+      );
+    } catch (_) {
+      // A temporary network failure must not interrupt the listening experience.
+    }
+  }
 
   void _setUiLocale(Locale value) {
     setState(() => _uiLocale = value);
     _savePreferences();
   }
+
   void _setNarratorLocale(Locale value) {
     setState(() => _narratorLocale = value);
     _savePreferences();
   }
+
   void _setConversationLocale(Locale value) {
     setState(() => _conversationLocale = value);
     _savePreferences();
@@ -52,20 +92,22 @@ class _NavayiAppState extends State<NavayiApp> {
       GlobalCupertinoLocalizations.delegate,
     ],
     builder: (context, child) => Directionality(
-      textDirection: NavayiLocale.isRtl(_uiLocale) ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: NavayiLocale.isRtl(_uiLocale)
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: child ?? const SizedBox.shrink(),
     ),
     home: _splashComplete
-      ? HomeScreen(
-          uiLocale: _uiLocale,
-          narratorLocale: _narratorLocale,
-          conversationLocale: _conversationLocale,
-          onUiLocaleChanged: _setUiLocale,
-          onNarratorLocaleChanged: _setNarratorLocale,
-          onConversationLocaleChanged: _setConversationLocale,
-        )
-      : NavayiSplashScreen(onReady: () {
-          if (mounted) setState(() => _splashComplete = true);
-        }),
+        ? HomeScreen(
+            uiLocale: _uiLocale,
+            narratorLocale: _narratorLocale,
+            conversationLocale: _conversationLocale,
+            onUiLocaleChanged: _setUiLocale,
+            onNarratorLocaleChanged: _setNarratorLocale,
+            onConversationLocaleChanged: _setConversationLocale,
+          )
+        : NavayiSplashScreen(onReady: () {
+            if (mounted) setState(() => _splashComplete = true);
+          }),
   );
 }
