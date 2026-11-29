@@ -1,0 +1,191 @@
+import 'package:flutter/material.dart';
+import '../../core/theme/navayi_theme.dart';
+
+class CreateStudioScreen extends StatefulWidget {
+  const CreateStudioScreen({super.key});
+  @override
+  State<CreateStudioScreen> createState() => _CreateStudioScreenState();
+}
+
+class _CreateStudioScreenState extends State<CreateStudioScreen> {
+  bool videoMode = true;
+  int voice = 0, mood = 0;
+  final Set<int> sounds = {0, 2};
+  double duration = 30;
+  bool get fa => Localizations.localeOf(context).languageCode == 'fa';
+  String t(String f, String e) => fa ? f : e;
+
+  final voices = const [
+    (fa: 'آوا', en: 'Ava', styleFa: 'گرم و آرام', styleEn: 'Warm & calm', icon: Icons.spa_rounded),
+    (fa: 'رها', en: 'Raha', styleFa: 'روایت سینمایی', styleEn: 'Cinematic', icon: Icons.auto_awesome_rounded),
+    (fa: 'آرین', en: 'Arian', styleFa: 'عمیق و متین', styleEn: 'Deep & steady', icon: Icons.graphic_eq_rounded),
+  ];
+  final moods = const [
+    (fa: 'جنگل مه‌آلود', en: 'Misty forest', subFa: 'مه صبحگاهی و برگ‌ها', subEn: 'Morning mist & leaves', icon: Icons.forest_rounded, colors: [Color(0xFF173D3A), Color(0xFF315B59)]),
+    (fa: 'ساحل آرام', en: 'Quiet coast', subFa: 'موج نرم و نسیم دریا', subEn: 'Soft waves & sea breeze', icon: Icons.waves_rounded, colors: [Color(0xFF17445C), Color(0xFF39758A)]),
+    (fa: 'باران جنگل', en: 'Forest rain', subFa: 'باران روی درختان', subEn: 'Rain through the trees', icon: Icons.water_drop_rounded, colors: [Color(0xFF263C58), Color(0xFF526B82)]),
+    (fa: 'سپیده‌دم کوهستان', en: 'Mountain dawn', subFa: 'هوای خنک و نور طلایی', subEn: 'Cool air & golden light', icon: Icons.landscape_rounded, colors: [Color(0xFF59445B), Color(0xFF98745F)]),
+  ];
+  final soundOptions = const [
+    (fa: 'باران', en: 'Rain', icon: Icons.grain_rounded),
+    (fa: 'جریان آب', en: 'Stream', icon: Icons.water_rounded),
+    (fa: 'پرندگان', en: 'Birds', icon: Icons.flutter_dash_rounded),
+    (fa: 'نسیم', en: 'Wind', icon: Icons.air_rounded),
+    (fa: 'موج دریا', en: 'Ocean', icon: Icons.waves_rounded),
+  ];
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+    children: [
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34346D), Color(0xFF172B45), Color(0xFF102B32)]),
+          border: Border.all(color: Colors.white.withValues(alpha: .09)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('NAVAYI CREATIVE STUDIO', style: TextStyle(fontSize: 10, letterSpacing: 1.8, color: NavayiColors.violet, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          Text(t('جهان صوتی خودت را بساز', 'Create your own sound world'), style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700, height: 1.3)),
+          const SizedBox(height: 7),
+          Text(t('راوی، حال‌وهوا و صداهای طبیعت را انتخاب کن.', 'Choose a narrator, a mood and nature sounds.'), style: const TextStyle(color: NavayiColors.textSecondary, height: 1.5)),
+        ]),
+      ),
+      const SizedBox(height: 24),
+      _heading(t('نوع تجربه', 'EXPERIENCE TYPE')),
+      const SizedBox(height: 10),
+      Row(children: [
+        Expanded(child: _ModeCard(selected: videoMode, icon: Icons.video_camera_back_rounded, title: t('کلیپ و روایت', 'Video & narration'), subtitle: t('تصویر همراه صدا', 'Visual storytelling'), onTap: () => setState(() => videoMode = true))),
+        const SizedBox(width: 10),
+        Expanded(child: _ModeCard(selected: !videoMode, icon: Icons.music_note_rounded, title: t('موسیقی و طبیعت', 'Music & nature'), subtitle: t('فضای صوتی آرام', 'Ambient soundscape'), onTap: () => setState(() => videoMode = false))),
+      ]),
+      if (videoMode) ...[
+        const SizedBox(height: 24),
+        _heading(t('انتخاب راوی', 'CHOOSE A NARRATOR')),
+        const SizedBox(height: 5),
+        Text(t('صدایی را انتخاب کن که با فضای داستان هماهنگ باشد.', 'Choose a voice that fits your story.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+        const SizedBox(height: 12),
+        SizedBox(height: 126, child: ListView.separated(
+          scrollDirection: Axis.horizontal, itemCount: voices.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (context, i) {
+            final v = voices[i]; final selected = voice == i;
+            return InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => setState(() => voice = i),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180), width: 112, padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20), color: selected ? const Color(0xFF29264D) : NavayiColors.surface,
+                  border: Border.all(color: selected ? NavayiColors.violet : Colors.white.withValues(alpha: .08), width: selected ? 1.5 : 1),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [Icon(v.icon, color: selected ? NavayiColors.violet : NavayiColors.textSecondary, size: 22), const Spacer(), if (selected) const Icon(Icons.check_circle_rounded, color: NavayiColors.violet, size: 17)]),
+                  const Spacer(),
+                  Text(t(v.fa, v.en), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 3),
+                  Text(t(v.styleFa, v.styleEn), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
+                  const SizedBox(height: 5),
+                  Text(t('نمونه نمایشی', 'Demo voice'), style: const TextStyle(fontSize: 9, color: NavayiColors.violet)),
+                ]),
+              ),
+            );
+          },
+        )),
+      ],
+      const SizedBox(height: 24),
+      _heading(t('انتخاب حال‌وهوا', 'CHOOSE A MOOD')),
+      const SizedBox(height: 5),
+      Text(t('فضای بصری و صوتی تجربه‌ات را مشخص کن.', 'Set the visual and audio atmosphere.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+      const SizedBox(height: 12),
+      GridView.builder(
+        shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: moods.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.22),
+        itemBuilder: (context, i) {
+          final m = moods[i]; final selected = mood == i;
+          return InkWell(
+            borderRadius: BorderRadius.circular(20), onTap: () => setState(() => mood = i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180), padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: m.colors),
+                border: Border.all(color: selected ? Colors.white : Colors.white.withValues(alpha: .12), width: selected ? 2 : 1),
+                boxShadow: selected ? [BoxShadow(color: m.colors.first.withValues(alpha: .35), blurRadius: 18)] : [],
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [Icon(m.icon, color: Colors.white, size: 24), const Spacer(), if (selected) const Icon(Icons.check_circle_rounded, color: Colors.white, size: 19)]),
+                const Spacer(),
+                Text(t(m.fa, m.en), style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 13)),
+                const SizedBox(height: 4),
+                Text(t(m.subFa, m.subEn), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 10, height: 1.3)),
+              ]),
+            ),
+          );
+        },
+      ),
+      const SizedBox(height: 24),
+      _heading(t('صداهای پس‌زمینه طبیعت', 'NATURE BACKGROUND SOUNDS')),
+      const SizedBox(height: 5),
+      Text(t('چند صدای مکمل را هم‌زمان انتخاب کن.', 'Layer multiple ambient sounds.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 8, children: List.generate(soundOptions.length, (i) {
+        final s = soundOptions[i]; final selected = sounds.contains(i);
+        return FilterChip(
+          selected: selected, showCheckmark: false,
+          avatar: Icon(s.icon, size: 17, color: selected ? NavayiColors.violet : NavayiColors.textSecondary),
+          label: Text(t(s.fa, s.en)),
+          onSelected: (value) => setState(() { if (value) { sounds.add(i); } else { sounds.remove(i); } }),
+          backgroundColor: NavayiColors.surface, selectedColor: const Color(0xFF29264D),
+          side: BorderSide(color: selected ? NavayiColors.violet : Colors.white.withValues(alpha: .09)),
+          labelStyle: TextStyle(fontSize: 11, color: selected ? Colors.white : NavayiColors.textSecondary),
+        );
+      })),
+      const SizedBox(height: 24),
+      _heading(t('مدت زمان', 'DURATION')),
+      Row(children: [
+        Expanded(child: Slider(value: duration, min: 15, max: 120, divisions: 7, activeColor: NavayiColors.violet, onChanged: (v) => setState(() => duration = v))),
+        SizedBox(width: 58, child: Text('${duration.round()} ${t('ثانیه', 'sec')}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary))),
+      ]),
+      const SizedBox(height: 16),
+      SizedBox(height: 54, child: FilledButton.icon(
+        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(t('انتخاب‌ها آماده‌اند؛ موتور تولید محتوا هنوز متصل نشده است.', 'Selections are ready; the generation engine is not connected yet.')),
+          behavior: SnackBarBehavior.floating,
+        )),
+        icon: const Icon(Icons.auto_awesome_rounded),
+        label: Text(t('آماده‌سازی پیش‌نمایش', 'Prepare preview'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        style: FilledButton.styleFrom(backgroundColor: NavayiColors.indigo, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
+      )),
+      const SizedBox(height: 10),
+      Center(child: Text(t('این مرحله نمونه تعاملی طراحی است؛ تولید واقعی بعداً متصل می‌شود.', 'Interactive design prototype; live generation will be connected later.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary))),
+    ],
+  );
+
+  Widget _heading(String title) => Text(title, style: const TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w800, color: NavayiColors.violet));
+}
+
+class _ModeCard extends StatelessWidget {
+  const _ModeCard({required this.selected, required this.icon, required this.title, required this.subtitle, required this.onTap});
+  final bool selected; final IconData icon; final String title, subtitle; final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(18), onTap: onTap,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 180), padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18), color: selected ? const Color(0xFF29264D) : NavayiColors.surface,
+        border: Border.all(color: selected ? NavayiColors.violet : Colors.white.withValues(alpha: .08), width: selected ? 1.5 : 1),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, color: selected ? NavayiColors.violet : NavayiColors.textSecondary, size: 22),
+        const SizedBox(height: 10),
+        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
+      ]),
+    ),
+  );
+}
