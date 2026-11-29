@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../core/backend/navayi_backend.dart';
 import '../../core/theme/navayi_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class CryptoPaymentsScreen extends StatefulWidget {
   const CryptoPaymentsScreen({super.key});
@@ -93,16 +94,18 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
     } finally { if (mounted) setState(() => _working = false); }
   }
 
-  Widget _orderCard(Map<String, dynamic> order) => Card(
+  Widget _orderCard(Map<String, dynamic> order) {
+    final l10n = AppLocalizations.of(context)!;
+    return Card(
     child: Padding(
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_t('سفارش پرداخت شما', 'Your payment order'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         SelectableText('Order ID: ' + order['id'].toString()),
         Text('Asset: ' + order['asset_code'].toString() + ' • ' + order['network'].toString()),
-        Text('Plan price: ' + String.fromCharCode(36) + order['expected_usd'].toString() + ' USD'),
-        if (order['display_amount'] != null) Text('Display price: ' + NumberFormat('#,##0.00').format(num.tryParse(order['display_amount'].toString()) ?? 0) + ' ' + (order['currency_code'] ?? 'USD').toString()),
-        if (order['fx_rate_date'] != null) Text('Reference rate date: ' + order['fx_rate_date'].toString(), style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+        Text(l10n.basePrice + ': ' + String.fromCharCode(36) + order['expected_usd'].toString() + ' USD'),
+        if (order['display_amount'] != null) Text(l10n.priceInSelectedCurrency + ': ' + NumberFormat('#,##0.00').format(num.tryParse(order['display_amount'].toString()) ?? 0) + ' ' + (order['currency_code'] ?? 'USD').toString()),
+        if (order['fx_rate_date'] != null) Text(l10n.fxRateDate + ': ' + order['fx_rate_date'].toString(), style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
         const SizedBox(height: 8),
         SelectableText(order['wallet_address'].toString(), style: const TextStyle(fontSize: 12, fontFamily: 'monospace')),
         TextButton.icon(
@@ -119,6 +122,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
       ]),
     ),
   );
+  }
 
   Widget _walletCard(Map<String, dynamic> wallet) {
     final asset = wallet['asset_code'].toString();
@@ -144,7 +148,9 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
     appBar: AppBar(title: Text(_t('پرداخت با رمزارز', 'Crypto payments'))),
     body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
       padding: const EdgeInsets.all(18),
@@ -156,7 +162,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
         DropdownButtonFormField<String>(
           initialValue: _fxRates.containsKey(_selectedCurrency) ? _selectedCurrency : 'USD',
           isExpanded: true,
-          decoration: InputDecoration(labelText: _t('ارز نمایشی موردنظر', 'Display currency')),
+          decoration: InputDecoration(labelText: l10n.displayCurrency),
           items: _currencies.where((c) => _fxRates.containsKey(c)).map((c) => DropdownMenuItem<String>(
             value: c, child: Text(c),
           )).toList(),
@@ -164,7 +170,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
         ),
         if (_fxDate != null) Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text(_t('نرخ مرجع روزانه • تاریخ: ', 'Daily reference rate • Date: ') + _fxDate!,
+          child: Text(l10n.dailyReferenceRate + ' • ' + l10n.fxRateDate + ': ' + _fxDate!,
             style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
         ),
         if (_plans.isNotEmpty) DropdownButtonFormField<String>(
@@ -182,4 +188,5 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
       ],
     ),
   );
+  }
 }
