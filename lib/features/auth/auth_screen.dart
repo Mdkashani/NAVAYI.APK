@@ -130,12 +130,12 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: PopupMenuButton<Locale>(
                       tooltip: _t('زبان برنامه', 'App language'),
                       icon: const Icon(Icons.language_rounded),
-                      onSelected: onLocaleChanged,
+                      onSelected: widget.onLocaleChanged,
                       itemBuilder: (_) => NavayiLocale.supportedLocales.map((item) =>
                         PopupMenuItem<Locale>(
                           value: item,
                           child: Row(children: [
-                            if (item == locale) const Icon(Icons.check_rounded, size: 16),
+                            if (item == widget.locale) const Icon(Icons.check_rounded, size: 16),
                             if (item == locale) const SizedBox(width: 8),
                             Text(NavayiLocale.label(item)),
                           ]),
