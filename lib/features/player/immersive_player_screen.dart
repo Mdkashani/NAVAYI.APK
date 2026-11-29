@@ -1,0 +1,316 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
+import '../../core/theme/navayi_theme.dart';
+
+class ImmersivePlayerScreen extends StatefulWidget {
+  const ImmersivePlayerScreen({super.key});
+
+  @override
+  State<ImmersivePlayerScreen> createState() => _ImmersivePlayerScreenState();
+}
+
+class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
+  final AudioPlayer _player = AudioPlayer();
+  Timer? _sleepTimer;
+  bool _loading = true;
+  bool _lightEnabled = true;
+  String? _error;
+  int? _sleepMinutes;
+  double _volume = .72;
+
+  bool get _fa => Localizations.localeOf(context).languageCode == 'fa';
+  String _t(String fa, String en) => _fa ? fa : en;
+
+  @override
+  void initState() {
+    super.initState();
+    _prepareAudio();
+  }
+
+  Future<void> _prepareAudio() async {
+    try {
+      await _player.setLoopMode(LoopMode.one);
+      await _player.setVolume(_volume);
+      await _player.setAsset('assets/audio/1000006329.mp3');
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = _t(
+            'فایل موسیقی هنوز داخل بسته نصب برنامه قرار نگرفته است.',
+            'The selected music file has not been bundled into the app yet.',
+          );
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _togglePlayback() async {
+    if (_loading || _error != null) return;
+    try {
+      if (_player.playing) {
+        await _player.pause();
+      } else {
+        await _player.play();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = _t('پخش فایل صوتی ممکن نشد.', 'Could not play the audio file.'));
+    }
+  }
+
+  void _setSleepTimer(int? minutes) {
+    _sleepTimer?.cancel();
+    setState(() => _sleepMinutes = minutes);
+    if (minutes != null) {
+      _sleepTimer = Timer(Duration(minutes: minutes), () async {
+        await _player.pause();
+        if (mounted) {
+          setState(() => _sleepMinutes = null);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(_t('زمان‌سنج خواب پخش را متوقف کرد.', 'Sleep timer paused playback.'))),
+          );
+        }
+      });
+    }
+  }
+
+  String _clock(Duration value) {
+    final minutes = value.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = value.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '\${value.inHours > 0 ? '\${value.inHours}:' : ''}$minutes:$seconds';
+  }
+
+  @override
+  void dispose() {
+    _sleepTimer?.cancel();
+    _player.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(_t('پخش غوطه‌ور', 'Immersive player')),
+      actions: [
+        IconButton(
+          tooltip: _t('زمان‌سنج خواب', 'Sleep timer'),
+          onPressed: _showSleepTimer,
+          icon: const Icon(Icons.bedtime_outlined),
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(22, 16, 22, 30),
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 500),
+            height: 330,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              gradient: RadialGradient(
+                center: const Alignment(-.35, -.45),
+                radius: 1.15,
+                colors: _lightEnabled
+                    ? [
+                        NavayiColors.auroraViolet.withValues(alpha: .75),
+                        NavayiColors.cosmicPurple,
+                        NavayiColors.midnight,
+                      ]
+                    : [NavayiColors.surface, NavayiColors.midnight],
+              ),
+              border: Border.all(color: Colors.white.withValues(alpha: .10)),
+              boxShadow: _lightEnabled
+                  ? [BoxShadow(color: NavayiColors.auroraViolet.withValues(alpha: .18), blurRadius: 38, spreadRadius: 2)]
+                  : [],
+            ),
+            child: Stack(children: [
+              Positioned(right: -20, top: 10, child: _orb(150, NavayiColors.livingTeal.withValues(alpha: .16))),
+              Positioned(left: -28, bottom: -34, child: _orb(180, NavayiColors.warmGold.withValues(alpha: .10))),
+              Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    width: 118,
+                    height: 118,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: .07),
+                      border: Border.all(color: Colors.white.withValues(alpha: .22)),
+                      boxShadow: [BoxShadow(color: NavayiColors.auroraViolet.withValues(alpha: .24), blurRadius: 35, spreadRadius: 4)],
+                    ),
+                    child: const Icon(Icons.graphic_eq_rounded, size: 54, color: Colors.white),
+                  ),
+                  const SizedBox(height: 22),
+                  Text(_t('آهنگ نوایی', 'NAVAYI soundscape'), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 7),
+                  Text(_t('فضای صوتی شخصی تو', 'Your personal sound space'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                ]),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 25),
+          if (_error != null)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: NavayiColors.surface, borderRadius: BorderRadius.circular(16)),
+              child: Row(children: [
+                const Icon(Icons.info_outline_rounded, color: NavayiColors.warmGold),
+                const SizedBox(width: 10),
+                Expanded(child: Text(_error!, style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12, height: 1.5))),
+              ]),
+            ),
+          StreamBuilder<Duration?>(
+            stream: _player.durationStream,
+            builder: (context, durationSnapshot) {
+              final total = durationSnapshot.data ?? Duration.zero;
+              return StreamBuilder<Duration>(
+                stream: _player.positionStream,
+                builder: (context, positionSnapshot) {
+                  final position = positionSnapshot.data ?? Duration.zero;
+                  final max = total.inMilliseconds > 0 ? total.inMilliseconds.toDouble() : 1.0;
+                  final value = position.inMilliseconds.clamp(0, max.toInt()).toDouble();
+                  return Column(children: [
+                    Slider(
+                      value: value,
+                      max: max,
+                      onChanged: total == Duration.zero ? null : (v) => _player.seek(Duration(milliseconds: v.round())),
+                      activeColor: NavayiColors.violet,
+                      inactiveColor: Colors.white12,
+                    ),
+                    Row(children: [
+                      Text(_clock(position), style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
+                      const Spacer(),
+                      Text(_clock(total), style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
+                    ]),
+                  ]);
+                },
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            IconButton(
+              onPressed: () => _player.seek(Duration.zero),
+              icon: const Icon(Icons.replay_rounded),
+              iconSize: 27,
+            ),
+            const SizedBox(width: 18),
+            StreamBuilder<PlayerState>(
+              stream: _player.playerStateStream,
+              builder: (context, snapshot) {
+                final playing = snapshot.data?.playing ?? false;
+                return SizedBox(
+                  width: 68,
+                  height: 68,
+                  child: FilledButton(
+                    onPressed: _loading || _error != null ? null : _togglePlayback,
+                    style: FilledButton.styleFrom(
+                      shape: const CircleBorder(),
+                      backgroundColor: NavayiColors.auroraViolet,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: _loading
+                        ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2))
+                        : Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 18),
+            IconButton(
+              onPressed: _showSleepTimer,
+              icon: const Icon(Icons.bedtime_outlined),
+              iconSize: 25,
+            ),
+          ]),
+          const SizedBox(height: 27),
+          _sectionTitle(_t('کنترل‌های تجربه', 'EXPERIENCE CONTROLS')),
+          const SizedBox(height: 10),
+          _controlPanel(
+            icon: Icons.volume_up_rounded,
+            title: _t('شدت صدا', 'Volume'),
+            trailing: '\${(_volume * 100).round()}%',
+            child: Slider(
+              value: _volume,
+              onChanged: (v) {
+                setState(() => _volume = v);
+                _player.setVolume(v);
+              },
+              activeColor: NavayiColors.livingTeal,
+            ),
+          ),
+          const SizedBox(height: 9),
+          SwitchListTile.adaptive(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+            tileColor: NavayiColors.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
+            value: _lightEnabled,
+            activeColor: NavayiColors.livingTeal,
+            onChanged: (v) => setState(() => _lightEnabled = v),
+            secondary: const Icon(Icons.wb_twilight_rounded, color: NavayiColors.violet),
+            title: Text(_t('نور زنده', 'Living Light')),
+            subtitle: Text(_t('جلوه محیطی را روشن یا خاموش کن', 'Toggle the ambient visual atmosphere'), style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+          ),
+          if (_sleepMinutes != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                _t('زمان‌سنج فعال: $_sleepMinutes دقیقه', 'Sleep timer: $_sleepMinutes minutes'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: NavayiColors.livingTeal, fontSize: 12),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _orb(double size, Color color) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: color, boxShadow: [BoxShadow(color: color, blurRadius: 45, spreadRadius: 10)]),
+  );
+
+  Widget _sectionTitle(String value) => Text(value, style: const TextStyle(fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w800, color: NavayiColors.violet));
+
+  Widget _controlPanel({required IconData icon, required String title, required String trailing, required Widget child}) => Container(
+    padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+    decoration: BoxDecoration(color: NavayiColors.surface, borderRadius: BorderRadius.circular(17)),
+    child: Column(children: [
+      Row(children: [
+        Icon(icon, color: NavayiColors.violet, size: 19),
+        const SizedBox(width: 9),
+        Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+        const Spacer(),
+        Text(trailing, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+      ]),
+      child,
+    ]),
+  );
+
+  Future<void> _showSleepTimer() async {
+    final options = <int?>[15, 30, 45, 60, null];
+    final selected = await showModalBottomSheet<int?>(
+      context: context,
+      backgroundColor: NavayiColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 26),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_t('زمان‌سنج خواب', 'Sleep timer'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 14),
+            ...options.map((v) => ListTile(
+              leading: Icon(v == null ? Icons.timer_off_outlined : Icons.timer_outlined, color: NavayiColors.violet),
+              title: Text(v == null ? _t('بدون زمان‌سنج', 'No timer') : '$v \${_t('دقیقه', 'minutes')}'),
+              onTap: () => Navigator.pop(context, v ?? -1),
+            )),
+          ]),
+        ),
+      ),
+    );
+    if (selected != null) _setSleepTimer(selected < 0 ? null : selected);
+  }
+}
