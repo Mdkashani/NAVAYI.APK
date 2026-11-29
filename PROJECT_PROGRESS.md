@@ -1,6 +1,6 @@
 # NAVAYI delivery tracker
 
-Last updated: 2026-11-29 19:30 UTC
+Last updated: 2026-11-29 19:34 UTC
 
 ## Delivery target
 A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
@@ -39,6 +39,47 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - Current collection items are demo placeholders, not a populated streaming catalogue.
 - Supabase auth exists in code; provider configuration and real-world sign-in must be verified.
 - Crypto payments, production AI generation, audio analysis for Living Light, and admin backend must not be represented as live unless server functions are implemented and tested.
+
+
+## Screen map (36 planned screens)
+
+### Implemented or first-pass interactive
+- [x] 1 Splash
+- [x] 2 Onboarding/auth entry (authentication is implemented; dedicated multi-step onboarding remains limited)
+- [x] 3 Authentication / sign-up / password reset
+- [ ] 4 Personalization questionnaire
+- [x] 5 Home
+- [x] 6 Explore collections
+- [ ] 7 Category detail (modal preview only)
+- [ ] 8 Content detail
+- [x] 9 Create Studio
+- [x] 10 Voice selection (demo voice profiles)
+- [ ] 11 Voice customization / real TTS preview
+- [x] 12 Mood and environment selection
+- [x] 13 Nature sound layer selection and volume controls (audio files not connected)
+- [x] 14 Story and soundscape prompt editor
+- [x] 15 Creation settings (partial)
+- [ ] 16 Real generation and processing
+- [x] 17 Configuration preview (not generated media preview)
+- [x] 18 Immersive player shell
+- [x] 19 Sleep timer
+- [ ] 20 Live audio mix engine
+- [x] 21 Library with Supabase saved items and listening history
+- [ ] 22 My creations detail
+- [ ] 23 Presets
+- [x] 24 AI assistant UI and backend route (provider secrets need live verification)
+- [x] 25 AI conversation
+- [x] 26 Profile
+- [x] 27 Core settings via language controls
+- [x] 28 Independent language settings
+- [ ] 29 Notifications
+- [ ] 30 Subscription plans screen
+- [x] 31 Crypto payment flow (existing screen; live configuration requires verification)
+- [x] 32 Crypto payment order / TXID submission
+- [x] 33 Admin dashboard (existing screen; admin account required)
+- [ ] 34 Content management
+- [ ] 35 AI & API management UI (server status route exists; full screen pending)
+- [ ] 36 User & subscription management
 
 ## Next work order
 1. Inspect current GitHub Actions runs and fix build failures.
