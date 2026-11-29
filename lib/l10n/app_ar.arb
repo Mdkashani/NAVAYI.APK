@@ -33,5 +33,11 @@
   "cancel": "إلغاء",
   "offline": "أنت غير متصل بالإنترنت",
   "backendNotConfigured": "الخدمات السحابية غير مهيأة بعد.",
-  "audioUnavailable": "لم تتم إضافة صوت الترحيب بعد."
+  "audioUnavailable": "لم تتم إضافة صوت الترحيب بعد.",
+  "displayCurrency": "عملة العرض",
+  "dailyReferenceRate": "سعر مرجعي يومي",
+  "fxRateDate": "تاريخ السعر",
+  "fxRateDisclaimer": "هذه أسعار مرجعية يومية وليست أسعار سوق لحظية. يظل سعر الخطة الأساسي بالدولار.",
+  "priceInSelectedCurrency": "السعر بالعملة المختارة",
+  "basePrice": "السعر الأساسي"
 }
