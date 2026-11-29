@@ -59,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final labels = [l10n.appTitle, l10n.explore, l10n.create, l10n.library, l10n.profile];
+    final labels = [_isFa ? 'خانه' : 'Home', l10n.explore, l10n.create, l10n.library, l10n.profile];
     final icons = [
       Icons.home_outlined, Icons.explore_outlined, Icons.add_rounded,
       Icons.library_music_outlined, Icons.person_outline_rounded,
