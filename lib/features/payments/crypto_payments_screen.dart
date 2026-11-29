@@ -184,7 +184,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
         Text(_t('شبکه‌های قابل پرداخت', 'Available payment networks'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         ..._wallets.map(_walletCard),
         const SizedBox(height: 10),
-        Text(_t('قیمت پایه اشتراک به دلار است و مبلغ نمایشی با آخرین نرخ مرجع روزانه تبدیل می‌شود. این نرخ، قیمت لحظه‌ای بازار نیست. مبلغ دلاری سفارش مبنای نهایی پرداخت است؛ پس از ثبت TXID، مدیر تراکنش را بررسی می‌کند.', 'The plan is priced in USD and the display amount uses the latest daily reference rate, not an intraday market quote. The USD amount remains the canonical order price; an admin reviews the TXID.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12, height: 1.5)),
+        Text(l10n.fxRateDisclaimer + ' ' + _t('مبلغ دلاری سفارش مبنای نهایی پرداخت است؛ پس از ثبت TXID، مدیر تراکنش را بررسی می‌کند.', 'The USD amount remains the canonical order price; an admin reviews the TXID after TXID submission.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12, height: 1.5)),
       ],
     ),
   );
