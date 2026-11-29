@@ -33,5 +33,11 @@
   "cancel": "Cancel",
   "offline": "You are offline",
   "backendNotConfigured": "Cloud services are not configured yet.",
-  "audioUnavailable": "The welcome audio is not installed yet."
+  "audioUnavailable": "The welcome audio is not installed yet.",
+  "displayCurrency": "Display currency",
+  "dailyReferenceRate": "Daily reference rate",
+  "fxRateDate": "Rate date",
+  "fxRateDisclaimer": "Rates are daily reference values, not live intraday market quotes. The USD plan price remains the canonical amount.",
+  "priceInSelectedCurrency": "Price in selected currency",
+  "basePrice": "Base price"
 }
