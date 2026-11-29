@@ -20,11 +20,12 @@ class _NavayiAppState extends State<NavayiApp> {
   Locale _narratorLocale = const Locale('fa');
   Locale _conversationLocale = const Locale('fa');
   bool _splashComplete = false;
+  bool _preferencesLoading = false;
+  String? _preferencesUserId;
 
   @override
   void initState() {
     super.initState();
-    _restorePreferences();
   }
 
   Locale _localeFromTag(Object? raw, Locale fallback) {
@@ -37,19 +38,27 @@ class _NavayiAppState extends State<NavayiApp> {
     return fallback;
   }
 
-  Future<void> _restorePreferences() async {
+  Future<void> _restorePreferencesFor(String userId) async {
+    if (_preferencesLoading || _preferencesUserId == userId) return;
+    _preferencesLoading = true;
     try {
       final prefs = await NavayiBackend.loadLanguagePreferences();
-      if (!mounted || prefs == null) return;
+      if (!mounted || NavayiBackend.currentUser?.id != userId) return;
       setState(() {
-        _uiLocale = _localeFromTag(prefs['ui_locale'], _uiLocale);
-        _narratorLocale =
-            _localeFromTag(prefs['narrator_locale'], _narratorLocale);
-        _conversationLocale =
-            _localeFromTag(prefs['conversation_locale'], _conversationLocale);
+        if (prefs != null) {
+          _uiLocale = _localeFromTag(prefs['ui_locale'], _uiLocale);
+          _narratorLocale =
+              _localeFromTag(prefs['narrator_locale'], _narratorLocale);
+          _conversationLocale =
+              _localeFromTag(prefs['conversation_locale'], _conversationLocale);
+        }
+        _preferencesUserId = userId;
       });
     } catch (_) {
       // Keep defaults when offline or when no saved preferences exist.
+      if (mounted) setState(() => _preferencesUserId = userId);
+    } finally {
+      _preferencesLoading = false;
     }
   }
 
@@ -107,6 +116,16 @@ class _NavayiAppState extends State<NavayiApp> {
           return const PasswordResetScreen();
         }
         if (user == null) return const AuthScreen();
+        if (_preferencesUserId != user.id) {
+          if (!_preferencesLoading) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _restorePreferencesFor(user.id);
+            });
+          }
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
         if (!_splashComplete) {
           return NavayiSplashScreen(onReady: () {
             if (mounted) setState(() => _splashComplete = true);
