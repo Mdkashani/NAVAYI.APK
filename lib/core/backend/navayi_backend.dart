@@ -30,6 +30,23 @@ class NavayiBackend {
   static SupabaseClient? get client =>
       isConfigured ? Supabase.instance.client : null;
   static User? get currentUser => client?.auth.currentUser;
+  static bool get isAdmin => currentUser?.appMetadata['role'] == 'admin';
+
+  static Future<Map<String, dynamic>> invokeApi(
+    Map<String, dynamic> body,
+  ) async {
+    final db = client;
+    if (db == null) throw StateError('Supabase is not configured.');
+    final response = await db.functions.invoke('navayi-api', body: body);
+    final data = response.data;
+    if (response.status < 200 || response.status >= 300) {
+      final message = data is Map ? data['error']?.toString() : null;
+      throw Exception(message ?? 'Request failed.');
+    }
+    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return Map<String, dynamic>.from(data);
+    throw const FormatException('Unexpected server response.');
+  }
   static Stream<AuthState>? get authChanges => client?.auth.onAuthStateChange;
 
   static Future<void> signInWithEmail({
