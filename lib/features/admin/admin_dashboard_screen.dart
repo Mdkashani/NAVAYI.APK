@@ -112,7 +112,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       child: ListTile(
         title: Text(plan['title'].toString() + ' (' + plan['code'].toString() + ')'),
         subtitle: Text(
-          plan['duration_days'].toString() + ' days • $' +
+          plan['duration_days'].toString() + ' days • \\ +
           plan['price_usd'].toString() + ' • ' + (active ? 'Active' : 'Inactive'),
         ),
       ),
@@ -132,6 +132,297 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             Text(
               order['asset_code'].toString() + ' • ' +
               order['network'].toString() + ' • $' +
+              order['expected_usd'].toString(),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 5),
+            SelectableText('Order: ' + id),
+            SelectableText('User: ' + order['user_id'].toString()),
+            SelectableText('TXID: ' + (order['tx_hash']?.toString() ?? '-')),
+            Text('Status: ' + order['status'].toString()),
+            if (submitted) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _review(id, 'rejected'),
+                      child: Text(_t('رد', 'Reject')),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => _review(id, 'confirmed'),
+                      child: Text(_t('تأیید و فعال‌سازی VIP', 'Confirm & activate VIP')),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _planForm() => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(_t('ایجاد یا به‌روزرسانی طرح', 'Create or update a plan'),
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _code,
+            decoration: InputDecoration(
+              labelText: _t('کد طرح (مثلاً vip_month)', 'Plan code (e.g. vip_month)'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _title,
+            decoration: InputDecoration(labelText: _t('عنوان طرح', 'Plan title')),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _days,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: _t('مدت (روز)', 'Duration (days)')),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _price,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'USD price'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: _saving ? null : _createPlan,
+            child: Text(_t('ذخیره طرح', 'Save plan')),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (!NavayiBackend.isAdmin) {
+      return Scaffold(
+        appBar: AppBar(title: Text(_t('مدیریت NAVAYI', 'NAVAYI Admin'))),
+        body: Center(
+          child: Text(_t(
+            'دسترسی مدیر برای این حساب فعال نیست.',
+            'Admin access is not enabled for this account.',
+          )),
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_t('مدیریت NAVAYI', 'NAVAYI Admin')),
+        actions: [
+          IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+                    ),
+                  Text(_t('طرح‌های VIP', 'VIP plans'),
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  ..._plans.map(_planCard),
+                  _planForm(),
+                  const SizedBox(height: 22),
+                  Text(_t('سفارش‌های پرداخت', 'Payment orders'),
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  if (_orders.isEmpty)
+                    Text(_t('هنوز سفارشی ثبت نشده است.', 'No payment orders yet.')),
+                  ..._orders.map(_orderCard),
+                ],
+              ),
+            ),
+    );
+  }
+}
+ +
+          plan['price_usd'].toString() + ' • ' + (active ? 'Active' : 'Inactive'),
+        ),
+      ),
+    );
+  }
+
+  Widget _orderCard(Map<String, dynamic> order) {
+    final submitted = order['status'] == 'submitted';
+    final id = order['id'].toString();
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              order['asset_code'].toString() + ' • ' +
+              order['network'].toString() + ' • \\ +
+              order['expected_usd'].toString(),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 5),
+            SelectableText('Order: ' + id),
+            SelectableText('User: ' + order['user_id'].toString()),
+            SelectableText('TXID: ' + (order['tx_hash']?.toString() ?? '-')),
+            Text('Status: ' + order['status'].toString()),
+            if (submitted) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _review(id, 'rejected'),
+                      child: Text(_t('رد', 'Reject')),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => _review(id, 'confirmed'),
+                      child: Text(_t('تأیید و فعال‌سازی VIP', 'Confirm & activate VIP')),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _planForm() => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(_t('ایجاد یا به‌روزرسانی طرح', 'Create or update a plan'),
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _code,
+            decoration: InputDecoration(
+              labelText: _t('کد طرح (مثلاً vip_month)', 'Plan code (e.g. vip_month)'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _title,
+            decoration: InputDecoration(labelText: _t('عنوان طرح', 'Plan title')),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _days,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: _t('مدت (روز)', 'Duration (days)')),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _price,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'USD price'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: _saving ? null : _createPlan,
+            child: Text(_t('ذخیره طرح', 'Save plan')),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (!NavayiBackend.isAdmin) {
+      return Scaffold(
+        appBar: AppBar(title: Text(_t('مدیریت NAVAYI', 'NAVAYI Admin'))),
+        body: Center(
+          child: Text(_t(
+            'دسترسی مدیر برای این حساب فعال نیست.',
+            'Admin access is not enabled for this account.',
+          )),
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_t('مدیریت NAVAYI', 'NAVAYI Admin')),
+        actions: [
+          IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+                    ),
+                  Text(_t('طرح‌های VIP', 'VIP plans'),
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  ..._plans.map(_planCard),
+                  _planForm(),
+                  const SizedBox(height: 22),
+                  Text(_t('سفارش‌های پرداخت', 'Payment orders'),
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  if (_orders.isEmpty)
+                    Text(_t('هنوز سفارشی ثبت نشده است.', 'No payment orders yet.')),
+                  ..._orders.map(_orderCard),
+                ],
+              ),
+            ),
+    );
+  }
+}
+ +
               order['expected_usd'].toString(),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
