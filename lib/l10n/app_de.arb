@@ -33,5 +33,11 @@
   "cancel": "Abbrechen",
   "offline": "Du bist offline",
   "backendNotConfigured": "Cloud-Dienste sind noch nicht konfiguriert.",
-  "audioUnavailable": "Die Begrüßungs-Audiodatei ist noch nicht installiert."
+  "audioUnavailable": "Die Begrüßungs-Audiodatei ist noch nicht installiert.",
+  "displayCurrency": "Anzeigewährung",
+  "dailyReferenceRate": "Täglicher Referenzkurs",
+  "fxRateDate": "Kursdatum",
+  "fxRateDisclaimer": "Dies sind tägliche Referenzkurse, keine Live-Intraday-Marktkurse. Der USD-Planpreis bleibt maßgeblich.",
+  "priceInSelectedCurrency": "Preis in ausgewählter Währung",
+  "basePrice": "Grundpreis"
 }
