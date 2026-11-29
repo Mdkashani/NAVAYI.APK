@@ -52,5 +52,9 @@
   "savePlan": "Salva piano",
   "rejectOrder": "Rifiuta",
   "confirmActivateVip": "Conferma e attiva VIP",
-  "noPaymentOrders": "Nessun ordine di pagamento."
+  "noPaymentOrders": "Nessun ordine di pagamento.",
+  "orderId": "ID ordine",
+  "userId": "ID utente",
+  "transactionId": "ID transazione",
+  "statusLabel": "Stato"
 }
