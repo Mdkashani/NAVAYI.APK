@@ -12,6 +12,8 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   int voice = 0, mood = 0;
   final Set<int> sounds = {0, 2};
   double duration = 30;
+  bool livingLightEnabled = true;
+  double livingLightIntensity = .65;
   bool get fa => Localizations.localeOf(context).languageCode == 'fa';
   String t(String f, String e) => fa ? f : e;
 
@@ -42,7 +44,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(26),
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34346D), Color(0xFF172B45), Color(0xFF102B32)]),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [NavayiColors.cosmicPurple, Color(0xFF172B45), Color(0xFF103B3B)]),
           border: Border.all(color: Colors.white.withValues(alpha: .09)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -78,7 +80,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180), width: 112, padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20), color: selected ? const Color(0xFF29264D) : NavayiColors.surface,
+                  borderRadius: BorderRadius.circular(20), color: selected ? NavayiColors.cosmicPurple : NavayiColors.surface,
                   border: Border.all(color: selected ? NavayiColors.violet : Colors.white.withValues(alpha: .08), width: selected ? 1.5 : 1),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -138,11 +140,61 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
           avatar: Icon(s.icon, size: 17, color: selected ? NavayiColors.violet : NavayiColors.textSecondary),
           label: Text(t(s.fa, s.en)),
           onSelected: (value) => setState(() { if (value) { sounds.add(i); } else { sounds.remove(i); } }),
-          backgroundColor: NavayiColors.surface, selectedColor: const Color(0xFF29264D),
+          backgroundColor: NavayiColors.surface, selectedColor: NavayiColors.cosmicPurple,
           side: BorderSide(color: selected ? NavayiColors.violet : Colors.white.withValues(alpha: .09)),
           labelStyle: TextStyle(fontSize: 11, color: selected ? Colors.white : NavayiColors.textSecondary),
         );
       })),
+      const SizedBox(height: 24),
+      _heading(t('نور زنده', 'LIVING LIGHT')),
+      const SizedBox(height: 8),
+      Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: NavayiColors.surface,
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: Colors.white.withValues(alpha: .08)),
+        ),
+        child: Column(children: [
+          Row(children: [
+            Container(
+              width: 39, height: 39,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(colors: [NavayiColors.auroraViolet, NavayiColors.livingTeal]),
+                boxShadow: [BoxShadow(color: NavayiColors.livingTeal.withValues(alpha: .22), blurRadius: 15)],
+              ),
+              child: const Icon(Icons.wb_twilight_rounded, color: Colors.white, size: 21),
+            ),
+            const SizedBox(width: 11),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('هماهنگی نور با تجربه', 'Light follows the experience'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+              const SizedBox(height: 3),
+              Text(t('کنترل شدت جلوه‌های نوری', 'Control the ambient light intensity'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 10)),
+            ])),
+            Switch.adaptive(
+              value: livingLightEnabled,
+              activeColor: NavayiColors.livingTeal,
+              onChanged: (v) => setState(() => livingLightEnabled = v),
+            ),
+          ]),
+          if (livingLightEnabled) ...[
+            const SizedBox(height: 9),
+            Row(children: [
+              Text(t('شدت نور', 'Light intensity'), style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+              const Spacer(),
+              Text('${(livingLightIntensity * 100).round()}%', style: const TextStyle(fontSize: 11, color: NavayiColors.livingTeal, fontWeight: FontWeight.w700)),
+            ]),
+            Slider(
+              value: livingLightIntensity,
+              onChanged: (v) => setState(() => livingLightIntensity = v),
+              activeColor: NavayiColors.livingTeal,
+            ),
+            Text(t('تحلیل زنده صدا هنوز به موتور نور متصل نشده است.', 'Live audio analysis is not yet connected to the light engine.'),
+              style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
+          ],
+        ]),
+      ),
       const SizedBox(height: 24),
       _heading(t('مدت زمان', 'DURATION')),
       Row(children: [
