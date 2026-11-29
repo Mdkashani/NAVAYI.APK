@@ -186,7 +186,7 @@ export default {
     if (action === "admin_integrations_status") {
       return json({
         text_ai: { provider: "OpenRouter", configured: Boolean(Deno.env.get("OPENROUTER_API_KEY")), model: Deno.env.get("OPENROUTER_MODEL") ?? "openai/gpt-4o-mini" },
-        tts: { provider: "ElevenLabs", configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")), voice_id_configured: Boolean(Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT")) },
+        tts: { provider: "ElevenLabs", configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")), voice_id_configured: Boolean(Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT") || Deno.env.get("ELEVENLABS_VOICE_ID_FA") || Deno.env.get("ELEVENLABS_VOICE_ID_EN")) },
         stt: { provider: "ElevenLabs Scribe", configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")) },
         tron: { provider: "TronGrid", configured: Boolean(Deno.env.get("TRONGRID_API_KEY")) },
         crypto_pricing: { provider: Deno.env.get("CRYPTO_PRICE_PROVIDER") ?? "not_configured", configured: Boolean(Deno.env.get("CRYPTO_PRICE_API_KEY")) },
