@@ -39,5 +39,18 @@
   "fxRateDate": "تاريخ السعر",
   "fxRateDisclaimer": "هذه أسعار مرجعية يومية وليست أسعار سوق لحظية. يظل سعر الخطة الأساسي بالدولار.",
   "priceInSelectedCurrency": "السعر بالعملة المختارة",
-  "basePrice": "السعر الأساسي"
+  "basePrice": "السعر الأساسي",
+  "adminTitle": "إدارة NAVAYI",
+  "adminAccessDisabled": "صلاحية المدير غير مفعّلة.",
+  "vipPlans": "خطط VIP",
+  "paymentOrders": "طلبات الدفع",
+  "createOrUpdatePlan": "إنشاء خطة أو تحديثها",
+  "planCode": "رمز الخطة",
+  "planTitle": "عنوان الخطة",
+  "durationDays": "المدة (بالأيام)",
+  "usdPrice": "السعر بالدولار",
+  "savePlan": "حفظ الخطة",
+  "rejectOrder": "رفض الطلب",
+  "confirmActivateVip": "تأكيد وتفعيل VIP",
+  "noPaymentOrders": "لا توجد طلبات دفع بعد."
 }
