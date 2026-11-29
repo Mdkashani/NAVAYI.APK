@@ -173,7 +173,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
                       value: p['code'].toString(),
                       child: Text(
                         p['title'].toString() + ' • ' +
-                        p['duration_days'].toString() + ' days • \\
+                        p['duration_days'].toString() + ' days • ' + String.fromCharCode(36) +
                         p['price_usd'].toString(),
                       ),
                     )).toList(),
@@ -192,7 +192,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
                           const SizedBox(height: 8),
                           Text('Order ID: ' + order['id'].toString()),
                           Text('Asset: ' + order['asset_code'].toString() + ' • ' + order['network'].toString()),
-                          Text('Expected value: \\ order['expected_usd'].toString() + ' USD'),
+                          Text('Expected value: ' + String.fromCharCode(36) + order['expected_usd'].toString() + ' USD'),
                           const SizedBox(height: 8),
                           SelectableText(order['wallet_address']?.toString() ?? '',
                               style: const TextStyle(fontSize: 12, fontFamily: 'monospace')),
