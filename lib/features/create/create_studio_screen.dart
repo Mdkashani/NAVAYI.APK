@@ -8,6 +8,7 @@ class CreateStudioScreen extends StatefulWidget {
 }
 
 class _CreateStudioScreenState extends State<CreateStudioScreen> {
+  final TextEditingController _promptController = TextEditingController();
   bool videoMode = true;
   int voice = 0, mood = 0;
   final Set<int> sounds = {0, 2};
@@ -36,6 +37,12 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
     (fa: 'نسیم', en: 'Wind', icon: Icons.air),
     (fa: 'موج دریا', en: 'Ocean', icon: Icons.waves),
   ];
+
+  @override
+  void dispose() {
+    _promptController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -226,6 +233,27 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
               style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
           ],
         ]),
+      ),
+      const SizedBox(height: 24),
+      _heading(t('متن و راهنمای ساخت', 'STORY & PROMPT')),
+      const SizedBox(height: 8),
+      TextField(
+        controller: _promptController,
+        minLines: 4,
+        maxLines: 7,
+        maxLength: 1000,
+        textDirection: fa ? TextDirection.rtl : TextDirection.ltr,
+        textAlign: fa ? TextAlign.right : TextAlign.left,
+        decoration: InputDecoration(
+          hintText: videoMode
+              ? t('فضای داستان، شخصیت‌ها، لحن روایت و اتفاق اصلی را توصیف کن...', 'Describe the story world, characters, narration tone and key event...')
+              : t('فضای صوتی دلخواهت را توصیف کن؛ آرام، عمیق، بارانی یا فضایی...', 'Describe your soundscape: calm, deep, rainy or cosmic...'),
+          alignLabelWithHint: true,
+          filled: true,
+          fillColor: NavayiColors.surface,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: Colors.white.withValues(alpha: .08))),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: Colors.white.withValues(alpha: .08))),
+        ),
       ),
       const SizedBox(height: 24),
       _heading(t('مدت زمان', 'DURATION')),
