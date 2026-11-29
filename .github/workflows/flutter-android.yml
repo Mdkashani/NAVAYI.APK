@@ -3,6 +3,13 @@ name: Flutter Android CI
 on:
   push:
     branches: [main]
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'l10n.yaml'
+      - 'test/**'
+      - '.github/workflows/flutter-android.yml'
   pull_request:
     branches: [main]
   workflow_dispatch:
