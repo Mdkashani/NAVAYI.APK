@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import '../../core/backend/navayi_backend.dart';
 import '../../core/theme/navayi_theme.dart';
 
 class ImmersivePlayerScreen extends StatefulWidget {
@@ -18,6 +19,9 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
   String? _error;
   int? _sleepMinutes;
   double _volume = .72;
+  String? _sessionId;
+  DateTime? _sessionStartedAt;
+  StreamSubscription<PlayerState>? _stateSubscription;
 
   bool get _fa => Localizations.localeOf(context).languageCode == 'fa';
   String _t(String fa, String en) => _fa ? fa : en;
@@ -26,6 +30,11 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
   void initState() {
     super.initState();
     _prepareAudio();
+    _stateSubscription = _player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed) {
+        _finishSession(completed: true);
+      }
+    });
   }
 
   Future<void> _prepareAudio() async {
@@ -52,11 +61,56 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
     try {
       if (_player.playing) {
         await _player.pause();
+        await _finishSession(completed: false);
       } else {
+        await _beginSession();
         await _player.play();
       }
     } catch (_) {
       if (mounted) setState(() => _error = _t('پخش فایل صوتی ممکن نشد.', 'Could not play the audio file.'));
+    }
+  }
+
+  Future<void> _beginSession() async {
+    if (_sessionId != null) return;
+    final db = NavayiBackend.client;
+    final user = NavayiBackend.currentUser;
+    if (db == null || user == null) return;
+    try {
+      final locale = Localizations.localeOf(context).toLanguageTag();
+      final row = await db.from('audio_sessions').insert({
+        'user_id': user.id,
+        'content_id': 'navayi_signature',
+        'content_type': 'ambient',
+        'narrator_locale': locale,
+        'duration_seconds': 0,
+        'completed': false,
+      }).select('id').single();
+      _sessionId = row['id'].toString();
+      _sessionStartedAt = DateTime.now();
+    } catch (_) {
+      // Playback remains available if history cannot be synchronized.
+    }
+  }
+
+  Future<void> _finishSession({required bool completed}) async {
+    final id = _sessionId;
+    final db = NavayiBackend.client;
+    final user = NavayiBackend.currentUser;
+    if (id == null || db == null || user == null) return;
+    _sessionId = null;
+    final elapsed = _sessionStartedAt == null
+        ? _player.position.inSeconds
+        : DateTime.now().difference(_sessionStartedAt!).inSeconds;
+    _sessionStartedAt = null;
+    try {
+      await db.from('audio_sessions').update({
+        'ended_at': DateTime.now().toUtc().toIso8601String(),
+        'duration_seconds': elapsed.clamp(0, 86400),
+        'completed': completed,
+      }).eq('id', id).eq('user_id', user.id);
+    } catch (_) {
+      // Keep the player responsive when the history service is offline.
     }
   }
 
@@ -85,6 +139,8 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
   @override
   void dispose() {
     _sleepTimer?.cancel();
+    _stateSubscription?.cancel();
+    unawaited(_finishSession(completed: false));
     _player.dispose();
     super.dispose();
   }
