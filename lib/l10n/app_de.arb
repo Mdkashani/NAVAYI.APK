@@ -39,5 +39,18 @@
   "fxRateDate": "Kursdatum",
   "fxRateDisclaimer": "Dies sind tägliche Referenzkurse, keine Live-Intraday-Marktkurse. Der USD-Planpreis bleibt maßgeblich.",
   "priceInSelectedCurrency": "Preis in ausgewählter Währung",
-  "basePrice": "Grundpreis"
+  "basePrice": "Grundpreis",
+  "adminTitle": "NAVAYI-Verwaltung",
+  "adminAccessDisabled": "Administratorzugriff ist nicht aktiviert.",
+  "vipPlans": "VIP-Tarife",
+  "paymentOrders": "Zahlungsaufträge",
+  "createOrUpdatePlan": "Tarif erstellen oder aktualisieren",
+  "planCode": "Tarifcode",
+  "planTitle": "Tarifname",
+  "durationDays": "Laufzeit (Tage)",
+  "usdPrice": "Preis in USD",
+  "savePlan": "Tarif speichern",
+  "rejectOrder": "Ablehnen",
+  "confirmActivateVip": "Bestätigen und VIP aktivieren",
+  "noPaymentOrders": "Noch keine Zahlungsaufträge."
 }
