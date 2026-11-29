@@ -297,7 +297,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
           if (videoMode) _previewRow(t('راوی', 'Narrator'), t(selectedVoice.fa, selectedVoice.en)),
           _previewRow(t('صداهای محیطی', 'Ambient layers'), selectedSounds.isEmpty ? t('انتخاب نشده', 'None selected') : selectedSounds),
           _previewRow(t('مدت', 'Duration'), '${duration.round()} ${_secondsLabel()}'),
-          _previewRow(t('نور زنده', 'Living Light'), livingLightEnabled ? '\${(livingLightIntensity * 100).round()}%' : t('خاموش', 'Off')),
+          _previewRow(t('نور زنده', 'Living Light'), livingLightEnabled ? '${(livingLightIntensity * 100).round()}%' : t('خاموش', 'Off')),
           const SizedBox(height: 10),
           if (_promptController.text.trim().isNotEmpty)
             Container(
