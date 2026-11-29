@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/backend/navayi_backend.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -68,14 +69,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     }
   }
 
-  Widget _planCard(Map<String, dynamic> p) => Card(
-    child: ListTile(
-      title: Text(p['title'].toString() + ' (' + p['code'].toString() + ')'),
-      subtitle: Text(p['duration_days'].toString() + ' days • ' + String.fromCharCode(36) + p['price_usd'].toString()),
-    ),
-  );
+  Widget _planCard(Map<String, dynamic> p) {
+    final l10n = AppLocalizations.of(context)!;
+    return Card(
+      child: ListTile(
+        title: Text(p['title'].toString() + ' (' + p['code'].toString() + ')'),
+        subtitle: Text(p['duration_days'].toString() + ' ' + l10n.durationDays + ' • ' + String.fromCharCode(36) + p['price_usd'].toString() + ' ' + l10n.usdPrice),
+      ),
+    );
+  }
 
   Widget _orderCard(Map<String, dynamic> o) {
+    final l10n = AppLocalizations.of(context)!;
     final id = o['id'].toString();
     final submitted = o['status'] == 'submitted';
     return Card(
@@ -85,15 +90,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(o['asset_code'].toString() + ' • ' + o['network'].toString() + ' • ' + String.fromCharCode(36) + o['expected_usd'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
-            SelectableText('Order: ' + id),
-            SelectableText('User: ' + o['user_id'].toString()),
-            SelectableText('TXID: ' + (o['tx_hash']?.toString() ?? '-')),
-            Text('Status: ' + o['status'].toString()),
+            Text(o['asset_code'].toString() + ' • ' + o['network'].toString() + ' • ' + String.fromCharCode(36) + o['expected_usd'].toString() + ' USD', style: const TextStyle(fontWeight: FontWeight.w700)),
+            SelectableText(l10n.orderId + ': ' + id),
+            SelectableText(l10n.userId + ': ' + o['user_id'].toString()),
+            SelectableText(l10n.transactionId + ': ' + (o['tx_hash']?.toString() ?? '-')),
+            if (o['display_amount'] != null) Text(l10n.priceInSelectedCurrency + ': ' + o['display_amount'].toString() + ' ' + (o['currency_code'] ?? 'USD').toString() + ' • ' + l10n.fxRateDate + ': ' + (o['fx_rate_date'] ?? '-').toString()),
+            Text(l10n.statusLabel + ': ' + o['status'].toString()),
             if (submitted) Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => _review(id, 'rejected'), child: Text(_t('رد', 'Reject')))),
+              Expanded(child: OutlinedButton(onPressed: () => _review(id, 'rejected'), child: Text(l10n.rejectOrder))),
               const SizedBox(width: 8),
-              Expanded(child: FilledButton(onPressed: () => _review(id, 'confirmed'), child: Text(_t('تأیید و فعال‌سازی VIP', 'Confirm & activate VIP')))),
+              Expanded(child: FilledButton(onPressed: () => _review(id, 'confirmed'), child: Text(l10n.confirmActivateVip))),
             ]),
           ],
         ),
@@ -101,42 +107,46 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
   }
 
-  Widget _planForm() => Card(
+  Widget _planForm() {
+    final l10n = AppLocalizations.of(context)!;
+    return Card(
     child: Padding(
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(_t('ایجاد یا به‌روزرسانی طرح', 'Create or update a plan'), style: const TextStyle(fontWeight: FontWeight.w700)),
-          TextField(controller: _code, decoration: InputDecoration(labelText: _t('کد طرح', 'Plan code'))),
-          TextField(controller: _title, decoration: InputDecoration(labelText: _t('عنوان طرح', 'Plan title'))),
+          Text(l10n.createOrUpdatePlan, style: const TextStyle(fontWeight: FontWeight.w700)),
+          TextField(controller: _code, decoration: InputDecoration(labelText: l10n.planCode)),
+          TextField(controller: _title, decoration: InputDecoration(labelText: l10n.planTitle)),
           Row(children: [
-            Expanded(child: TextField(controller: _days, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: _t('مدت (روز)', 'Duration (days)')))),
+            Expanded(child: TextField(controller: _days, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.durationDays))),
             const SizedBox(width: 8),
-            Expanded(child: TextField(controller: _price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'USD price'))),
+            Expanded(child: TextField(controller: _price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.usdPrice))),
           ]),
           const SizedBox(height: 8),
-          FilledButton(onPressed: _saving ? null : _createPlan, child: Text(_t('ذخیره طرح', 'Save plan'))),
+          FilledButton(onPressed: _saving ? null : _createPlan, child: Text(l10n.savePlan)),
         ],
       ),
     ),
   );
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (!NavayiBackend.isAdmin) return Scaffold(appBar: AppBar(title: Text(_t('مدیریت NAVAYI', 'NAVAYI Admin'))), body: Center(child: Text(_t('دسترسی مدیر فعال نیست.', 'Admin access is not enabled.'))));
+    final l10n = AppLocalizations.of(context)!;
+    if (!NavayiBackend.isAdmin) return Scaffold(appBar: AppBar(title: Text(l10n.adminTitle)), body: Center(child: Text(l10n.adminAccessDisabled)));
     return Scaffold(
       appBar: AppBar(title: Text(_t('مدیریت NAVAYI', 'NAVAYI Admin')), actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded))]),
       body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.all(16), children: [
           if (_error != null) Text(_error!, style: const TextStyle(color: Colors.redAccent)),
-          Text(_t('طرح‌های VIP', 'VIP plans'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+          Text(l10n.vipPlans, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
           ..._plans.map(_planCard),
           _planForm(),
           const SizedBox(height: 20),
-          Text(_t('سفارش‌های پرداخت', 'Payment orders'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
-          if (_orders.isEmpty) Text(_t('هنوز سفارشی ثبت نشده است.', 'No payment orders yet.')),
+          Text(l10n.paymentOrders, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+          if (_orders.isEmpty) Text(l10n.noPaymentOrders),
           ..._orders.map(_orderCard),
         ]),
       ),
