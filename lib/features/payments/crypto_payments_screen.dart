@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -116,7 +117,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
           icon: const Icon(Icons.copy_rounded),
           label: Text(_t('کپی آدرس', 'Copy address')),
         ),
-        if (order['status'] == 'pending') TextField(controller: _txController, textDirection: TextDirection.ltr, decoration: InputDecoration(labelText: _t('شناسه تراکنش (TXID)', 'Transaction ID (TXID)'))),
+        if (order['status'] == 'pending') TextField(controller: _txController, textDirection: ui.TextDirection.ltr, decoration: InputDecoration(labelText: _t('شناسه تراکنش (TXID)', 'Transaction ID (TXID)'))),
         if (order['status'] == 'pending') FilledButton(onPressed: _working ? null : _submitTx, child: Text(_t('ثبت شناسه تراکنش', 'Submit transaction ID'))),
         if (order['status'] != 'pending') Text(_t('در انتظار بررسی مدیر', 'Awaiting admin review'), style: const TextStyle(color: Colors.amberAccent)),
       ]),
