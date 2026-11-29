@@ -128,12 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onCreate: () => _goTo(2),
               onProfile: () => _goTo(4),
             ),
-            _SimpleTab(
-              title: l10n.explore,
-              subtitle: _isFa ? 'تجربه‌های صوتی و جهان‌های آرامش را کشف کن.' : 'Discover sound experiences and immersive worlds.',
-              icon: Icons.explore_rounded,
-              details: [_isFa ? 'خواب و آرامش' : 'Sleep & Relax', _isFa ? 'داستان‌های صوتی' : 'Audio stories', _isFa ? 'طبیعت و محیط' : 'Nature & ambience'],
-            ),
+            _ExploreTab(onCreate: () => _goTo(2)),
             const CreateStudioScreen(),
             _SimpleTab(
               title: l10n.library,
@@ -654,4 +649,113 @@ class _ProfileTab extends StatelessWidget {
       ),
     ]),
   );
+}
+
+
+class _ExploreTab extends StatelessWidget {
+  const _ExploreTab({required this.onCreate});
+  final VoidCallback onCreate;
+
+  bool _fa(BuildContext context) => Localizations.localeOf(context).languageCode == 'fa';
+  String _t(BuildContext context, String fa, String en) => _fa(context) ? fa : en;
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = [
+      (fa: 'خواب عمیق', en: 'Deep sleep', subFa: 'آرام‌سازی و رهایی از تنش', subEn: 'Unwind and drift into rest', icon: Icons.nightlight_round, colors: [const Color(0xFF34346D), const Color(0xFF151C3A)]),
+      (fa: 'طبیعت زنده', en: 'Living nature', subFa: 'باران، جنگل، دریا و باد', subEn: 'Rain, forest, ocean and wind', icon: Icons.forest_rounded, colors: [const Color(0xFF17534D), const Color(0xFF102C39)]),
+      (fa: 'داستان صوتی', en: 'Audio stories', subFa: 'روایت‌های آرام و سینمایی', subEn: 'Calm and cinematic narration', icon: Icons.auto_stories_rounded, colors: [const Color(0xFF59405F), const Color(0xFF272044)]),
+      (fa: 'مدیتیشن', en: 'Meditation', subFa: 'تنفس و تمرکز آگاهانه', subEn: 'Breathing and mindful focus', icon: Icons.self_improvement_rounded, colors: [const Color(0xFF4C3C69), const Color(0xFF1C2748)]),
+      (fa: 'تمرکز', en: 'Focus', subFa: 'فضای صوتی برای کار عمیق', subEn: 'Soundscapes for deep work', icon: Icons.center_focus_strong_rounded, colors: [const Color(0xFF234D65), const Color(0xFF172B46)]),
+      (fa: 'موسیقی محیطی', en: 'Ambient music', subFa: 'لایه‌های صوتی مینیمال', subEn: 'Minimal layered sound', icon: Icons.waves_rounded, colors: [const Color(0xFF3A4D71), const Color(0xFF242345)]),
+    ];
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [NavayiColors.cosmicPurple, Color(0xFF172E48), Color(0xFF103B3B)]),
+            border: Border.all(color: Colors.white.withValues(alpha: .10)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_t(context, 'جهان‌های نوایی', 'WORLDS OF NAVAYI'),
+              style: const TextStyle(fontSize: 9, letterSpacing: 1.6, color: NavayiColors.warmGold, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
+            Text(_t(context, 'حال‌وهوای بعدی‌ات را پیدا کن', 'Find your next atmosphere'),
+              style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700, height: 1.25)),
+            const SizedBox(height: 7),
+            Text(_t(context, 'از خواب آرام تا طبیعت زنده؛ هر جهان برای یک حس و لحظه طراحی شده است.',
+              'From deep sleep to living nature, each world is designed for a different moment.'),
+              style: const TextStyle(fontSize: 11, height: 1.55, color: NavayiColors.textSecondary)),
+          ]),
+        ),
+        const SizedBox(height: 23),
+        Text(_t(context, 'دسته‌بندی‌ها', 'COLLECTIONS'),
+          style: const TextStyle(fontSize: 10, letterSpacing: 1.5, color: NavayiColors.violet, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 12),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: categories.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 1.12,
+          ),
+          itemBuilder: (context, index) {
+            final item = categories[index];
+            return InkWell(
+              borderRadius: BorderRadius.circular(21),
+              onTap: () => showModalBottomSheet<void>(
+                context: context,
+                backgroundColor: NavayiColors.surface,
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+                builder: (sheetContext) => Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 22, 22, 30),
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(item.icon, size: 31, color: NavayiColors.violet),
+                    const SizedBox(height: 13),
+                    Text(_t(context, item.fa, item.en), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 7),
+                    Text(_t(context, item.subFa, item.subEn), style: const TextStyle(color: NavayiColors.textSecondary)),
+                    const SizedBox(height: 13),
+                    Text(_t(context, 'این مجموعه در حال آماده‌سازی است. می‌توانی از استودیو یک تجربه مشابه بسازی.',
+                      'This collection is being prepared. You can create a similar experience in the studio.'),
+                      style: const TextStyle(fontSize: 12, height: 1.5)),
+                    const SizedBox(height: 17),
+                    SizedBox(width: double.infinity, child: FilledButton.icon(
+                      onPressed: () { Navigator.pop(sheetContext); onCreate(); },
+                      icon: const Icon(Icons.auto_awesome_rounded),
+                      label: Text(_t(context, 'ساخت تجربه مشابه', 'Create a similar experience')),
+                    )),
+                  ]),
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(21),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: item.colors),
+                  border: Border.all(color: Colors.white.withValues(alpha: .10)),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(item.icon, color: Colors.white, size: 25),
+                  const Spacer(),
+                  Text(_t(context, item.fa, item.en), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                  const SizedBox(height: 5),
+                  Text(_t(context, item.subFa, item.subEn), maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 9, height: 1.35, color: Colors.white70)),
+                ]),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 14),
+        Center(child: Text(_t(context, 'مجموعه‌های فعلی نمونه طراحی هستند و هنوز کاتالوگ پخش آنلاین متصل نشده است.',
+          'These are design collections; the streaming catalogue is not connected yet.'),
+          textAlign: TextAlign.center, style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary))),
+      ],
+    );
+  }
 }
