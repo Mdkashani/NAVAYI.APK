@@ -1,6 +1,6 @@
 # NAVAYI delivery tracker
 
-Last updated: 2026-11-29 19:17 UTC
+Last updated: 2026-11-29 19:19 UTC
 
 ## Delivery target
 A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
@@ -10,7 +10,8 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - [x] Five-tab bottom navigation retained.
 - [x] Create Studio first-pass screen retained.
 - [x] Immersive cosmic Home redesign committed (commit bd081f5).
-- [x] Explore/Library/Profile collection panels made interactive with clearly labelled demo content (commit f7d2aee).
+- [x] Explore/Library collection panels made interactive with clearly labelled demo content (commit f7d2aee).
+- [x] Replace Profile placeholder with separate app, narrator and AI conversation language controls (commit c47fbc3).
 - [x] Align shared theme tokens with Living Aurora palette (commit a490735).
 - [x] Add Living Light enable/intensity controls to Create Studio, with honest notice that live audio analysis is not connected (commit 9b57dad).
 - [x] Add immersive audio player UI, playback controls, volume, Living Light toggle and sleep timer (commit ab45146); Home start-session now opens it (commit 7db7416).
@@ -26,7 +27,7 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - [ ] Complete Home/Create design using the eight Grok reference images; visual motifs are currently approximated in code, but original binaries are not yet bundled.
 - [ ] Import the user's Dropbox audio file (1000006329.mp3) into assets/audio; player is wired to this path but will show a clear missing-asset state until the binary is bundled.
 - [ ] Verify app assets and generated Android platform configuration.
-- [ ] Implement Library persistence and actual profile/settings controls.
+- [ ] Implement persistent Library saving/history; profile language controls are now implemented.
 - [ ] Exercise all primary navigation and authentication flows.
 - [ ] Produce release APK artifact and verify its download.
 
