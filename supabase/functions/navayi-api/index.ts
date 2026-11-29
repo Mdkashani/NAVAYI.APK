@@ -13,6 +13,19 @@ function json(data: unknown, status = 200) {
   });
 }
 
+
+async function reserveAiUsage(adminClient: any, userId: string) {
+  const { data: vipRows } = await adminClient.from("vip_subscriptions")
+    .select("id").eq("user_id", userId).eq("status", "active")
+    .gt("expires_at", new Date().toISOString()).limit(1);
+  const dailyLimit = (vipRows?.length ?? 0) > 0 ? 100 : 20;
+  const { data: usageCount, error } = await adminClient.rpc(
+    "reserve_navayi_ai_usage",
+    { p_user_id: userId, p_daily_limit: dailyLimit },
+  );
+  return { dailyLimit, usageCount, error };
+}
+
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -40,14 +53,7 @@ export default {
         if (!content || content.length > 4000) throw new Error("INVALID_MESSAGE");
         return { role, content };
       });
-      const { data: vipRows } = await adminClient.from("vip_subscriptions")
-        .select("id").eq("user_id", userId).eq("status", "active")
-        .gt("expires_at", new Date().toISOString()).limit(1);
-      const dailyLimit = (vipRows?.length ?? 0) > 0 ? 100 : 20;
-      const { data: usageCount, error: usageError } = await adminClient.rpc(
-        "reserve_navayi_ai_usage",
-        { p_user_id: userId, p_daily_limit: dailyLimit },
-      );
+      const { dailyLimit, usageCount, error: usageError } = await reserveAiUsage(adminClient, userId);
       if (usageError) {
         const limited = String(usageError.message ?? "").includes("AI_DAILY_LIMIT_REACHED");
         return json({ error: limited ? "AI_DAILY_LIMIT_REACHED" : "AI_USAGE_RESERVATION_FAILED" }, limited ? 429 : 503);
@@ -81,6 +87,76 @@ export default {
       return json({ answer: answer.trim(), usage: { daily_limit: dailyLimit, requests_used_today: usageCount } });
     }
 
+
+    if (action === "tts_generate") {
+      const apiKey = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
+      if (!apiKey) return json({ error: "VOICE_AI_NOT_CONFIGURED" }, 503);
+      const text = String(body.text ?? "").trim();
+      const locale = String(body.locale ?? "en").toLowerCase();
+      if (!text || text.length > 3000) return json({ error: "INVALID_TTS_TEXT" }, 400);
+      const voiceEnv = "ELEVENLABS_VOICE_ID_" + locale.split(/[-_]/)[0].toUpperCase();
+      const voiceId = Deno.env.get(voiceEnv) ?? Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT") ?? "";
+      if (!voiceId) return json({ error: "VOICE_ID_NOT_CONFIGURED" }, 503);
+      const { error: usageError } = await reserveAiUsage(adminClient, userId);
+      if (usageError) {
+        const limited = String(usageError.message ?? "").includes("AI_DAILY_LIMIT_REACHED");
+        return json({ error: limited ? "AI_DAILY_LIMIT_REACHED" : "AI_USAGE_RESERVATION_FAILED" }, limited ? 429 : 503);
+      }
+      const speech = await fetch(
+        "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128",
+        {
+          method: "POST",
+          headers: { "xi-api-key": apiKey, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+          body: JSON.stringify({
+            text,
+            model_id: Deno.env.get("ELEVENLABS_TTS_MODEL") ?? "eleven_multilingual_v2",
+            voice_settings: { stability: 0.62, similarity_boost: 0.78, style: 0.2, use_speaker_boost: true },
+          }),
+          signal: AbortSignal.timeout(45000),
+        },
+      );
+      if (!speech.ok) return json({ error: "TTS_PROVIDER_ERROR" }, 502);
+      return new Response(speech.body, {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+      });
+    }
+
+    if (action === "stt_transcribe") {
+      const apiKey = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
+      if (!apiKey) return json({ error: "VOICE_AI_NOT_CONFIGURED" }, 503);
+      const encoded = String(body.audio_base64 ?? "");
+      const mime = String(body.mime_type ?? "audio/mpeg");
+      if (!encoded || encoded.length > 8000000 || !/^audio\/(mpeg|mp3|wav|webm|ogg|mp4|x-m4a)$/.test(mime)) {
+        return json({ error: "INVALID_AUDIO_PAYLOAD" }, 400);
+      }
+      const { error: usageError } = await reserveAiUsage(adminClient, userId);
+      if (usageError) {
+        const limited = String(usageError.message ?? "").includes("AI_DAILY_LIMIT_REACHED");
+        return json({ error: limited ? "AI_DAILY_LIMIT_REACHED" : "AI_USAGE_RESERVATION_FAILED" }, limited ? 429 : 503);
+      }
+      let bytes: Uint8Array;
+      try { bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)); }
+      catch { return json({ error: "INVALID_AUDIO_BASE64" }, 400); }
+      const form = new FormData();
+      form.append("file", new Blob([bytes], { type: mime }), "navayi-input");
+      form.append("model_id", Deno.env.get("ELEVENLABS_STT_MODEL") ?? "scribe_v3");
+      form.append("tag_audio_events", "false");
+      const language = String(body.language_code ?? "").trim();
+      if (/^[a-z]{2,3}$/.test(language)) form.append("language_code", language);
+      const transcriptResponse = await fetch("https://api.elevenlabs.io/v1/speech-to-text", {
+        method: "POST",
+        headers: { "xi-api-key": apiKey },
+        body: form,
+        signal: AbortSignal.timeout(60000),
+      });
+      const transcript = await transcriptResponse.json();
+      if (!transcriptResponse.ok) return json({ error: "STT_PROVIDER_ERROR" }, 502);
+      const spokenText = String(transcript?.text ?? "").trim();
+      if (!spokenText) return json({ error: "EMPTY_TRANSCRIPT" }, 502);
+      return json({ text: spokenText, language_code: transcript?.language_code ?? null });
+    }
+
     if (action === "fx_rates") {
       const supported = ["USD","EUR","GBP","CAD","AUD","CHF","JPY","CNY","INR","KRW","MXN","TRY","BRL","PLN","SEK","NOK","SGD","HKD","IDR","ZAR","THB","PHP","MYR","NZD","CZK","DKK","HUF","ILS","RON","ISK"];
       const response = await fetch("https://api.frankfurter.dev/v2/rates?base=USD&quotes=" + supported.filter((c) => c !== "USD").join(","), {
@@ -110,8 +186,8 @@ export default {
     if (action === "admin_integrations_status") {
       return json({
         text_ai: { provider: "OpenRouter", configured: Boolean(Deno.env.get("OPENROUTER_API_KEY")), model: Deno.env.get("OPENROUTER_MODEL") ?? "openai/gpt-4o-mini" },
-        tts: { provider: "ElevenLabs", configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")) },
-        stt: { provider: "OpenAI", configured: Boolean(Deno.env.get("OPENAI_API_KEY")) },
+        tts: { provider: "ElevenLabs", configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")), voice_id_configured: Boolean(Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT")) },
+        stt: { provider: "ElevenLabs Scribe", configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")) },
         tron: { provider: "TronGrid", configured: Boolean(Deno.env.get("TRONGRID_API_KEY")) },
         crypto_pricing: { provider: Deno.env.get("CRYPTO_PRICE_PROVIDER") ?? "not_configured", configured: Boolean(Deno.env.get("CRYPTO_PRICE_API_KEY")) },
       });
