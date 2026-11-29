@@ -63,6 +63,23 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  Future<void> _resetPassword() async {
+    final email = _emailController.text.trim();
+    if (!email.contains('@') || !email.contains('.')) {
+      _message(_t('ابتدا ایمیل معتبر خود را وارد کنید.', 'Enter a valid email address first.'));
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await NavayiBackend.sendPasswordResetEmail(email);
+      _message(_t('لینک بازیابی رمز عبور به ایمیل شما ارسال شد.', 'Password reset link sent to your email.'));
+    } catch (error) {
+      _message(_friendlyError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _continueWithGoogle() async {
     setState(() => _busy = true);
     try {
@@ -245,6 +262,14 @@ class _AuthScreenState extends State<AuthScreen> {
                             return null;
                           },
                         ),
+                        if (!_isSignUp)
+                          Align(
+                            alignment: isFa ? Alignment.centerLeft : Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _busy ? null : _resetPassword,
+                              child: Text(_t('فراموشی رمز عبور؟', 'Forgot password?')),
+                            ),
+                          ),
                         if (!_isSignUp)
                           Align(
                             alignment: isFa ? Alignment.centerLeft : Alignment.centerRight,
