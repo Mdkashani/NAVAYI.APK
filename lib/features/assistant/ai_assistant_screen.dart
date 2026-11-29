@@ -45,7 +45,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       }
     } catch (error) {
       final raw = error.toString();
-      final message = raw.contains('AI_NOT_CONFIGURED')
+      final message = raw.contains('AI_DAILY_LIMIT_REACHED')
+          ? _t('سهمیه روزانه گفت‌وگوی هوشمند شما به پایان رسیده است.',
+              'Your daily AI chat allowance has been reached.')
+          : raw.contains('AI_NOT_CONFIGURED')
           ? _t('کلید سرویس هوش مصنوعی هنوز در تنظیمات سرور ثبت نشده است.',
               'The AI provider key has not been configured on the server yet.')
           : raw.contains('AI_PROVIDER_ERROR')
