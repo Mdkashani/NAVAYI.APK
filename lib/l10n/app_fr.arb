@@ -52,5 +52,9 @@
   "savePlan": "Enregistrer l’offre",
   "rejectOrder": "Refuser",
   "confirmActivateVip": "Confirmer et activer VIP",
-  "noPaymentOrders": "Aucune commande de paiement pour le moment."
+  "noPaymentOrders": "Aucune commande de paiement pour le moment.",
+  "orderId": "ID de commande",
+  "userId": "ID utilisateur",
+  "transactionId": "ID de transaction",
+  "statusLabel": "Statut"
 }
