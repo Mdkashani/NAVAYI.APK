@@ -6,6 +6,7 @@ import '../core/i18n/navayi_locale.dart';
 import '../core/theme/navayi_theme.dart';
 import '../features/auth/auth_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/auth/password_reset_screen.dart';
 import '../features/splash/navayi_splash_screen.dart';
 
 class NavayiApp extends StatefulWidget {
@@ -102,6 +103,9 @@ class _NavayiAppState extends State<NavayiApp> {
       stream: NavayiBackend.authChanges,
       builder: (context, snapshot) {
         final user = snapshot.data?.session?.user ?? NavayiBackend.currentUser;
+        if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) {
+          return const PasswordResetScreen();
+        }
         if (user == null) return const AuthScreen();
         if (!_splashComplete) {
           return NavayiSplashScreen(onReady: () {
