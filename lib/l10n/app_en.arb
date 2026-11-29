@@ -39,5 +39,18 @@
   "fxRateDate": "Rate date",
   "fxRateDisclaimer": "Rates are daily reference values, not live intraday market quotes. The USD plan price remains the canonical amount.",
   "priceInSelectedCurrency": "Price in selected currency",
-  "basePrice": "Base price"
+  "basePrice": "Base price",
+  "adminTitle": "NAVAYI Admin",
+  "adminAccessDisabled": "Admin access is not enabled.",
+  "vipPlans": "VIP plans",
+  "paymentOrders": "Payment orders",
+  "createOrUpdatePlan": "Create or update a plan",
+  "planCode": "Plan code",
+  "planTitle": "Plan title",
+  "durationDays": "Duration (days)",
+  "usdPrice": "USD price",
+  "savePlan": "Save plan",
+  "rejectOrder": "Reject",
+  "confirmActivateVip": "Confirm and activate VIP",
+  "noPaymentOrders": "No payment orders yet."
 }
