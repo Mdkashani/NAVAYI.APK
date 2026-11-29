@@ -33,5 +33,11 @@
   "cancel": "لغو",
   "offline": "اتصال اینترنت برقرار نیست",
   "backendNotConfigured": "سرویس ابری هنوز پیکربندی نشده است.",
-  "audioUnavailable": "فایل صوتی افتتاحیه هنوز نصب نشده است."
+  "audioUnavailable": "فایل صوتی افتتاحیه هنوز نصب نشده است.",
+  "displayCurrency": "ارز نمایشی",
+  "dailyReferenceRate": "نرخ مرجع روزانه",
+  "fxRateDate": "تاریخ نرخ",
+  "fxRateDisclaimer": "این نرخ‌ها مرجع روزانه‌اند و قیمت لحظه‌ای بازار نیستند. قیمت پایه اشتراک به دلار ثابت می‌ماند.",
+  "priceInSelectedCurrency": "قیمت به ارز انتخابی",
+  "basePrice": "قیمت پایه"
 }
