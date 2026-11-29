@@ -5,6 +5,12 @@ Last updated: 2026-11-29 19:42 UTC
 ## Delivery target
 A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
 
+## Latest UI delivery — 2026-11-29
+- [x] Added a dedicated NAVAYI screen map reachable from the Home > Tools menu.
+- [x] Added 36 individually named screen entries, grouped into six product journeys, each opening a dedicated detail view with screen-specific content and interactive controls.
+- [x] Connected the eight Dropbox Grok visual previews to the screen map gallery. These are remote preview URLs, not offline-bundled originals; the app needs network access to display them and the source images still need to be packaged for offline use.
+- [ ] The 36-screen map is a navigable high-fidelity first-pass prototype, not proof that all 36 production workflows, backend services, or native feature implementations are complete.
+
 ## Completed in repository
 - [x] Existing Flutter app and Supabase authentication reviewed.
 - [x] Five-tab bottom navigation retained.
@@ -24,7 +30,7 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 ## In progress
 - [ ] Confirm the corrected source passes analysis/tests and produces the latest Release APK. Flutter SDK setup, Android generation, dependencies and localization generation succeeded; analysis exposed string-interpolation syntax errors in Create/Player, which were corrected in commits 9ede1f3, 46ead8a and f89b38e. Latest CI run (commit 6c67701): Flutter setup, Android project generation, dependency resolution, localization generation, `flutter analyze` and `flutter test` all succeeded. Debug APK build is in progress; Release APK follows.
 - [ ] Download and verify the latest release artifact (the earlier successful APK predates the latest Home/collection UI commits).
-- [ ] Complete Home/Create design using the eight Grok reference images; visual motifs are currently approximated in code, but original binaries are not yet bundled.
+- [ ] Replace temporary Dropbox preview links with locally bundled original Grok image files; current screen-map gallery uses network previews only.
 - [ ] Import the user's Dropbox audio file (1000006329.mp3) into assets/audio; player is wired to this path but will show a clear missing-asset state until the binary is bundled.
 - [ ] Verify app assets and generated Android platform configuration.
 - [x] Add owner-scoped Supabase library save/list/delete service and Library UI; Explore collection cards can save to the account library (commits 5927dd6, 393119c, d76fc68).

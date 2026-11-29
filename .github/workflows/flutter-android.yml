@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'lib/**'
+      - 'lib/features/screen_map/**'
       - 'assets/**'
       - 'pubspec.yaml'
       - 'l10n.yaml'
