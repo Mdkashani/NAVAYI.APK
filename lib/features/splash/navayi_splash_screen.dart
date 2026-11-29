@@ -53,7 +53,6 @@ class _NavayiSplashScreenState extends State<NavayiSplashScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    unawaited(_audio.stop());
     unawaited(_audio.dispose());
     super.dispose();
   }
