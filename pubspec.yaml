@@ -12,6 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  google_fonts: ^6.2.1
   cupertino_icons: ^1.0.8
   just_audio: ^0.10.6
   supabase_flutter: ^2.15.4
