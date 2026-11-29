@@ -131,10 +131,13 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
   }
 
   String _clock(Duration value) {
+    final hours = value.inHours > 0 ? '${value.inHours}:' : '';
     final minutes = value.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = value.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '\${value.inHours > 0 ? '\${value.inHours}:' : ''}$minutes:$seconds';
+    return '$hours$minutes:$seconds';
   }
+
+  String _minutesLabel() => _t('دقیقه', 'minutes');
 
   @override
   void dispose() {
@@ -360,7 +363,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
             const SizedBox(height: 14),
             ...options.map((v) => ListTile(
               leading: Icon(v == null ? Icons.timer_off_outlined : Icons.timer_outlined, color: NavayiColors.violet),
-              title: Text(v == null ? _t('بدون زمان‌سنج', 'No timer') : '$v \${_t('دقیقه', 'minutes')}'),
+              title: Text(v == null ? _t('بدون زمان‌سنج', 'No timer') : '$v ${_minutesLabel()}'),
               onTap: () => Navigator.pop(context, v ?? -1),
             )),
           ]),
