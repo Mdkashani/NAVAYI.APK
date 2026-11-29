@@ -39,5 +39,18 @@
   "fxRateDate": "تاریخ نرخ",
   "fxRateDisclaimer": "این نرخ‌ها مرجع روزانه‌اند و قیمت لحظه‌ای بازار نیستند. قیمت پایه اشتراک به دلار ثابت می‌ماند.",
   "priceInSelectedCurrency": "قیمت به ارز انتخابی",
-  "basePrice": "قیمت پایه"
+  "basePrice": "قیمت پایه",
+  "adminTitle": "مدیریت نوایی",
+  "adminAccessDisabled": "دسترسی مدیر فعال نیست.",
+  "vipPlans": "طرح‌های VIP",
+  "paymentOrders": "سفارش‌های پرداخت",
+  "createOrUpdatePlan": "ایجاد یا به‌روزرسانی طرح",
+  "planCode": "کد طرح",
+  "planTitle": "عنوان طرح",
+  "durationDays": "مدت (روز)",
+  "usdPrice": "قیمت دلاری",
+  "savePlan": "ذخیره طرح",
+  "rejectOrder": "رد سفارش",
+  "confirmActivateVip": "تأیید و فعال‌سازی VIP",
+  "noPaymentOrders": "هنوز سفارشی ثبت نشده است."
 }
