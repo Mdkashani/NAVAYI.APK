@@ -33,5 +33,11 @@
   "cancel": "Cancelar",
   "offline": "Você está offline",
   "backendNotConfigured": "Os serviços em nuvem ainda não estão configurados.",
-  "audioUnavailable": "O áudio de boas-vindas ainda não foi instalado."
+  "audioUnavailable": "O áudio de boas-vindas ainda não foi instalado.",
+  "displayCurrency": "Moeda de exibição",
+  "dailyReferenceRate": "Taxa de referência diária",
+  "fxRateDate": "Data da taxa",
+  "fxRateDisclaimer": "Estas são taxas de referência diárias, não cotações intradiárias em tempo real. O preço-base do plano em USD continua sendo o valor oficial.",
+  "priceInSelectedCurrency": "Preço na moeda selecionada",
+  "basePrice": "Preço-base"
 }
