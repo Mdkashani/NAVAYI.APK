@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import '../../core/backend/navayi_backend.dart';
 import '../../core/theme/navayi_theme.dart';
 
@@ -13,6 +14,10 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
   List<Map<String, dynamic>> _wallets = [];
   List<Map<String, dynamic>> _plans = [];
   String? _selectedPlan;
+  String _selectedCurrency = 'USD';
+  Map<String, dynamic> _fxRates = {'USD': 1};
+  String? _fxDate;
+  static const _currencies = ['USD','EUR','GBP','CAD','AUD','CHF','JPY','CNY','INR','KRW','MXN','TRY','BRL','PLN','SEK','NOK','SGD','HKD','IDR','ZAR','THB','PHP','MYR','NZD','CZK','DKK','HUF','ILS','RON','ISK'];
   Map<String, dynamic>? _order;
   final _txController = TextEditingController();
   bool _loading = true;
@@ -29,12 +34,17 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
     try {
       final db = NavayiBackend.client;
       if (db == null) throw StateError('Backend unavailable');
+      final fxFuture = NavayiBackend.invokeApi({'action': 'fx_rates'});
       final data = await Future.wait([
         db.from('wallet_addresses').select().eq('is_active', true).order('asset_code'),
         db.from('vip_plans').select().eq('is_active', true).order('duration_days'),
       ]);
+      Map<String, dynamic> fx = {'rates': {'USD': 1}};
+      try { fx = await fxFuture; } catch (_) { /* USD remains available as a safe fallback. */ }
       if (!mounted) return;
       setState(() {
+        _fxRates = Map<String, dynamic>.from(fx['rates'] as Map? ?? {'USD': 1});
+        _fxDate = fx['rate_date']?.toString();
         _wallets = (data[0] as List).map((e) => Map<String, dynamic>.from(e)).toList();
         _plans = (data[1] as List).map((e) => Map<String, dynamic>.from(e)).toList();
         if (_selectedPlan == null && _plans.isNotEmpty) _selectedPlan = _plans.first['code'].toString();
@@ -60,7 +70,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
     if (_selectedPlan == null || _working) return;
     setState(() => _working = true);
     try {
-      final result = await NavayiBackend.invokeApi({'action': 'create_order', 'plan_code': _selectedPlan, 'asset_code': wallet['asset_code'], 'network': wallet['network']});
+      final result = await NavayiBackend.invokeApi({'action': 'create_order', 'plan_code': _selectedPlan, 'asset_code': wallet['asset_code'], 'network': wallet['network'], 'currency_code': _selectedCurrency});
       if (!mounted) return;
       setState(() { _order = Map<String, dynamic>.from(result['order'] as Map); _txController.clear(); });
     } catch (_) {
@@ -90,7 +100,9 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
         Text(_t('سفارش پرداخت شما', 'Your payment order'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         SelectableText('Order ID: ' + order['id'].toString()),
         Text('Asset: ' + order['asset_code'].toString() + ' • ' + order['network'].toString()),
-        Text('Expected USD: ' + String.fromCharCode(36) + order['expected_usd'].toString()),
+        Text('Plan price: ' + String.fromCharCode(36) + order['expected_usd'].toString() + ' USD'),
+        if (order['display_amount'] != null) Text('Display price: ' + NumberFormat('#,##0.00').format(num.tryParse(order['display_amount'].toString()) ?? 0) + ' ' + (order['currency_code'] ?? 'USD').toString()),
+        if (order['fx_rate_date'] != null) Text('Reference rate date: ' + order['fx_rate_date'].toString(), style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
         const SizedBox(height: 8),
         SelectableText(order['wallet_address'].toString(), style: const TextStyle(fontSize: 12, fontFamily: 'monospace')),
         TextButton.icon(
@@ -141,10 +153,24 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
         const SizedBox(height: 16),
         Text(_t('انتخاب اشتراک VIP', 'Choose a VIP plan'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         if (_plans.isEmpty) Text(_t('طرح فعالی تعریف نشده است. ابتدا از پنل مدیریت، قیمت و مدت اشتراک را ثبت کنید.', 'No active VIP plans. Create a plan in the admin dashboard first.'), style: const TextStyle(color: NavayiColors.textSecondary)),
+        DropdownButtonFormField<String>(
+          initialValue: _fxRates.containsKey(_selectedCurrency) ? _selectedCurrency : 'USD',
+          isExpanded: true,
+          decoration: InputDecoration(labelText: _t('ارز نمایشی موردنظر', 'Display currency')),
+          items: _currencies.where((c) => _fxRates.containsKey(c)).map((c) => DropdownMenuItem<String>(
+            value: c, child: Text(c),
+          )).toList(),
+          onChanged: _order == null ? (v) { if (v != null) setState(() => _selectedCurrency = v); } : null,
+        ),
+        if (_fxDate != null) Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(_t('نرخ مرجع روزانه • تاریخ: ', 'Daily reference rate • Date: ') + _fxDate!,
+            style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+        ),
         if (_plans.isNotEmpty) DropdownButtonFormField<String>(
           initialValue: _selectedPlan,
           isExpanded: true,
-          items: _plans.map((p) => DropdownMenuItem<String>(value: p['code'].toString(), child: Text(p['title'].toString() + ' • ' + p['duration_days'].toString() + ' days • ' + String.fromCharCode(36) + p['price_usd'].toString()))).toList(),
+          items: _plans.map((p) => DropdownMenuItem<String>(value: p['code'].toString(), child: Text(p['title'].toString() + ' • ' + p['duration_days'].toString() + ' days • ' + NumberFormat('#,##0.00').format((num.tryParse(p['price_usd'].toString()) ?? 0) * (num.tryParse(_fxRates[_selectedCurrency]?.toString() ?? '') ?? 1)) + ' ' + _selectedCurrency))).toList(),
           onChanged: _order == null ? (v) => setState(() => _selectedPlan = v) : null,
         ),
         if (_order != null) _orderCard(_order!),
@@ -152,7 +178,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
         Text(_t('شبکه‌های قابل پرداخت', 'Available payment networks'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         ..._wallets.map(_walletCard),
         const SizedBox(height: 10),
-        Text(_t('سفارش به دلار قیمت‌گذاری می‌شود؛ مقدار دقیق رمزارز هنوز از نرخ زنده محاسبه نمی‌شود. پس از ثبت TXID، مدیر تراکنش را بررسی می‌کند و فقط پس از تأیید اشتراک فعال می‌شود.', 'Orders are priced in USD; the exact token amount is not yet calculated from a live rate. An admin reviews the TXID and activates VIP only after confirmation.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12, height: 1.5)),
+        Text(_t('قیمت پایه اشتراک به دلار است و مبلغ نمایشی با آخرین نرخ مرجع روزانه تبدیل می‌شود. این نرخ، قیمت لحظه‌ای بازار نیست. مبلغ دلاری سفارش مبنای نهایی پرداخت است؛ پس از ثبت TXID، مدیر تراکنش را بررسی می‌کند.', 'The plan is priced in USD and the display amount uses the latest daily reference rate, not an intraday market quote. The USD amount remains the canonical order price; an admin reviews the TXID.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12, height: 1.5)),
       ],
     ),
   );
