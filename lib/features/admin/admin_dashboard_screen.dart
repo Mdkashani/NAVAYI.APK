@@ -112,7 +112,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       child: ListTile(
         title: Text(plan['title'].toString() + ' (' + plan['code'].toString() + ')'),
         subtitle: Text(
-          plan['duration_days'].toString() + ' days • \\ +
+          plan['duration_days'].toString() + ' days • ' + String.fromCharCode(36) +
           plan['price_usd'].toString() + ' • ' + (active ? 'Active' : 'Inactive'),
         ),
       ),
@@ -131,7 +131,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           children: [
             Text(
               order['asset_code'].toString() + ' • ' +
-              order['network'].toString() + ' • $' +
+              order['network'].toString() + ' • ' + String.fromCharCode(36) +
               order['expected_usd'].toString(),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
