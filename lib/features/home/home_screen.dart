@@ -209,102 +209,139 @@ class _HomeContent extends StatelessWidget {
   const _HomeContent({required this.onStart, required this.onExplore, required this.onCreate, required this.onProfile});
   final VoidCallback onStart, onExplore, onCreate, onProfile;
 
+  bool _fa(BuildContext context) => Localizations.localeOf(context).languageCode == 'fa';
+  String _t(BuildContext context, String fa, String en) => _fa(context) ? fa : en;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 30),
       children: [
         Container(
-          padding: const EdgeInsets.all(22),
+          height: 318,
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [Color(0xFF34346D), Color(0xFF171B39), Color(0xFF11172D)]),
-            border: Border.all(color: Colors.white.withValues(alpha: .08)),
+            borderRadius: BorderRadius.circular(30),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF30265F), Color(0xFF182B48), Color(0xFF0B353A)],
+            ),
+            border: Border.all(color: Colors.white.withValues(alpha: .12)),
+            boxShadow: [BoxShadow(color: const Color(0xFF5145A8).withValues(alpha: .18), blurRadius: 30, offset: const Offset(0, 14))],
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('NAVAYI EXPERIENCE', style: TextStyle(fontSize: 10, letterSpacing: 2, color: NavayiColors.violet)),
-            const SizedBox(height: 12),
-            Text(l10n.homeTitle, style: const TextStyle(fontSize: 29, height: 1.12, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 12),
-            Text(l10n.homeDescription, style: const TextStyle(color: NavayiColors.textSecondary, height: 1.45)),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: onStart,
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: Text(l10n.startSession),
-              style: FilledButton.styleFrom(backgroundColor: NavayiColors.indigo, foregroundColor: Colors.white),
+          child: Stack(children: [
+            Positioned(right: -42, top: -55, child: Container(
+              width: 220, height: 220,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF9C83FF).withValues(alpha: .12),
+                boxShadow: [BoxShadow(color: const Color(0xFF8D72F2).withValues(alpha: .24), blurRadius: 75, spreadRadius: 28)]),
+            )),
+            Positioned(left: -38, bottom: -80, child: Container(
+              width: 210, height: 210,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF28C9B8).withValues(alpha: .12),
+                boxShadow: [BoxShadow(color: const Color(0xFF28C9B8).withValues(alpha: .22), blurRadius: 65, spreadRadius: 24)]),
+            )),
+            Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFF6FE3D4), shape: BoxShape.circle)),
+                  const SizedBox(width: 8),
+                  Text(_t(context, 'جهان زنده نوایی', 'THE LIVING NAVAYI UNIVERSE'),
+                    style: const TextStyle(fontSize: 9, letterSpacing: 1.7, color: Color(0xFFB7B0FF), fontWeight: FontWeight.w700)),
+                ]),
+                const Spacer(),
+                Text(_t(context, 'آرامش را\\nبه جریان تبدیل کن', 'Let calm\\nfind its rhythm'),
+                  style: const TextStyle(fontSize: 30, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+                const SizedBox(height: 12),
+                SizedBox(width: 270, child: Text(l10n.homeDescription,
+                  style: const TextStyle(color: Color(0xFFD0D1E6), height: 1.55, fontSize: 12))),
+                const SizedBox(height: 20),
+                Row(children: [
+                  FilledButton.icon(
+                    onPressed: onStart,
+                    icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                    label: Text(l10n.startSession),
+                    style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8A78EF), foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13)),
+                  ),
+                  const SizedBox(width: 10),
+                  IconButton.filledTonal(
+                    onPressed: onCreate,
+                    tooltip: _t(context, 'ساخت تجربه جدید', 'Create a new experience'),
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .10), foregroundColor: Colors.white),
+                  ),
+                ]),
+                const Spacer(),
+                Row(children: [
+                  const Icon(Icons.graphic_eq_rounded, color: Color(0xFF73D9D0), size: 16),
+                  const SizedBox(width: 7),
+                  Text(_t(context, 'صدا، نور و طبیعت در هماهنگی', 'Sound, light and nature in sync'),
+                    style: const TextStyle(fontSize: 10, color: Color(0xFFB9C9D6))),
+                ]),
+              ]),
             ),
           ]),
         ),
-        const SizedBox(height: 28),
-        Text(l10n.exploreExperiences, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 14),
-        _FeatureTile(icon: Icons.nightlight_round, title: l10n.sleepRelax, subtitle: l10n.sleepRelaxSubtitle, onTap: onExplore),
+        const SizedBox(height: 27),
+        Row(children: [
+          Expanded(child: Text(l10n.exploreExperiences, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+          TextButton(onPressed: onExplore, child: Text(_t(context, 'مشاهده همه', 'View all'))),
+        ]),
+        const SizedBox(height: 10),
+        SizedBox(height: 164, child: ListView(
+          scrollDirection: Axis.horizontal,
+          children: [
+            _WorldCard(title: _t(context, 'خواب عمیق', 'Deep sleep'), subtitle: _t(context, 'آرام‌سازی پیش از خواب', 'Ease into rest'),
+              icon: Icons.nightlight_round, colors: const [Color(0xFF303064), Color(0xFF151C3A)], onTap: onExplore),
+            _WorldCard(title: _t(context, 'جنگل زنده', 'Living forest'), subtitle: _t(context, 'باران و صدای برگ‌ها', 'Rain and rustling leaves'),
+              icon: Icons.forest_rounded, colors: const [Color(0xFF174D49), Color(0xFF102B36)], onTap: onExplore),
+            _WorldCard(title: _t(context, 'داستان صوتی', 'Audio stories'), subtitle: _t(context, 'روایت‌های غوطه‌ور', 'Immersive narration'),
+              icon: Icons.auto_stories_rounded, colors: const [Color(0xFF55385C), Color(0xFF252143)], onTap: onExplore),
+          ],
+        )),
+        const SizedBox(height: 26),
+        Text(_t(context, 'فضای خودت را خلق کن', 'CREATE YOUR OWN WORLD'),
+          style: const TextStyle(fontSize: 11, letterSpacing: 1.4, color: NavayiColors.violet, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 12),
         _FeatureTile(icon: Icons.graphic_eq_rounded, title: l10n.voiceStudio, subtitle: l10n.voiceStudioSubtitle, onTap: onCreate),
-        _FeatureTile(icon: Icons.auto_awesome, title: l10n.livingMemory, subtitle: l10n.livingMemorySubtitle, onTap: onProfile),
         _FeatureTile(icon: Icons.wb_twilight_rounded, title: l10n.livingLight, subtitle: l10n.livingLightSubtitle, onTap: onCreate),
+        _FeatureTile(icon: Icons.auto_awesome_rounded, title: l10n.livingMemory, subtitle: l10n.livingMemorySubtitle, onTap: onProfile),
       ],
     );
   }
 }
 
-class _FeatureTile extends StatelessWidget {
-  const _FeatureTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
-  final IconData icon;
+class _WorldCard extends StatelessWidget {
+  const _WorldCard({required this.title, required this.subtitle, required this.icon, required this.colors, required this.onTap});
   final String title, subtitle;
+  final IconData icon;
+  final List<Color> colors;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.only(bottom: 10),
-    child: ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      leading: Container(
-        width: 46, height: 46,
-        decoration: BoxDecoration(color: NavayiColors.indigo.withValues(alpha: .16), borderRadius: BorderRadius.circular(15)),
-        child: Icon(icon, color: NavayiColors.violet),
-      ),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(subtitle, style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12))),
-      trailing: const Icon(Icons.chevron_right_rounded),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: 11),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(22),
       onTap: onTap,
+      child: Container(
+        width: 145,
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+          border: Border.all(color: Colors.white.withValues(alpha: .12)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icon, size: 27, color: Colors.white.withValues(alpha: .92)),
+          const Spacer(),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          const SizedBox(height: 5),
+          Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 10), maxLines: 2),
+        ]),
+      ),
     ),
   );
 }
 
-class _SimpleTab extends StatelessWidget {
-  const _SimpleTab({required this.title, required this.subtitle, required this.icon, required this.details});
-  final String title, subtitle;
-  final IconData icon;
-  final List<String> details;
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-    children: [
-      Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF29264D), Color(0xFF152B3D)]),
-          border: Border.all(color: Colors.white.withValues(alpha: .08)),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, size: 30, color: NavayiColors.violet),
-          const SizedBox(height: 16),
-          Text(title, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Text(subtitle, style: const TextStyle(color: NavayiColors.textSecondary, height: 1.5)),
-        ]),
-      ),
-      const SizedBox(height: 20),
-      ...details.map((item) => Card(
-        child: ListTile(
-          leading: const Icon(Icons.circle_outlined, color: NavayiColors.violet),
-          title: Text(item),
-          trailing: const Icon(Icons.chevron_right_rounded),
-        ),
-      )),
-    ],
-  );
-}
