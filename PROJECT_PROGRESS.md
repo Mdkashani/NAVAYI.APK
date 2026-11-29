@@ -1,6 +1,6 @@
 # NAVAYI delivery tracker
 
-Last updated: 2026-11-29 19:24 UTC
+Last updated: 2026-11-29 19:27 UTC
 
 ## Delivery target
 A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
@@ -28,7 +28,8 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - [ ] Import the user's Dropbox audio file (1000006329.mp3) into assets/audio; player is wired to this path but will show a clear missing-asset state until the binary is bundled.
 - [ ] Verify app assets and generated Android platform configuration.
 - [x] Add owner-scoped Supabase library save/list/delete service and Library UI; Explore collection cards can save to the account library (commits 5927dd6, 393119c, d76fc68).
-- [ ] Add session history and validate Library save/delete against the live Supabase project.
+- [x] Record playback sessions in the private `audio_sessions` table and display listening history in Library (commits e8caeef, 2ac2760).
+- [ ] Validate Library save/delete and listening history against the live Supabase project.
 - [ ] Exercise all primary navigation and authentication flows.
 - [ ] Produce release APK artifact and verify its download.
 
