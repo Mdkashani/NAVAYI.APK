@@ -52,5 +52,9 @@
   "savePlan": "Planı kaydet",
   "rejectOrder": "Reddet",
   "confirmActivateVip": "Onayla ve VIP'yi etkinleştir",
-  "noPaymentOrders": "Henüz ödeme siparişi yok."
+  "noPaymentOrders": "Henüz ödeme siparişi yok.",
+  "orderId": "Sipariş kimliği",
+  "userId": "Kullanıcı kimliği",
+  "transactionId": "İşlem kimliği",
+  "statusLabel": "Durum"
 }
