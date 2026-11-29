@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:navayi/l10n/generated/app_localizations.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/backend/navayi_backend.dart';
 import '../core/i18n/navayi_locale.dart';
 import '../core/theme/navayi_theme.dart';
