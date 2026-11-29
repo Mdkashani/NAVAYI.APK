@@ -5,17 +5,12 @@ class CryptoPaymentsScreen extends StatelessWidget {
   const CryptoPaymentsScreen({super.key});
 
   static const _wallets = <_Wallet>[
-    _Wallet(asset: 'Bitcoin (BTC)', network: 'Bitcoin network', address: 'bc1qmzh3mzrq06dva6lw0gfnhkqy3fr7f77kc7xrp7'),
-    _Wallet(asset: 'Solana (SOL)', network: 'Solana network', address: 'xTzEWFu4kd7GptMtAJa9ybF4yC696LejtvDZjheaEJY'),
-    _Wallet(asset: 'TRON (TRX)', network: 'TRON network (TRC20)', address: 'TSt72mBbMeywdakgHWDpBNcmEB3qRXijrG'),
-    _Wallet(asset: 'BNB', network: 'BNB Smart Chain (BEP20)', address: '0xbc942Eb5FCFD557e86BA8205Fc99f9db9c6f1111'),
-    _Wallet(
-      asset: 'XRP',
-      network: 'XRP Ledger',
-      address: 'rpdvKhNUrrfQXjdBfpLqHnhqQSov9vbrvE',
-      note: 'destination-tag',
-    ),
-    _Wallet(asset: 'USDT (TRC20)', network: 'TRON network (TRC20)', address: 'TSt72mBbMeywdakgHWDpBNcmEB3qRXijrG'),
+    _Wallet(asset: 'Bitcoin (BTC)', network: 'Bitcoin network', address: 'bc1qmzh3mzrq06dva6lw0gfnhkqy3fr7f77kc7xrp7', logoUrl: 'https://cdn.crypto-logo.com/logos/bitcoin-btc/128x128/transparent.png'),
+    _Wallet(asset: 'Solana (SOL)', network: 'Solana network', address: 'xTzEWFu4kd7GptMtAJa9ybF4yC696LejtvDZjheaEJY', logoUrl: 'https://cdn.crypto-logo.com/logos/solana-sol/128x128/transparent.png'),
+    _Wallet(asset: 'TRON (TRX)', network: 'TRON network (TRC20)', address: 'TSt72mBbMeywdakgHWDpBNcmEB3qRXijrG', logoUrl: 'https://cdn.crypto-logo.com/logos/tron-trx/128x128/transparent.png'),
+    _Wallet(asset: 'BNB', network: 'BNB Smart Chain (BEP20)', address: '0xbc942Eb5FCFD557e86BA8205Fc99f9db9c6f1111', logoUrl: 'https://cdn.crypto-logo.com/logos/binance-coin-bnb/128x128/transparent.png'),
+    _Wallet(asset: 'XRP', network: 'XRP Ledger', address: 'rpdvKhNUrrfQXjdBfpLqHnhqQSov9vbrvE', logoUrl: 'https://cdn.crypto-logo.com/logos/xrp-xrp/128x128/transparent.png', note: 'destination-tag'),
+    _Wallet(asset: 'USDT (TRC20)', network: 'TRON network (TRC20)', address: 'TSt72mBbMeywdakgHWDpBNcmEB3qRXijrG', logoUrl: 'https://cdn.crypto-logo.com/logos/tether-usdt/128x128/transparent.png'),
   ];
 
   bool _isPersian(BuildContext context) => Localizations.localeOf(context).languageCode == 'fa';
@@ -67,10 +62,18 @@ class CryptoPaymentsScreen extends StatelessWidget {
 }
 
 class _Wallet {
-  const _Wallet({required this.asset, required this.network, required this.address, this.note});
+  const _Wallet({
+    required this.asset,
+    required this.network,
+    required this.address,
+    required this.logoUrl,
+    this.note,
+  });
+
   final String asset;
   final String network;
   final String address;
+  final String logoUrl;
   final String? note;
 }
 
@@ -89,6 +92,23 @@ class _WalletCard extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.network(
+                      wallet.logoUrl,
+                      width: 42,
+                      height: 42,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 42,
+                        height: 42,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(color: Color(0xFF34346D), shape: BoxShape.circle),
+                        child: const Icon(Icons.currency_bitcoin_rounded, size: 23),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(child: Text(wallet.asset, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
