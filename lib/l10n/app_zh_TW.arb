@@ -52,5 +52,9 @@
   "savePlan": "儲存方案",
   "rejectOrder": "拒絕",
   "confirmActivateVip": "確認並啟用 VIP",
-  "noPaymentOrders": "目前沒有付款訂單。"
+  "noPaymentOrders": "目前沒有付款訂單。",
+  "orderId": "訂單編號",
+  "userId": "使用者編號",
+  "transactionId": "交易編號",
+  "statusLabel": "狀態"
 }
