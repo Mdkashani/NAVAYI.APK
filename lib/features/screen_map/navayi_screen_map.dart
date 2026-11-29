@@ -131,22 +131,8 @@ class _DetailState extends State<NavayiScreenDetail> {
             if (selected.contains(i)) { selected.remove(i); } else { selected.add(i); }
           })),
         const SizedBox(height: 18),
-        _Section(fa ? 'کنترل‌های زنده' : 'LIVE CONTROLS', fa ? 'نمونه تعاملی' : 'INTERACTIVE PREVIEW'),
-        const SizedBox(height: 10),
-        _Slider(title: fa ? 'شدت تجربه' : 'Experience intensity', value: intensity, color: accent,
-          onChanged: (v) => setState(() => intensity = v)),
-        const SizedBox(height: 8),
-        _Slider(title: fa ? 'عمق فضاسازی' : 'Atmosphere depth', value: atmosphere, color: accent,
-          onChanged: (v) => setState(() => atmosphere = v)),
-        SwitchListTile(value: light, onChanged: (v) => setState(() => light = v),
-          title: Text(fa ? 'نور زنده' : 'Living Light'),
-          subtitle: Text(fa ? 'هماهنگی تدریجی نور با تجربه' : 'Light responds to the experience',
-            style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
-          tileColor: NavayiColors.surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-        SwitchListTile(value: reminders, onChanged: (v) => setState(() => reminders = v),
-          title: Text(fa ? 'یادآوری هوشمند' : 'Smart reminders'),
-          tileColor: NavayiColors.surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-        const SizedBox(height: 14),
+        _InteractivePreviewPanel(index: widget.index, fa: fa, accent: accent),
+        const SizedBox(height: 18),
         Container(padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(color: NavayiColors.surface, borderRadius: BorderRadius.circular(18),
             border: Border.all(color: Colors.white.withValues(alpha: .07))),
@@ -213,6 +199,494 @@ class _GrokGallery extends StatelessWidget {
       : 'Dropbox previews. Original files still need to be bundled for offline use.',
       style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
   ]);
+}
+
+
+class _InteractivePreviewPanel extends StatefulWidget {
+  const _InteractivePreviewPanel({required this.index, required this.fa, required this.accent});
+  final int index;
+  final bool fa;
+  final Color accent;
+  @override
+  State<_InteractivePreviewPanel> createState() => _InteractivePreviewPanelState();
+}
+
+class _InteractivePreviewPanelState extends State<_InteractivePreviewPanel> {
+  int choice = 0;
+  bool enabled = true;
+  bool playing = false;
+  double level = .64;
+  String language = 'فارسی';
+  String network = 'TRC20';
+
+  String t(String fa, String en) => widget.fa ? fa : en;
+
+  Widget title(String fa, String en) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(children: [
+      Text(t(fa, en), style: const TextStyle(fontSize: 10, letterSpacing: 1.1,
+        color: NavayiColors.violet, fontWeight: FontWeight.w800)),
+      const Spacer(),
+      Text(t('پیش‌نمایش تعاملی', 'INTERACTIVE PREVIEW'),
+        style: const TextStyle(fontSize: 8, color: NavayiColors.textSecondary)),
+    ]),
+  );
+
+  Widget card(IconData icon, String fa, String en, {String? detail, bool active = false}) =>
+    Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: active ? widget.accent.withValues(alpha: .15) : NavayiColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: active ? widget.accent.withValues(alpha: .5) : Colors.white.withValues(alpha: .06)),
+      ),
+      child: Row(children: [
+        Icon(icon, color: widget.accent, size: 20),
+        const SizedBox(width: 10),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(t(fa, en), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          if (detail != null) ...[
+            const SizedBox(height: 3),
+            Text(detail, style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
+          ],
+        ])),
+        if (active) Icon(Icons.check_circle, color: widget.accent, size: 18),
+      ]),
+    );
+
+  Widget chips(List<String> faItems, List<String> enItems) => Wrap(
+    spacing: 7, runSpacing: 7,
+    children: List.generate(faItems.length, (i) => ChoiceChip(
+      label: Text(t(faItems[i], enItems[i]), style: const TextStyle(fontSize: 10)),
+      selected: choice == i,
+      onSelected: (_) => setState(() => choice = i),
+      selectedColor: widget.accent.withValues(alpha: .24),
+      side: BorderSide(color: choice == i ? widget.accent : Colors.white12),
+    )),
+  );
+
+  Widget slider(String fa, String en) => Container(
+    padding: const EdgeInsets.fromLTRB(13, 10, 13, 6),
+    margin: const EdgeInsets.only(bottom: 8),
+    decoration: BoxDecoration(color: NavayiColors.surface, borderRadius: BorderRadius.circular(15)),
+    child: Column(children: [
+      Row(children: [
+        Expanded(child: Text(t(fa, en), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600))),
+        Text((level * 100).round().toString() + '%', style: TextStyle(fontSize: 9, color: widget.accent)),
+      ]),
+      Slider(value: level, onChanged: (v) => setState(() => level = v), activeColor: widget.accent),
+    ]),
+  );
+
+  Widget field(String fa, String en, {int lines = 1, bool obscure = false}) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: TextField(
+      obscureText: obscure,
+      maxLines: obscure ? 1 : lines,
+      decoration: InputDecoration(
+        hintText: t(fa, en),
+        hintStyle: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary),
+        prefixIcon: const Icon(Icons.edit_outlined, size: 18),
+        filled: true,
+        fillColor: NavayiColors.surface,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+      ),
+    ),
+  );
+
+  Widget action(String fa, String en, {IconData icon = Icons.arrow_forward_rounded}) =>
+    SizedBox(width: double.infinity, child: FilledButton.icon(
+      onPressed: () => setState(() => enabled = !enabled),
+      icon: Icon(icon, size: 17),
+      label: Text(t(fa, en)),
+      style: FilledButton.styleFrom(backgroundColor: widget.accent,
+        padding: const EdgeInsets.symmetric(vertical: 13)),
+    ));
+
+  Widget metric(String value, String fa, String en) => Expanded(child: Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: NavayiColors.surface, borderRadius: BorderRadius.circular(15)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: widget.accent)),
+      const SizedBox(height: 4),
+      Text(t(fa, en), style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
+    ]),
+  ));
+
+  @override
+  Widget build(BuildContext context) {
+    Widget body;
+    switch (widget.index) {
+      case 0:
+        body = Container(height: 170, decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: const RadialGradient(colors: [Color(0xFF6545B9), Color(0xFF090B20)])),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.blur_on_rounded, size: 52, color: widget.accent),
+            const SizedBox(height: 12),
+            const Text('NAVAYI', style: TextStyle(fontSize: 24, letterSpacing: 5, fontWeight: FontWeight.w300)),
+            Text(t('جهان زنده آرامش', 'THE LIVING CALM UNIVERSE'),
+              style: const TextStyle(fontSize: 8, letterSpacing: 2, color: Colors.white70)),
+          ]));
+        break;
+      case 1:
+        body = Column(children: [
+          Row(children: List.generate(3, (i) => Expanded(child: Container(
+            height: 4, margin: const EdgeInsets.only(right: 5),
+            decoration: BoxDecoration(color: i <= choice ? widget.accent : Colors.white12, borderRadius: BorderRadius.circular(4)))))),
+          const SizedBox(height: 15),
+          card(Icons.bedtime_outlined, 'خواب عمیق‌تر', 'Deeper sleep', detail: t('روایت و صدا برای پایان روز', 'Narration and sound for the end of day'), active: choice == 0),
+          card(Icons.spa_outlined, 'آرامش روزانه', 'Daily calm', active: choice == 1),
+          card(Icons.center_focus_strong, 'تمرکز و حضور', 'Focus and presence', active: choice == 2),
+          action('ادامه آشنایی', 'Continue onboarding'),
+        ]);
+        break;
+      case 2:
+        body = Column(children: [
+          field('ایمیل یا نام کاربری', 'Email or username'),
+          field('رمز عبور', 'Password', obscure: true),
+          Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () {},
+            child: Text(t('فراموشی رمز عبور', 'Forgot password?')))),
+          action('ورود به نوایی', 'Sign in'),
+          TextButton(onPressed: () {}, child: Text(t('ساخت حساب جدید', 'Create a new account'))),
+        ]);
+        break;
+      case 3:
+        body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          title('هدف اصلی تو چیست؟', 'What is your main goal?'),
+          chips(['خواب بهتر','کاهش تنش','تمرکز','مدیتیشن'], ['Better sleep','Less stress','Focus','Meditation']),
+          const SizedBox(height: 16),
+          slider('حساسیت به صدا', 'Sound sensitivity'),
+          slider('نور محیط', 'Ambient light'),
+        ]);
+        break;
+      case 4:
+        body = Column(children: [
+          card(Icons.play_circle_fill, 'ادامه جلسه قبلی', 'Continue last session',
+            detail: t('جنگل مه‌آلود · ۲۴ دقیقه باقی‌مانده', 'Misty forest · 24 min left'), active: true),
+          Row(children: [
+            metric('04', 'جهان منتخب', 'Saved worlds'),
+            const SizedBox(width: 8), metric('7h', 'هدف خواب', 'Sleep goal'),
+          ]),
+          const SizedBox(height: 10),
+          action('شروع تجربه امشب', 'Start tonight’s session', icon: Icons.play_arrow_rounded),
+        ]);
+        break;
+      case 5:
+        body = Column(children: [
+          field('جست‌وجوی جهان، صدا یا حال‌وهوا', 'Search worlds, sounds or moods'),
+          GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1.65,
+            children: [
+              _WorldTile('جنگل مه‌آلود', 'Misty forest', Icons.forest, widget.accent),
+              _WorldTile('اقیانوس نیمه‌شب', 'Midnight ocean', Icons.waves, widget.accent),
+              _WorldTile('باران آرام', 'Gentle rain', Icons.grain, widget.accent),
+              _WorldTile('آسمان کیهانی', 'Cosmic sky', Icons.stars, widget.accent),
+            ]),
+        ]);
+        break;
+      case 6:
+        body = Column(children: [
+          card(Icons.forest, 'جنگل مه‌آلود', 'Misty forest',
+            detail: t('مجموعه‌ای برای رهایی و تنفس آرام', 'A collection for slow breathing and release'), active: true),
+          card(Icons.water_drop, 'باران در شب', 'Night rain'),
+          card(Icons.air, 'نسیم کوهستان', 'Mountain breeze'),
+        ]);
+        break;
+      case 7:
+        body = Column(children: [
+          card(Icons.graphic_eq, 'نجوای جنگل', 'Whispers of the forest',
+            detail: t('روایت ۱۸ دقیقه‌ای · صدای آوا', '18-minute narration · Ava voice'), active: true),
+          Row(children: [metric('18:24', 'مدت', 'Duration'), const SizedBox(width: 8), metric('4.9', 'امتیاز', 'Rating')]),
+          const SizedBox(height: 10), action('افزودن و شروع پخش', 'Save and play'),
+        ]);
+        break;
+      case 8:
+        body = Column(children: [
+          card(Icons.movie_creation_outlined, 'روایت و تصویر', 'Story & visuals', detail: t('ساخت تجربه روایی سینمایی', 'Create a cinematic narrated experience'), active: choice == 0),
+          card(Icons.music_note, 'موسیقی و طبیعت', 'Music & nature', detail: t('ترکیب صداهای محیطی و موسیقی', 'Blend ambient sounds and music'), active: choice == 1),
+          chips(['روایت','موسیقی'], ['Narration','Music']),
+          action('رفتن به مرحله بعد', 'Continue to next step'),
+        ]);
+        break;
+      case 9:
+        body = Column(children: [
+          card(Icons.record_voice_over, 'آوا · گرم و آرام', 'Ava · warm and calm', active: choice == 0),
+          card(Icons.auto_awesome, 'رها · سینمایی', 'Raha · cinematic', active: choice == 1),
+          card(Icons.graphic_eq, 'آرین · عمیق و متین', 'Arian · deep and steady', active: choice == 2),
+          chips(['آوا','رها','آرین'], ['Ava','Raha','Arian']),
+        ]);
+        break;
+      case 10:
+        body = Column(children: [
+          card(Icons.mic, 'نمونه صدای راوی', 'Narrator voice sample', detail: t('پیش‌نمایش نمایشی؛ اتصال TTS در مرحله بعد', 'Demo preview; TTS integration is pending')),
+          slider('سرعت گفتار', 'Speaking speed'),
+          slider('گرمی و عمق صدا', 'Warmth and depth'),
+          slider('مکث و تأکید', 'Pauses and emphasis'),
+        ]);
+        break;
+      case 11:
+        body = GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 2, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1.35,
+          children: [
+            _WorldTile('جنگل مه‌آلود','Misty forest',Icons.forest,widget.accent),
+            _WorldTile('ساحل آرام','Quiet coast',Icons.waves,widget.accent),
+            _WorldTile('باران جنگل','Forest rain',Icons.water_drop,widget.accent),
+            _WorldTile('سپیده‌دم','Mountain dawn',Icons.landscape,widget.accent),
+          ]);
+        break;
+      case 12:
+        body = Column(children: [
+          slider('باران و قطره‌ها', 'Rain and droplets'),
+          slider('جریان آب و موج', 'Stream and waves'),
+          slider('باد و پرندگان', 'Wind and birds'),
+          slider('کاسه تبتی و هارمونیک', 'Tibetan bowl and harmonics'),
+        ]);
+        break;
+      case 13:
+        body = Column(children: [
+          field('ایده اصلی روایت را بنویس...', 'Describe the core story idea...', lines: 4),
+          chips(['آرام و شاعرانه','امیدبخش','بدون گفتار'], ['Calm & poetic','Hopeful','No narration']),
+          const SizedBox(height: 12), action('تحلیل ایده', 'Analyze idea'),
+        ]);
+        break;
+      case 14:
+        body = Column(children: [
+          title('مدت تجربه', 'Experience duration'),
+          chips(['۱۰ دقیقه','۲۰ دقیقه','۳۰ دقیقه','۴۵ دقیقه','۶۰ دقیقه'], ['10 min','20 min','30 min','45 min','60 min']),
+          const SizedBox(height: 12),
+          title('کیفیت خروجی', 'Output quality'),
+          chips(['استاندارد','بالا','فوق‌العاده'], ['Standard','High','Ultra']),
+        ]);
+        break;
+      case 15:
+        body = Column(children: [
+          const LinearProgressIndicator(value: .72, minHeight: 6),
+          const SizedBox(height: 16),
+          card(Icons.check_circle, 'تحلیل درخواست', 'Request analyzed', active: true),
+          card(Icons.check_circle, 'ساخت فضای صوتی', 'Soundscape generated', active: true),
+          card(Icons.autorenew, 'آماده‌سازی خروجی', 'Preparing output'),
+        ]);
+        break;
+      case 16:
+        body = Column(children: [
+          card(Icons.movie_filter_outlined, 'پیش‌نمایش تجربه', 'Experience preview',
+            detail: t('روایت + باران + صدای جریان آب', 'Narration + rain + flowing water'), active: true),
+          Row(children: [metric('30m','مدت','Duration'),const SizedBox(width:8),metric('3','لایه صدا','Sound layers')]),
+          const SizedBox(height: 12), action('تأیید و ذخیره', 'Confirm and save'),
+        ]);
+        break;
+      case 17:
+        body = Column(children: [
+          Container(height: 150, decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: const RadialGradient(colors: [Color(0xFF6545B9),Color(0xFF11152D)])),
+            child: Center(child: Icon(Icons.graphic_eq, size: 62, color: widget.accent))),
+          const SizedBox(height: 12),
+          Row(children: [const Text('03:42',style:TextStyle(fontSize:10)),Expanded(child:Slider(value:level,onChanged:(v)=>setState(()=>level=v))),const Text('28:00',style:TextStyle(fontSize:10))]),
+          Center(child: IconButton.filled(onPressed:()=>setState(()=>playing=!playing),
+            icon:Icon(playing?Icons.pause:Icons.play_arrow),iconSize:30)),
+        ]);
+        break;
+      case 18:
+        body = Column(children: [
+          chips(['بدون زمان‌سنج','۱۵ دقیقه','۳۰ دقیقه','۴۵ دقیقه','۶۰ دقیقه'], ['Off','15 min','30 min','45 min','60 min']),
+          const SizedBox(height: 12),
+          card(Icons.bedtime, 'خاموشی تدریجی', 'Gradual fade-out',
+            detail: t('صدا و نور پیش از پایان جلسه آرام کم می‌شوند', 'Sound and light fade before session ends'), active: enabled),
+          SwitchListTile(value:enabled,onChanged:(v)=>setState(()=>enabled=v),
+            title:Text(t('کاهش تدریجی صدا','Fade audio gradually')),
+            tileColor:NavayiColors.surface,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))),
+        ]);
+        break;
+      case 19:
+        body = Column(children: [
+          slider('روایت اصلی', 'Main narration'),
+          slider('موسیقی پس‌زمینه', 'Background music'),
+          slider('صدای طبیعت', 'Nature ambience'),
+          slider('افکت‌های فضایی', 'Atmospheric effects'),
+        ]);
+        break;
+      case 20:
+        body = Column(children: [
+          chips(['همه','ذخیره‌شده','تاریخچه','ساخته‌ها'], ['All','Saved','History','Creations']),
+          card(Icons.play_circle_outline, 'جنگل مه‌آلود', 'Misty forest', active: true),
+          card(Icons.music_note, 'باران و پیانو', 'Rain and piano'),
+          card(Icons.headphones, 'تمرکز آرام', 'Quiet focus'),
+        ]);
+        break;
+      case 21:
+        body = Column(children: [
+          card(Icons.album, 'آرامش در جنگل', 'Calm in the forest',
+            detail: t('ساخته‌شده در ۲۸ آبان · ۲۴ دقیقه', 'Created Nov 19 · 24 minutes'), active: true),
+          Row(children: [
+            Expanded(child:OutlinedButton.icon(onPressed:()=>setState(()=>playing=!playing),icon:const Icon(Icons.play_arrow),label:Text(t('پخش','Play')))),
+            const SizedBox(width:8),
+            Expanded(child:OutlinedButton.icon(onPressed:()=>setState(()=>enabled=!enabled),icon:const Icon(Icons.edit),label:Text(t('ویرایش','Edit')))),
+          ]),
+        ]);
+        break;
+      case 22:
+        body = Column(children: [
+          card(Icons.bedtime, 'خواب عمیق', 'Deep sleep', active: choice == 0),
+          card(Icons.spa, 'رهایی از تنش', 'Stress release', active: choice == 1),
+          card(Icons.center_focus_strong, 'تمرکز آرام', 'Quiet focus', active: choice == 2),
+          chips(['خواب','آرامش','تمرکز'], ['Sleep','Calm','Focus']),
+        ]);
+        break;
+      case 23:
+        body = Column(children: [
+          card(Icons.auto_awesome, 'سلام، من همراه نوایی هستم.', 'Hello, I’m your NAVAYI companion.',
+            detail: t('برای امشب چه حسی را می‌خواهی تجربه کنی؟', 'What would you like to feel tonight?'), active: true),
+          chips(['آرامش','خواب','تمرکز'], ['Calm','Sleep','Focus']),
+          field('پیامت را بنویس...', 'Write a message...'),
+          action('ارسال پیام', 'Send message', icon: Icons.send),
+        ]);
+        break;
+      case 24:
+        body = Column(children: [
+          card(Icons.person, 'می‌خواهم راحت‌تر بخوابم.', 'I want to sleep more easily.', active: true),
+          card(Icons.auto_awesome, 'می‌توانیم یک منظره صوتی آرام بسازیم.', 'We can create a calm soundscape.'),
+          field('پاسخ خود را بنویس...', 'Write your reply...'),
+          action('ارسال', 'Send', icon: Icons.send),
+        ]);
+        break;
+      case 25:
+        body = Column(children: [
+          card(Icons.account_circle, 'حساب کاربری من', 'My account',
+            detail: t('عضو نوایی از آبان ۱۴۰۵', 'NAVAYI member since Nov 2026'), active: true),
+          Row(children: [metric('12','جلسه','Sessions'),const SizedBox(width:8),metric('6h','شنیدن','Listening')]),
+          const SizedBox(height: 10), card(Icons.translate, 'زبان‌ها و ترجیحات', 'Languages & preferences'),
+          card(Icons.shield_outlined, 'امنیت حساب', 'Account security'),
+        ]);
+        break;
+      case 26:
+        body = Column(children: [
+          SwitchListTile(value:enabled,onChanged:(v)=>setState(()=>enabled=v),title:Text(t('تم تیره','Dark theme'))),
+          SwitchListTile(value:light,onChanged:(v)=>setState(()=>light=v),title:Text(t('حرکت‌های نرم','Reduced motion'))),
+          SwitchListTile(value:reminders,onChanged:(v)=>setState(()=>reminders=v),title:Text(t('ذخیره تنظیمات','Save preferences'))),
+        ]);
+        break;
+      case 27:
+        body = Column(children: [
+          _LanguageDropdown(label:t('زبان رابط کاربری','Interface language'),value:language,onChanged:(v)=>setState(()=>language=v)),
+          const SizedBox(height:8),
+          _LanguageDropdown(label:t('زبان راوی','Narrator language'),value:language,onChanged:(v)=>setState(()=>language=v)),
+          const SizedBox(height:8),
+          _LanguageDropdown(label:t('زبان مکالمه هوشمند','AI conversation language'),value:language,onChanged:(v)=>setState(()=>language=v)),
+        ]);
+        break;
+      case 28:
+        body = Column(children: [
+          SwitchListTile(value:enabled,onChanged:(v)=>setState(()=>enabled=v),title:Text(t('یادآوری زمان خواب','Sleep reminders'))),
+          SwitchListTile(value:light,onChanged:(v)=>setState(()=>light=v),title:Text(t('پیشنهاد روزانه','Daily suggestions'))),
+          SwitchListTile(value:reminders,onChanged:(v)=>setState(()=>reminders=v),title:Text(t('گزارش هفتگی','Weekly report'))),
+        ]);
+        break;
+      case 29:
+        body = Column(children: [
+          card(Icons.stars, 'رایگان', 'Free', detail: t('شروع تجربه‌های پایه', 'Core experiences'), active: choice == 0),
+          card(Icons.workspace_premium, 'پلاس', 'Plus', detail: t('ساخت بیشتر و کتابخانه گسترده‌تر', 'More creation and a larger library'), active: choice == 1),
+          card(Icons.diamond, 'پریمیوم', 'Premium', detail: t('امکانات پیشرفته و تجربه کامل', 'Advanced features and full experience'), active: choice == 2),
+          chips(['رایگان','پلاس','پریمیوم'], ['Free','Plus','Premium']),
+          action('ادامه با طرح انتخابی', 'Continue with selected plan'),
+        ]);
+        break;
+      case 30:
+        body = Column(children: [
+          chips(['USDT','BTC','ETH'], ['USDT','BTC','ETH']),
+          const SizedBox(height: 12),
+          _LanguageDropdown(label:t('شبکه انتقال','Transfer network'),value:network,
+            items:const ['TRC20','ERC20','BEP20'],onChanged:(v)=>setState(()=>network=v)),
+          const SizedBox(height: 12),
+          card(Icons.receipt_long, 'مبلغ سفارش', 'Order amount', detail: '12.00 USDT', active: true),
+          action('ایجاد سفارش پرداخت', 'Create payment order'),
+        ]);
+        break;
+      case 31:
+        body = Column(children: [
+          card(Icons.qr_code_2, 'آدرس پرداخت', 'Payment address',
+            detail: 'TQx7...8k9M  ·  TRC20', active: true),
+          action('کپی آدرس', 'Copy address', icon: Icons.copy),
+          const SizedBox(height: 12), field('شناسه تراکنش (TXID)', 'Transaction ID (TXID)'),
+          action('ثبت تراکنش', 'Submit transaction'),
+        ]);
+        break;
+      case 32:
+        body = Column(children: [
+          Row(children: [metric('2.4k','کاربران','Users'),const SizedBox(width:8),metric('81%','فعال','Active')]),
+          const SizedBox(height:8),
+          Row(children: [metric('98.7%','سلامت API','API health'),const SizedBox(width:8),metric('3','هشدار','Alerts')]),
+          const SizedBox(height:12), card(Icons.monitor_heart, 'وضعیت سرویس‌ها', 'Service status', active: true),
+        ]);
+        break;
+      case 33:
+        body = Column(children: [
+          field('جست‌وجوی محتوا', 'Search content'),
+          card(Icons.folder_open, 'مجموعه جنگل', 'Forest collection', detail: t('۱۲ محتوا · منتشرشده', '12 items · Published')),
+          card(Icons.music_note, 'موسیقی و طبیعت', 'Music & nature', detail: t('۸ محتوا · پیش‌نویس', '8 items · Draft')),
+          action('افزودن محتوا', 'Add content', icon: Icons.add),
+        ]);
+        break;
+      case 34:
+        body = Column(children: [
+          SwitchListTile(value:enabled,onChanged:(v)=>setState(()=>enabled=v),title:const Text('OpenAI API')),
+          SwitchListTile(value:light,onChanged:(v)=>setState(()=>light=v),title:const Text('TTS Provider')),
+          SwitchListTile(value:reminders,onChanged:(v)=>setState(()=>reminders=v),title:const Text('Audio Generation')),
+          card(Icons.key, 'مدیریت کلیدها', 'Key management',
+            detail: t('مقادیر محرمانه در این پیش‌نمایش نمایش داده نمی‌شوند.', 'Secrets are not displayed in this preview.')),
+        ]);
+        break;
+      case 35:
+        body = Column(children: [
+          field('جست‌وجوی کاربر', 'Search users'),
+          card(Icons.person, 'کاربر شماره ۱', 'User 001', detail: 'Premium · Active'),
+          card(Icons.person_outline, 'کاربر شماره ۲', 'User 002', detail: 'Free · Active'),
+          card(Icons.person_outline, 'کاربر شماره ۳', 'User 003', detail: 'Plus · Pending'),
+        ]);
+        break;
+      default:
+        body = card(Icons.dashboard, 'پیش‌نمایش صفحه', 'Screen preview');
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      title('چیدمان اختصاصی صفحه', 'SCREEN LAYOUT'),
+      body,
+    ]);
+  }
+}
+
+class _WorldTile extends StatelessWidget {
+  const _WorldTile(this.fa, this.en, this.icon, this.accent);
+  final String fa,en; final IconData icon; final Color accent;
+  @override
+  Widget build(BuildContext context)=>Container(
+    padding:const EdgeInsets.all(12),
+    decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
+      gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+        colors:[accent.withValues(alpha:.28),NavayiColors.surface]),
+      border:Border.all(color:accent.withValues(alpha:.22))),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+      Icon(icon,color:accent,size:23),
+      Text(fa,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
+      Text(en,style:const TextStyle(fontSize:8,color:NavayiColors.textSecondary)),
+    ]));
+}
+
+class _LanguageDropdown extends StatelessWidget {
+  const _LanguageDropdown({required this.label,required this.value,required this.onChanged,this.items=const ['فارسی','English','Deutsch','Italiano']});
+  final String label,value;final ValueChanged<String> onChanged;final List<String> items;
+  @override
+  Widget build(BuildContext context)=>Container(
+    padding:const EdgeInsets.symmetric(horizontal:12),
+    decoration:BoxDecoration(color:NavayiColors.surface,borderRadius:BorderRadius.circular(15)),
+    child:DropdownButtonFormField<String>(
+      value:items.contains(value)?value:items.first,
+      decoration:InputDecoration(labelText:label,border:InputBorder.none),
+      dropdownColor:NavayiColors.surface,
+      items:items.map((v)=>DropdownMenuItem(value:v,child:Text(v,style:const TextStyle(fontSize:11)))).toList(),
+      onChanged:(v){if(v!=null)onChanged(v);},
+    ));
 }
 
 class _Hero extends StatelessWidget {
