@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/backend/navayi_backend.dart';
-import '../../core/theme/navayi_theme.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
