@@ -108,7 +108,6 @@ class _DetailState extends State<NavayiScreenDetail> {
   Widget build(BuildContext context) {
     final s = NavayiScreenMap.screens[widget.index];
     final accent = _colors[widget.index % _colors.length];
-    final isAudio = [10,11,12,13,14,18].contains(widget.index);
     return Scaffold(
       appBar: AppBar(title: Text(fa ? s.fa : s.en),
         actions: [IconButton(onPressed: () => setState(() => saved = !saved),
@@ -317,13 +316,10 @@ class _Group {
   final String title;final String eyebrow;final List<int> indices;
 }
 class _Spec {
-  const _Spec(this.fa,this.en,this.sub,this.section,this.headline,this.features,this.icon);
+  const _Spec(this.fa,this.en,this.sub,this.section,this.headline,this.featuresText,this.icon);
   final String fa,en,sub,section,headline,featuresText;
-  final List<String> features;
   final IconData icon;
-  _Spec(String fa,String en,String sub,String section,String headline,String featureCsv,IconData icon)
-    : this.fa=fa,this.en=en,this.sub=sub,this.section=section,this.headline=headline,
-      features=featureCsv.split('، '),featuresText=featureCsv,this.icon=icon;
+  List<String> get features => featuresText.split('، ');
 }
 const _colors=<Color>[
   Color(0xFF9B83FF),Color(0xFF36CFC5),Color(0xFFE5B982),Color(0xFF7D9DFF),
