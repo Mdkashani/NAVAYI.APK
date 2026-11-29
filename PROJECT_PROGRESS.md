@@ -1,6 +1,6 @@
 # NAVAYI delivery tracker
 
-Last updated: 2026-11-29 19:10 UTC
+Last updated: 2026-11-29 19:13 UTC
 
 ## Delivery target
 A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
@@ -11,13 +11,15 @@ A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capab
 - [x] Create Studio first-pass screen retained.
 - [x] Immersive cosmic Home redesign committed (commit bd081f5).
 - [x] Explore/Library/Profile collection panels made interactive with clearly labelled demo content (commit f7d2aee).
+- [x] Align shared theme tokens with Living Aurora palette (commit a490735).
+- [x] Add Living Light enable/intensity controls to Create Studio, with honest notice that live audio analysis is not connected (commit 9b57dad).
 - [x] Android Release APK successfully built once by GitHub Actions (artifact 26.6 MB; run 46297824716; based on pre-Home-redesign commit c3bf282).
 - [x] Existing Flutter CI consolidated to build both debug and release APKs; duplicate workflow removed (commit 1ac7735).
 
 ## In progress
 - [ ] Confirm the latest post-redesign CI run succeeds and inspect analyzer/build logs.
 - [ ] Download and verify the latest release artifact (the earlier successful APK predates the latest Home/collection UI commits).
-- [ ] Complete Home/Create design using the eight Grok reference images.
+- [ ] Complete Home/Create design using the eight Grok reference images; visual motifs are currently approximated in code, but original binaries are not yet bundled.
 - [ ] Import the user's Dropbox audio file (1000006329.mp3) into assets/audio and wire playback.
 - [ ] Verify app assets and generated Android platform configuration.
 - [ ] Implement Library persistence and actual profile/settings controls.
