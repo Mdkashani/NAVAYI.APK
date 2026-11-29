@@ -162,7 +162,7 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
                   ), style: const TextStyle(color: NavayiColors.textSecondary, height: 1.5))
                 else
                   DropdownButtonFormField<String>(
-                    value: _selectedPlan,
+                    initialValue: _selectedPlan,
                     isExpanded: true,
                     decoration: InputDecoration(
                       filled: true,
@@ -173,7 +173,372 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
                       value: p['code'].toString(),
                       child: Text(
                         p['title'].toString() + ' • ' +
-                        p['duration_days'].toString() + ' days • $' +
+                        p['duration_days'].toString() + ' days • \\
+                        p['price_usd'].toString(),
+                      ),
+                    )).toList(),
+                    onChanged: order == null ? (v) => setState(() => _selectedPlan = v) : null,
+                  ),
+                if (order != null) ...[
+                  const SizedBox(height: 18),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(15),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(_t('سفارش پرداخت شما', 'Your payment order'),
+                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 8),
+                          Text('Order ID: ' + order['id'].toString()),
+                          Text('Asset: ' + order['asset_code'].toString() + ' • ' + order['network'].toString()),
+                          Text('Expected value: \\ order['expected_usd'].toString() + ' USD'),
+                          const SizedBox(height: 8),
+                          SelectableText(order['wallet_address']?.toString() ?? '',
+                              style: const TextStyle(fontSize: 12, fontFamily: 'monospace')),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton.icon(
+                              onPressed: () async {
+                                await Clipboard.setData(ClipboardData(text: order['wallet_address'].toString()));
+                                if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(_t('آدرس کپی شد', 'Address copied'))),
+                                );
+                              },
+                              icon: const Icon(Icons.copy_rounded, size: 16),
+                              label: Text(_t('کپی آدرس', 'Copy address')),
+                            ),
+                          ),
+                          if (order['status'] == 'pending') ...[
+                            TextField(
+                              controller: _txController,
+                              textDirection: TextDirection.ltr,
+                              decoration: InputDecoration(
+                                labelText: _t('شناسه تراکنش (TXID)', 'Transaction ID (TXID)'),
+                                hintText: 'Transaction hash',
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton(
+                                onPressed: _working ? null : _submitTx,
+                                child: Text(_t('ثبت شناسه تراکنش', 'Submit transaction ID')),
+                              ),
+                            ),
+                          ] else
+                            Text(_t('وضعیت: در انتظار بررسی مدیر', 'Status: awaiting admin review'),
+                                style: const TextStyle(color: Colors.amberAccent)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                Text(_t('شبکه‌های قابل پرداخت', 'Available payment networks'),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 10),
+                if (_wallets.isEmpty)
+                  Text(_t('کیف‌پول فعالی برای پرداخت ثبت نشده است.', 'No active receiving wallets are configured.')),
+                ..._wallets.map((wallet) => Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          if (_logo(wallet['asset_code'].toString()).isNotEmpty)
+                            Image.network(
+                              _logo(wallet['asset_code'].toString()),
+                              width: 40,
+                              height: 40,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.currency_bitcoin_rounded, size: 32),
+                            )
+                          else
+                            const Icon(Icons.currency_bitcoin_rounded, size: 32),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(wallet['asset_code'].toString(),
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                        ]),
+                        const SizedBox(height: 8),
+                        Text(wallet['network'].toString(),
+                            style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+                        const SizedBox(height: 6),
+                        SelectableText(wallet['address'].toString(),
+                            style: const TextStyle(fontSize: 12, height: 1.5, fontFamily: 'monospace')),
+                        if (wallet['asset_code'] == 'XRP') ...[
+                          const SizedBox(height: 8),
+                          Text(_t(
+                            'اگر کیف‌پول مبدأ درخواست Destination Tag کرد، پیش از انتقال متوقف شوید و با پشتیبانی تماس بگیرید.',
+                            'If your sending wallet asks for a Destination Tag, stop and contact support before transferring.',
+                          ), style: const TextStyle(color: Colors.amberAccent, fontSize: 11, height: 1.4)),
+                        ],
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: _plans.isEmpty || _working || order != null
+                                ? null
+                                : () => _createOrder(wallet),
+                            child: Text(_t('ایجاد سفارش با این رمزارز', 'Create order with this asset')),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )),
+                const SizedBox(height: 12),
+                Text(
+                  _t(
+                    'مبلغ سفارش به دلار مشخص می‌شود؛ مقدار دقیق رمزارز باید با نرخ زمان پرداخت محاسبه شود. پس از ثبت TXID، سفارش توسط مدیر بررسی می‌شود و تنها پس از تأیید، اشتراک فعال خواهد شد.',
+                    'Orders are priced in USD. The exact crypto amount must be calculated using the rate at payment time. After TXID submission, an admin reviews the order; the subscription activates only after approval.',
+                  ),
+                  style: const TextStyle(color: Colors.amberAccent, fontSize: 12, height: 1.5),
+                ),
+              ],
+            ),
+    );
+  }
+}
+ +
+                        p['price_usd'].toString(),
+                      ),
+                    )).toList(),
+                    onChanged: order == null ? (v) => setState(() => _selectedPlan = v) : null,
+                  ),
+                if (order != null) ...[
+                  const SizedBox(height: 18),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(15),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(_t('سفارش پرداخت شما', 'Your payment order'),
+                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 8),
+                          Text('Order ID: ' + order['id'].toString()),
+                          Text('Asset: ' + order['asset_code'].toString() + ' • ' + order['network'].toString()),
+                          Text('Expected value: $' + order['expected_usd'].toString() + ' USD'),
+                          const SizedBox(height: 8),
+                          SelectableText(order['wallet_address']?.toString() ?? '',
+                              style: const TextStyle(fontSize: 12, fontFamily: 'monospace')),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton.icon(
+                              onPressed: () async {
+                                await Clipboard.setData(ClipboardData(text: order['wallet_address'].toString()));
+                                if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(_t('آدرس کپی شد', 'Address copied'))),
+                                );
+                              },
+                              icon: const Icon(Icons.copy_rounded, size: 16),
+                              label: Text(_t('کپی آدرس', 'Copy address')),
+                            ),
+                          ),
+                          if (order['status'] == 'pending') ...[
+                            TextField(
+                              controller: _txController,
+                              textDirection: TextDirection.ltr,
+                              decoration: InputDecoration(
+                                labelText: _t('شناسه تراکنش (TXID)', 'Transaction ID (TXID)'),
+                                hintText: 'Transaction hash',
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton(
+                                onPressed: _working ? null : _submitTx,
+                                child: Text(_t('ثبت شناسه تراکنش', 'Submit transaction ID')),
+                              ),
+                            ),
+                          ] else
+                            Text(_t('وضعیت: در انتظار بررسی مدیر', 'Status: awaiting admin review'),
+                                style: const TextStyle(color: Colors.amberAccent)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                Text(_t('شبکه‌های قابل پرداخت', 'Available payment networks'),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 10),
+                if (_wallets.isEmpty)
+                  Text(_t('کیف‌پول فعالی برای پرداخت ثبت نشده است.', 'No active receiving wallets are configured.')),
+                ..._wallets.map((wallet) => Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          if (_logo(wallet['asset_code'].toString()).isNotEmpty)
+                            Image.network(
+                              _logo(wallet['asset_code'].toString()),
+                              width: 40,
+                              height: 40,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.currency_bitcoin_rounded, size: 32),
+                            )
+                          else
+                            const Icon(Icons.currency_bitcoin_rounded, size: 32),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(wallet['asset_code'].toString(),
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                        ]),
+                        const SizedBox(height: 8),
+                        Text(wallet['network'].toString(),
+                            style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+                        const SizedBox(height: 6),
+                        SelectableText(wallet['address'].toString(),
+                            style: const TextStyle(fontSize: 12, height: 1.5, fontFamily: 'monospace')),
+                        if (wallet['asset_code'] == 'XRP') ...[
+                          const SizedBox(height: 8),
+                          Text(_t(
+                            'اگر کیف‌پول مبدأ درخواست Destination Tag کرد، پیش از انتقال متوقف شوید و با پشتیبانی تماس بگیرید.',
+                            'If your sending wallet asks for a Destination Tag, stop and contact support before transferring.',
+                          ), style: const TextStyle(color: Colors.amberAccent, fontSize: 11, height: 1.4)),
+                        ],
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: _plans.isEmpty || _working || order != null
+                                ? null
+                                : () => _createOrder(wallet),
+                            child: Text(_t('ایجاد سفارش با این رمزارز', 'Create order with this asset')),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )),
+                const SizedBox(height: 12),
+                Text(
+                  _t(
+                    'مبلغ سفارش به دلار مشخص می‌شود؛ مقدار دقیق رمزارز باید با نرخ زمان پرداخت محاسبه شود. پس از ثبت TXID، سفارش توسط مدیر بررسی می‌شود و تنها پس از تأیید، اشتراک فعال خواهد شد.',
+                    'Orders are priced in USD. The exact crypto amount must be calculated using the rate at payment time. After TXID submission, an admin reviews the order; the subscription activates only after approval.',
+                  ),
+                  style: const TextStyle(color: Colors.amberAccent, fontSize: 12, height: 1.5),
+                ),
+              ],
+            ),
+    );
+  }
+}
+ + order['expected_usd'].toString() + ' USD'),
+                          const SizedBox(height: 8),
+                          SelectableText(order['wallet_address']?.toString() ?? '',
+                              style: const TextStyle(fontSize: 12, fontFamily: 'monospace')),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton.icon(
+                              onPressed: () async {
+                                await Clipboard.setData(ClipboardData(text: order['wallet_address'].toString()));
+                                if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(_t('آدرس کپی شد', 'Address copied'))),
+                                );
+                              },
+                              icon: const Icon(Icons.copy_rounded, size: 16),
+                              label: Text(_t('کپی آدرس', 'Copy address')),
+                            ),
+                          ),
+                          if (order['status'] == 'pending') ...[
+                            TextField(
+                              controller: _txController,
+                              textDirection: TextDirection.ltr,
+                              decoration: InputDecoration(
+                                labelText: _t('شناسه تراکنش (TXID)', 'Transaction ID (TXID)'),
+                                hintText: 'Transaction hash',
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton(
+                                onPressed: _working ? null : _submitTx,
+                                child: Text(_t('ثبت شناسه تراکنش', 'Submit transaction ID')),
+                              ),
+                            ),
+                          ] else
+                            Text(_t('وضعیت: در انتظار بررسی مدیر', 'Status: awaiting admin review'),
+                                style: const TextStyle(color: Colors.amberAccent)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                Text(_t('شبکه‌های قابل پرداخت', 'Available payment networks'),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 10),
+                if (_wallets.isEmpty)
+                  Text(_t('کیف‌پول فعالی برای پرداخت ثبت نشده است.', 'No active receiving wallets are configured.')),
+                ..._wallets.map((wallet) => Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          if (_logo(wallet['asset_code'].toString()).isNotEmpty)
+                            Image.network(
+                              _logo(wallet['asset_code'].toString()),
+                              width: 40,
+                              height: 40,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.currency_bitcoin_rounded, size: 32),
+                            )
+                          else
+                            const Icon(Icons.currency_bitcoin_rounded, size: 32),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(wallet['asset_code'].toString(),
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                        ]),
+                        const SizedBox(height: 8),
+                        Text(wallet['network'].toString(),
+                            style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+                        const SizedBox(height: 6),
+                        SelectableText(wallet['address'].toString(),
+                            style: const TextStyle(fontSize: 12, height: 1.5, fontFamily: 'monospace')),
+                        if (wallet['asset_code'] == 'XRP') ...[
+                          const SizedBox(height: 8),
+                          Text(_t(
+                            'اگر کیف‌پول مبدأ درخواست Destination Tag کرد، پیش از انتقال متوقف شوید و با پشتیبانی تماس بگیرید.',
+                            'If your sending wallet asks for a Destination Tag, stop and contact support before transferring.',
+                          ), style: const TextStyle(color: Colors.amberAccent, fontSize: 11, height: 1.4)),
+                        ],
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: _plans.isEmpty || _working || order != null
+                                ? null
+                                : () => _createOrder(wallet),
+                            child: Text(_t('ایجاد سفارش با این رمزارز', 'Create order with this asset')),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )),
+                const SizedBox(height: 12),
+                Text(
+                  _t(
+                    'مبلغ سفارش به دلار مشخص می‌شود؛ مقدار دقیق رمزارز باید با نرخ زمان پرداخت محاسبه شود. پس از ثبت TXID، سفارش توسط مدیر بررسی می‌شود و تنها پس از تأیید، اشتراک فعال خواهد شد.',
+                    'Orders are priced in USD. The exact crypto amount must be calculated using the rate at payment time. After TXID submission, an admin reviews the order; the subscription activates only after approval.',
+                  ),
+                  style: const TextStyle(color: Colors.amberAccent, fontSize: 12, height: 1.5),
+                ),
+              ],
+            ),
+    );
+  }
+}
+ +
                         p['price_usd'].toString(),
                       ),
                     )).toList(),
