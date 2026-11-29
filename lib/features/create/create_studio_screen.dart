@@ -304,7 +304,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(color: NavayiColors.elevated, borderRadius: BorderRadius.circular(15)),
-              child: Text(_promptController.text.trim(), style: const TextStyle(fontSize: 12, height: 1.5)),
+              child: Text(_promptController.text.trim(), maxLines: 5, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.5)),
             ),
           const SizedBox(height: 14),
           Container(
