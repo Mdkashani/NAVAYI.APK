@@ -1,0 +1,37 @@
+# NAVAYI delivery tracker
+
+Last updated: 2026-11-29 19:08 UTC
+
+## Delivery target
+A tested, installable Android APK for the NAVAYI mobile app. Do not mark a capability complete unless its implementation and build/test evidence exist.
+
+## Completed in repository
+- [x] Existing Flutter app and Supabase authentication reviewed.
+- [x] Five-tab bottom navigation retained.
+- [x] Create Studio first-pass screen retained.
+- [x] Immersive cosmic Home redesign committed (commit bd081f5).
+- [x] Explore/Library/Profile collection panels made interactive with clearly labelled demo content (commit f7d2aee).
+- [x] Android APK GitHub Actions workflow added (commit 8b6ae4f; latest workflow config commit c3bf282).
+
+## In progress
+- [ ] Confirm Android release workflow succeeds and inspect analyzer/build logs.
+- [ ] Complete Home/Create design using the eight Grok reference images.
+- [ ] Import the user's Dropbox audio file (1000006329.mp3) into assets/audio and wire playback.
+- [ ] Verify app assets and generated Android platform configuration.
+- [ ] Implement Library persistence and actual profile/settings controls.
+- [ ] Exercise all primary navigation and authentication flows.
+- [ ] Produce release APK artifact and verify its download.
+
+## Known constraints / honesty notes
+- Eight Grok JPGs and one MP3 are confirmed present in Dropbox /sleep. Dropbox connector can list, preview and create temporary download links, but binary transfer into the GitHub repository has not yet succeeded in this environment. Do not claim these assets are bundled.
+- Current narrator choices are labelled demo; no TTS provider has been connected.
+- Current collection items are demo placeholders, not a populated streaming catalogue.
+- Supabase auth exists in code; provider configuration and real-world sign-in must be verified.
+- Crypto payments, production AI generation, audio analysis for Living Light, and admin backend must not be represented as live unless server functions are implemented and tested.
+
+## Next work order
+1. Inspect current GitHub Actions runs and fix build failures.
+2. Align CI to produce a release APK.
+3. Complete the highest-value user-facing screens and local interactions.
+4. Resolve binary asset transfer and integrate audio/images.
+5. Rebuild, test and publish the APK artifact.
