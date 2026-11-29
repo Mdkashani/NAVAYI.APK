@@ -52,5 +52,9 @@
   "savePlan": "Tarif speichern",
   "rejectOrder": "Ablehnen",
   "confirmActivateVip": "Bestätigen und VIP aktivieren",
-  "noPaymentOrders": "Noch keine Zahlungsaufträge."
+  "noPaymentOrders": "Noch keine Zahlungsaufträge.",
+  "orderId": "Auftrags-ID",
+  "userId": "Benutzer-ID",
+  "transactionId": "Transaktions-ID",
+  "statusLabel": "Status"
 }
