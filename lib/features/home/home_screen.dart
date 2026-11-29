@@ -141,11 +141,13 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icons.library_music_rounded,
               details: [_isFa ? 'ذخیره‌شده‌ها' : 'Saved', _isFa ? 'تاریخچه پخش' : 'Listening history', _isFa ? 'ساخته‌های من' : 'My creations'],
             ),
-            _SimpleTab(
-              title: l10n.profile,
-              subtitle: _isFa ? 'تنظیمات حساب و ترجیحات تجربه نوایی.' : 'Your account and NAVAYI experience preferences.',
-              icon: Icons.person_rounded,
-              details: [_isFa ? 'زبان برنامه' : 'App language', _isFa ? 'زبان راوی' : 'Narrator language', _isFa ? 'تنظیمات صدا' : 'Audio preferences'],
+            _ProfileTab(
+              uiLocale: widget.uiLocale,
+              narratorLocale: widget.narratorLocale,
+              conversationLocale: widget.conversationLocale,
+              onUiLocaleChanged: widget.onUiLocaleChanged,
+              onNarratorLocaleChanged: widget.onNarratorLocaleChanged,
+              onConversationLocaleChanged: widget.onConversationLocaleChanged,
             ),
           ],
         ),
@@ -484,5 +486,172 @@ class _SimpleTabState extends State<_SimpleTab> {
         ]),
       ),
     ],
+  );
+}
+
+
+class _ProfileTab extends StatelessWidget {
+  const _ProfileTab({
+    required this.uiLocale,
+    required this.narratorLocale,
+    required this.conversationLocale,
+    required this.onUiLocaleChanged,
+    required this.onNarratorLocaleChanged,
+    required this.onConversationLocaleChanged,
+  });
+  final Locale uiLocale, narratorLocale, conversationLocale;
+  final ValueChanged<Locale> onUiLocaleChanged, onNarratorLocaleChanged, onConversationLocaleChanged;
+
+  bool _fa(BuildContext context) => Localizations.localeOf(context).languageCode == 'fa';
+  String _t(BuildContext context, String fa, String en) => _fa(context) ? fa : en;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(21),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(25),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [NavayiColors.cosmicPurple, Color(0xFF152D43), Color(0xFF123B3B)],
+            ),
+            border: Border.all(color: Colors.white.withValues(alpha: .10)),
+          ),
+          child: Row(children: [
+            Container(
+              width: 58, height: 58,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: .10),
+                border: Border.all(color: Colors.white24),
+              ),
+              child: const Icon(Icons.person_rounded, color: Colors.white, size: 29),
+            ),
+            const SizedBox(width: 14),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_t(context, 'فضای شخصی تو', 'YOUR PERSONAL SPACE'),
+                style: const TextStyle(fontSize: 9, letterSpacing: 1.4, color: NavayiColors.warmGold, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 5),
+              Text(l10n.profile, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              Text(_t(context, 'تنظیم تجربه نوایی', 'Shape your NAVAYI experience'),
+                style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+            ])),
+          ]),
+        ),
+        const SizedBox(height: 25),
+        Text(_t(context, 'زبان‌های مستقل تجربه', 'INDEPENDENT LANGUAGE SETTINGS'),
+          style: const TextStyle(fontSize: 10, letterSpacing: 1.4, color: NavayiColors.violet, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        _languageSetting(
+          context,
+          icon: Icons.translate_rounded,
+          title: l10n.language,
+          subtitle: _t(context, 'زبان منوها و رابط برنامه', 'Menus and app interface'),
+          value: uiLocale,
+          onChanged: onUiLocaleChanged,
+        ),
+        const SizedBox(height: 9),
+        _languageSetting(
+          context,
+          icon: Icons.record_voice_over_rounded,
+          title: l10n.narratorLanguage,
+          subtitle: _t(context, 'زبان محتوای صوتی و راوی', 'Narration and audio content'),
+          value: narratorLocale,
+          onChanged: onNarratorLocaleChanged,
+        ),
+        const SizedBox(height: 9),
+        _languageSetting(
+          context,
+          icon: Icons.forum_outlined,
+          title: l10n.conversationLanguage,
+          subtitle: _t(context, 'زبان مکالمه دستیار هوشمند', 'AI assistant conversation'),
+          value: conversationLocale,
+          onChanged: onConversationLocaleChanged,
+        ),
+        const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: NavayiColors.surface,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: Colors.white.withValues(alpha: .07)),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.cloud_done_outlined, color: NavayiColors.livingTeal),
+            const SizedBox(width: 10),
+            Expanded(child: Text(
+              _t(context, 'هر زبان جداگانه انتخاب می‌شود و در صورت دسترسی به حساب، ترجیحات در فضای ابری ذخیره می‌شوند.',
+                'Each language is configured independently. Preferences sync to your account when cloud access is available.'),
+              style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 11, height: 1.5),
+            )),
+          ]),
+        ),
+        const SizedBox(height: 22),
+        Text(_t(context, 'حریم خصوصی و کنترل', 'PRIVACY & CONTROL'),
+          style: const TextStyle(fontSize: 10, letterSpacing: 1.4, color: NavayiColors.violet, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        Card(child: ListTile(
+          leading: const Icon(Icons.lock_outline_rounded, color: NavayiColors.violet),
+          title: Text(_t(context, 'حریم خصوصی حساب', 'Account privacy')),
+          subtitle: Text(_t(context, 'اطلاعات حساب و تنظیمات زبان', 'Account information and language preferences'),
+            style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => showAboutDialog(
+            context: context,
+            applicationName: 'NAVAYI',
+            applicationVersion: '0.2.0',
+            children: [Text(_t(context, 'این نسخه آزمایشی است. قابلیت‌های ابری به پیکربندی سرور وابسته‌اند.', 'This is a preview build. Cloud features depend on server configuration.'))],
+          ),
+        )),
+      ],
+    );
+  }
+
+  Widget _languageSetting(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Locale value,
+    required ValueChanged<Locale> onChanged,
+  }) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    decoration: BoxDecoration(
+      color: NavayiColors.surface,
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: Colors.white.withValues(alpha: .07)),
+    ),
+    child: Row(children: [
+      Container(
+        width: 38, height: 38,
+        decoration: BoxDecoration(color: NavayiColors.indigo.withValues(alpha: .16), borderRadius: BorderRadius.circular(13)),
+        child: Icon(icon, color: NavayiColors.violet, size: 20),
+      ),
+      const SizedBox(width: 10),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+        const SizedBox(height: 3),
+        Text(subtitle, style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
+      ])),
+      const SizedBox(width: 4),
+      DropdownButtonHideUnderline(
+        child: DropdownButton<Locale>(
+          value: value,
+          isDense: true,
+          icon: const Icon(Icons.expand_more_rounded, size: 18),
+          items: NavayiLocale.supportedLocales.map((locale) => DropdownMenuItem<Locale>(
+            value: locale,
+            child: Text(NavayiLocale.label(locale), style: const TextStyle(fontSize: 10)),
+          )).toList(),
+          onChanged: (locale) { if (locale != null) onChanged(locale); },
+        ),
+      ),
+    ]),
   );
 }
