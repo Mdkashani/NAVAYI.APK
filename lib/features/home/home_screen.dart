@@ -657,6 +657,7 @@ class _ExploreTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final contentIds = ['deep_sleep', 'living_nature', 'audio_stories', 'meditation', 'focus', 'ambient_music'];
     final categories = [
       (fa: 'خواب عمیق', en: 'Deep sleep', subFa: 'آرام‌سازی و رهایی از تنش', subEn: 'Unwind and drift into rest', icon: Icons.nightlight_round, colors: [const Color(0xFF34346D), const Color(0xFF151C3A)]),
       (fa: 'طبیعت زنده', en: 'Living nature', subFa: 'باران، جنگل، دریا و باد', subEn: 'Rain, forest, ocean and wind', icon: Icons.forest_rounded, colors: [const Color(0xFF17534D), const Color(0xFF102C39)]),
@@ -720,6 +721,27 @@ class _ExploreTab extends StatelessWidget {
                       'This collection is being prepared. You can create a similar experience in the studio.'),
                       style: const TextStyle(fontSize: 12, height: 1.5)),
                     const SizedBox(height: 17),
+                    SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                      onPressed: () async {
+                        try {
+                          await NavayiLibraryService.save(contentId: contentIds[index], contentType: 'collection');
+                          if (!sheetContext.mounted) return;
+                          Navigator.pop(sheetContext);
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(_t(context, 'به کتابخانه اضافه شد.', 'Added to your library.')),
+                          ));
+                        } catch (_) {
+                          if (sheetContext.mounted) {
+                            ScaffoldMessenger.of(sheetContext).showSnackBar(SnackBar(
+                              content: Text(_t(context, 'ذخیره‌سازی انجام نشد؛ ورود به حساب را بررسی کن.', 'Could not save. Check your account sign-in.')),
+                            ));
+                          }
+                        }
+                      },
+                      icon: const Icon(Icons.bookmark_add_outlined),
+                      label: Text(_t(context, 'ذخیره در کتابخانه', 'Save to library')),
+                    )),
+                    const SizedBox(height: 8),
                     SizedBox(width: double.infinity, child: FilledButton.icon(
                       onPressed: () { Navigator.pop(sheetContext); onCreate(); },
                       icon: const Icon(Icons.auto_awesome_rounded),
