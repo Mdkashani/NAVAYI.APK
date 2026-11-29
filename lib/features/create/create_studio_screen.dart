@@ -16,22 +16,22 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   String t(String f, String e) => fa ? f : e;
 
   final voices = const [
-    (fa: 'آوا', en: 'Ava', styleFa: 'گرم و آرام', styleEn: 'Warm & calm', icon: Icons.spa_rounded),
-    (fa: 'رها', en: 'Raha', styleFa: 'روایت سینمایی', styleEn: 'Cinematic', icon: Icons.auto_awesome_rounded),
-    (fa: 'آرین', en: 'Arian', styleFa: 'عمیق و متین', styleEn: 'Deep & steady', icon: Icons.graphic_eq_rounded),
+    (fa: 'آوا', en: 'Ava', styleFa: 'گرم و آرام', styleEn: 'Warm & calm', icon: Icons.spa),
+    (fa: 'رها', en: 'Raha', styleFa: 'روایت سینمایی', styleEn: 'Cinematic', icon: Icons.auto_awesome),
+    (fa: 'آرین', en: 'Arian', styleFa: 'عمیق و متین', styleEn: 'Deep & steady', icon: Icons.graphic_eq),
   ];
   final moods = const [
-    (fa: 'جنگل مه‌آلود', en: 'Misty forest', subFa: 'مه صبحگاهی و برگ‌ها', subEn: 'Morning mist & leaves', icon: Icons.forest_rounded, colors: [Color(0xFF173D3A), Color(0xFF315B59)]),
-    (fa: 'ساحل آرام', en: 'Quiet coast', subFa: 'موج نرم و نسیم دریا', subEn: 'Soft waves & sea breeze', icon: Icons.waves_rounded, colors: [Color(0xFF17445C), Color(0xFF39758A)]),
-    (fa: 'باران جنگل', en: 'Forest rain', subFa: 'باران روی درختان', subEn: 'Rain through the trees', icon: Icons.water_drop_rounded, colors: [Color(0xFF263C58), Color(0xFF526B82)]),
-    (fa: 'سپیده‌دم کوهستان', en: 'Mountain dawn', subFa: 'هوای خنک و نور طلایی', subEn: 'Cool air & golden light', icon: Icons.landscape_rounded, colors: [Color(0xFF59445B), Color(0xFF98745F)]),
+    (fa: 'جنگل مه‌آلود', en: 'Misty forest', subFa: 'مه صبحگاهی و برگ‌ها', subEn: 'Morning mist & leaves', icon: Icons.forest, colors: [Color(0xFF173D3A), Color(0xFF315B59)]),
+    (fa: 'ساحل آرام', en: 'Quiet coast', subFa: 'موج نرم و نسیم دریا', subEn: 'Soft waves & sea breeze', icon: Icons.waves, colors: [Color(0xFF17445C), Color(0xFF39758A)]),
+    (fa: 'باران جنگل', en: 'Forest rain', subFa: 'باران روی درختان', subEn: 'Rain through the trees', icon: Icons.water_drop, colors: [Color(0xFF263C58), Color(0xFF526B82)]),
+    (fa: 'سپیده‌دم کوهستان', en: 'Mountain dawn', subFa: 'هوای خنک و نور طلایی', subEn: 'Cool air & golden light', icon: Icons.landscape, colors: [Color(0xFF59445B), Color(0xFF98745F)]),
   ];
   final soundOptions = const [
-    (fa: 'باران', en: 'Rain', icon: Icons.grain_rounded),
-    (fa: 'جریان آب', en: 'Stream', icon: Icons.water_rounded),
-    (fa: 'پرندگان', en: 'Birds', icon: Icons.flutter_dash_rounded),
-    (fa: 'نسیم', en: 'Wind', icon: Icons.air_rounded),
-    (fa: 'موج دریا', en: 'Ocean', icon: Icons.waves_rounded),
+    (fa: 'باران', en: 'Rain', icon: Icons.grain),
+    (fa: 'جریان آب', en: 'Stream', icon: Icons.water),
+    (fa: 'پرندگان', en: 'Birds', icon: Icons.flutter_dash),
+    (fa: 'نسیم', en: 'Wind', icon: Icons.air),
+    (fa: 'موج دریا', en: 'Ocean', icon: Icons.waves),
   ];
 
   @override
@@ -57,9 +57,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       _heading(t('نوع تجربه', 'EXPERIENCE TYPE')),
       const SizedBox(height: 10),
       Row(children: [
-        Expanded(child: _ModeCard(selected: videoMode, icon: Icons.video_camera_back_rounded, title: t('کلیپ و روایت', 'Video & narration'), subtitle: t('تصویر همراه صدا', 'Visual storytelling'), onTap: () => setState(() => videoMode = true))),
+        Expanded(child: _ModeCard(selected: videoMode, icon: Icons.video_camera_back, title: t('کلیپ و روایت', 'Video & narration'), subtitle: t('تصویر همراه صدا', 'Visual storytelling'), onTap: () => setState(() => videoMode = true))),
         const SizedBox(width: 10),
-        Expanded(child: _ModeCard(selected: !videoMode, icon: Icons.music_note_rounded, title: t('موسیقی و طبیعت', 'Music & nature'), subtitle: t('فضای صوتی آرام', 'Ambient soundscape'), onTap: () => setState(() => videoMode = false))),
+        Expanded(child: _ModeCard(selected: !videoMode, icon: Icons.music_note, title: t('موسیقی و طبیعت', 'Music & nature'), subtitle: t('فضای صوتی آرام', 'Ambient soundscape'), onTap: () => setState(() => videoMode = false))),
       ]),
       if (videoMode) ...[
         const SizedBox(height: 24),
@@ -82,7 +82,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
                   border: Border.all(color: selected ? NavayiColors.violet : Colors.white.withValues(alpha: .08), width: selected ? 1.5 : 1),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [Icon(v.icon, color: selected ? NavayiColors.violet : NavayiColors.textSecondary, size: 22), const Spacer(), if (selected) const Icon(Icons.check_circle_rounded, color: NavayiColors.violet, size: 17)]),
+                  Row(children: [Icon(v.icon, color: selected ? NavayiColors.violet : NavayiColors.textSecondary, size: 22), const Spacer(), if (selected) const Icon(Icons.check_circle, color: NavayiColors.violet, size: 17)]),
                   const Spacer(),
                   Text(t(v.fa, v.en), style: const TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 3),
@@ -116,7 +116,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
                 boxShadow: selected ? [BoxShadow(color: m.colors.first.withValues(alpha: .35), blurRadius: 18)] : [],
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [Icon(m.icon, color: Colors.white, size: 24), const Spacer(), if (selected) const Icon(Icons.check_circle_rounded, color: Colors.white, size: 19)]),
+                Row(children: [Icon(m.icon, color: Colors.white, size: 24), const Spacer(), if (selected) const Icon(Icons.check_circle, color: Colors.white, size: 19)]),
                 const Spacer(),
                 Text(t(m.fa, m.en), style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 13)),
                 const SizedBox(height: 4),
@@ -155,7 +155,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
           content: Text(t('انتخاب‌ها آماده‌اند؛ موتور تولید محتوا هنوز متصل نشده است.', 'Selections are ready; the generation engine is not connected yet.')),
           behavior: SnackBarBehavior.floating,
         )),
-        icon: const Icon(Icons.auto_awesome_rounded),
+        icon: const Icon(Icons.auto_awesome),
         label: Text(t('آماده‌سازی پیش‌نمایش', 'Prepare preview'), style: const TextStyle(fontWeight: FontWeight.w700)),
         style: FilledButton.styleFrom(backgroundColor: NavayiColors.indigo, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
       )),
