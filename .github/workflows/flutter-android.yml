@@ -17,6 +17,37 @@ jobs:
           channel: stable
       - name: Generate Android platform project
         run: flutter create --platforms=android --project-name navayi .
+      - name: Enable Android secure screen
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          candidates = list(Path("android/app/src/main").rglob("MainActivity.kt"))
+          if len(candidates) != 1:
+              raise SystemExit(f"Expected exactly one generated MainActivity.kt, found {len(candidates)}")
+          activity = candidates[0]
+          source = activity.read_text()
+          package_line = next((line for line in source.splitlines() if line.startswith("package ")), None)
+          if not package_line:
+              raise SystemExit("Could not determine MainActivity package")
+          secure_activity = f"""{package_line}
+
+          import android.os.Bundle
+          import android.view.WindowManager
+          import io.flutter.embedding.android.FlutterActivity
+
+          class MainActivity : FlutterActivity() {{
+              override fun onCreate(savedInstanceState: Bundle?) {{
+                  window.setFlags(
+                      WindowManager.LayoutParams.FLAG_SECURE,
+                      WindowManager.LayoutParams.FLAG_SECURE
+                  )
+                  super.onCreate(savedInstanceState)
+              }}
+          }}
+          """
+          activity.write_text(secure_activity)
+          print(f"Enabled FLAG_SECURE in {activity}")
+          PY
       - name: Configure NAVAYI OAuth deep link
         run: |
           python3 - <<'PY'
