@@ -33,5 +33,11 @@
   "cancel": "Annuler",
   "offline": "Vous êtes hors ligne",
   "backendNotConfigured": "Les services cloud ne sont pas encore configurés.",
-  "audioUnavailable": "Le fichier audio d’accueil n’est pas encore installé."
+  "audioUnavailable": "Le fichier audio d’accueil n’est pas encore installé.",
+  "displayCurrency": "Devise d’affichage",
+  "dailyReferenceRate": "Taux de référence quotidien",
+  "fxRateDate": "Date du taux",
+  "fxRateDisclaimer": "Il s’agit de taux de référence quotidiens, et non de cotations intrajournalières en direct. Le prix de base en USD reste le montant de référence.",
+  "priceInSelectedCurrency": "Prix dans la devise choisie",
+  "basePrice": "Prix de base"
 }
