@@ -39,5 +39,18 @@
   "fxRateDate": "Kur tarihi",
   "fxRateDisclaimer": "Bunlar canlı gün içi piyasa fiyatları değil, günlük referans kurlarıdır. Planın USD temel fiyatı esas tutar olarak kalır.",
   "priceInSelectedCurrency": "Seçilen para biriminde fiyat",
-  "basePrice": "Temel fiyat"
+  "basePrice": "Temel fiyat",
+  "adminTitle": "NAVAYI Yönetimi",
+  "adminAccessDisabled": "Yönetici erişimi etkin değil.",
+  "vipPlans": "VIP planları",
+  "paymentOrders": "Ödeme siparişleri",
+  "createOrUpdatePlan": "Plan oluştur veya güncelle",
+  "planCode": "Plan kodu",
+  "planTitle": "Plan başlığı",
+  "durationDays": "Süre (gün)",
+  "usdPrice": "USD fiyatı",
+  "savePlan": "Planı kaydet",
+  "rejectOrder": "Reddet",
+  "confirmActivateVip": "Onayla ve VIP'yi etkinleştir",
+  "noPaymentOrders": "Henüz ödeme siparişi yok."
 }
