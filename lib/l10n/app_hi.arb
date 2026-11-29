@@ -52,5 +52,9 @@
   "savePlan": "योजना सहेजें",
   "rejectOrder": "अस्वीकार करें",
   "confirmActivateVip": "पुष्टि करें और VIP सक्रिय करें",
-  "noPaymentOrders": "अभी तक कोई भुगतान आदेश नहीं है।"
+  "noPaymentOrders": "अभी तक कोई भुगतान आदेश नहीं है।",
+  "orderId": "ऑर्डर ID",
+  "userId": "उपयोगकर्ता ID",
+  "transactionId": "लेन-देन ID",
+  "statusLabel": "स्थिति"
 }
