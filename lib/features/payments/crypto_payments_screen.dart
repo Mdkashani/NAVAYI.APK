@@ -152,10 +152,39 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-    appBar: AppBar(title: Text(_t('پرداخت با رمزارز', 'Crypto payments'))),
+    appBar: AppBar(title: Text(_t('روش‌های پرداخت', 'Payment methods'))),
     body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
       padding: const EdgeInsets.all(18),
       children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_t('روش پرداخت', 'Payment method'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.currency_bitcoin_rounded, size: 30),
+                  title: Text(_t('پرداخت با رمزارز', 'Cryptocurrency')),
+                  subtitle: Text(_t('روش اصلی پرداخت؛ شبکه‌های فعال در ادامه نمایش داده می‌شوند.', 'Primary payment method; active networks are listed below.')),
+                  trailing: Chip(label: Text(_t('پشتیبانی می‌شود', 'Supported'))),
+                ),
+                const Divider(height: 8),
+                ListTile(
+                  enabled: false,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.account_balance_wallet_outlined, size: 28),
+                  title: const Text('PayPal'),
+                  subtitle: Text(_t('فعلاً غیرفعال است و امکان پرداخت ندارد.', 'Temporarily disabled. Checkout is unavailable.')),
+                  trailing: Chip(label: Text(_t('به‌زودی', 'Coming soon'))),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
         Text(_t('فقط روی شبکه مشخص‌شده پرداخت کنید؛ شبکه اشتباه می‌تواند باعث از دست رفتن دارایی شود.', 'Pay only on the specified network. A wrong network can cause permanent loss.'), style: const TextStyle(color: Colors.amberAccent, height: 1.5)),
         const SizedBox(height: 16),
         Text(_t('انتخاب اشتراک VIP', 'Choose a VIP plan'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
