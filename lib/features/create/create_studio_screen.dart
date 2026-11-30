@@ -10,10 +10,10 @@ class CreateStudioScreen extends StatefulWidget {
 class _CreateStudioScreenState extends State<CreateStudioScreen> {
   final TextEditingController _promptController = TextEditingController();
   bool videoMode = true;
-  int voice = 0, mood = 0;
+  int voice = 0, mood = 0, emotion = 0, tone = 0;
   final Set<int> sounds = {0, 2};
   final Map<int, double> soundVolumes = {0: .62, 2: .38};
-  double duration = 30;
+  double duration = 15;
   bool livingLightEnabled = true;
   bool get fa => Localizations.localeOf(context).languageCode == 'fa';
   String t(String f, String e) => fa ? f : e;
@@ -22,6 +22,23 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
     (fa: 'آوا', en: 'Ava', styleFa: 'گرم و آرام', styleEn: 'Warm & calm', icon: Icons.spa),
     (fa: 'رها', en: 'Raha', styleFa: 'روایت سینمایی', styleEn: 'Cinematic', icon: Icons.auto_awesome),
     (fa: 'آرین', en: 'Arian', styleFa: 'عمیق و متین', styleEn: 'Deep & steady', icon: Icons.graphic_eq),
+  ];
+  final emotions = const [
+    (fa: 'آرامم', en: 'Calm', icon: Icons.spa),
+    (fa: 'مضطربم', en: 'Anxious', icon: Icons.air),
+    (fa: 'غمگینم', en: 'Sad', icon: Icons.cloud),
+    (fa: 'خسته‌ام', en: 'Exhausted', icon: Icons.bedtime),
+    (fa: 'ذهنم شلوغ است', en: 'Overthinking', icon: Icons.psychology_alt),
+    (fa: 'تنها هستم', en: 'Lonely', icon: Icons.nightlight),
+    (fa: 'عصبانی‌ام', en: 'Frustrated', icon: Icons.waves),
+    (fa: 'نگرانم', en: 'Worried', icon: Icons.favorite_border),
+  ];
+  final tones = const [
+    (fa: 'مادرانه', en: 'Motherly', icon: Icons.volunteer_activism),
+    (fa: 'دوستانه', en: 'Friendly', icon: Icons.people_alt),
+    (fa: 'دلسوزانه', en: 'Compassionate', icon: Icons.favorite),
+    (fa: 'آرام و بی‌طرف', en: 'Calm & neutral', icon: Icons.self_improvement),
+    (fa: 'امیدبخش', en: 'Encouraging', icon: Icons.wb_sunny),
   ];
   final moods = const [
     (fa: 'جنگل مه‌آلود', en: 'Misty forest', subFa: 'مه صبحگاهی و برگ‌ها', subEn: 'Morning mist & leaves', icon: Icons.forest, colors: [Color(0xFF173D3A), Color(0xFF315B59)]),
@@ -104,6 +121,28 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
           },
         )),
       ],
+      const SizedBox(height: 24),
+      _heading(t('امشب چه احساسی داری؟', 'HOW ARE YOU FEELING TONIGHT?')),
+      const SizedBox(height: 5),
+      Text(t('این انتخاب به تنظیم محتوای آرام‌سازی کمک می‌کند؛ تشخیص پزشکی نیست.', 'This helps shape a calming session; it is not a medical assessment.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 8, children: List.generate(emotions.length, (i) {
+        final item = emotions[i];
+        return ChoiceChip(selected: emotion == i, avatar: Icon(item.icon, size: 16),
+          label: Text(t(item.fa, item.en)), onSelected: (_) => setState(() => emotion = i),
+          selectedColor: NavayiColors.cosmicPurple,
+          side: BorderSide(color: emotion == i ? NavayiColors.violet : Colors.white12));
+      })),
+      const SizedBox(height: 24),
+      _heading(t('لحن راوی', 'NARRATOR TONE')),
+      const SizedBox(height: 10),
+      Wrap(spacing: 8, runSpacing: 8, children: List.generate(tones.length, (i) {
+        final item = tones[i];
+        return ChoiceChip(selected: tone == i, avatar: Icon(item.icon, size: 16),
+          label: Text(t(item.fa, item.en)), onSelected: (_) => setState(() => tone = i),
+          selectedColor: NavayiColors.cosmicPurple,
+          side: BorderSide(color: tone == i ? NavayiColors.violet : Colors.white12));
+      })),
       const SizedBox(height: 24),
       _heading(t('انتخاب حال‌وهوا', 'CHOOSE A MOOD')),
       const SizedBox(height: 5),
@@ -284,10 +323,10 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
         ),
       ),
       const SizedBox(height: 24),
-      _heading(t('مدت زمان', 'DURATION')),
+      _heading(t('مدت جلسه آرام‌سازی', 'SESSION DURATION')),
       Row(children: [
-        Expanded(child: Slider(value: duration, min: 15, max: 120, divisions: 7, activeColor: NavayiColors.violet, onChanged: (v) => setState(() => duration = v))),
-        SizedBox(width: 58, child: Text('${duration.round()} ${t('ثانیه', 'sec')}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary))),
+        Expanded(child: Slider(value: duration, min: 5, max: 30, divisions: 5, activeColor: NavayiColors.violet, onChanged: (v) => setState(() => duration = v))),
+        SizedBox(width: 58, child: Text('${duration.round()} ${t('دقیقه', 'min')}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary))),
       ]),
       const SizedBox(height: 16),
       SizedBox(height: 54, child: FilledButton.icon(
@@ -321,10 +360,12 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
           Text(t(videoMode ? 'کلیپ و روایت' : 'موسیقی و طبیعت', videoMode ? 'Video & narration' : 'Music & nature'),
             style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
-          _previewRow(t('حال‌وهوا', 'Mood'), t(selectedMood.fa, selectedMood.en)),
+          _previewRow(t('احساس امشب', 'Tonight’s feeling'), t(emotions[emotion].fa, emotions[emotion].en)),
+          _previewRow(t('لحن راوی', 'Narrator tone'), t(tones[tone].fa, tones[tone].en)),
+          _previewRow(t('فضای محیطی', 'Atmosphere'), t(selectedMood.fa, selectedMood.en)),
           if (videoMode) _previewRow(t('راوی', 'Narrator'), t(selectedVoice.fa, selectedVoice.en)),
           _previewRow(t('صداهای محیطی', 'Ambient layers'), selectedSounds.isEmpty ? t('انتخاب نشده', 'None selected') : selectedSounds),
-          _previewRow(t('مدت', 'Duration'), '${duration.round()} ${_secondsLabel()}'),
+          _previewRow(t('مدت', 'Duration'), '${duration.round()} ${t('دقیقه', 'minutes')}'),
           _previewRow(t('نور زنده', 'Living Light'), livingLightEnabled ? t('تطبیقی', 'Adaptive') : t('خاموش', 'Off')),
           const SizedBox(height: 10),
           if (_promptController.text.trim().isNotEmpty)
@@ -355,8 +396,6 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       ),
     );
   }
-
-  String _secondsLabel() => t('ثانیه', 'seconds');
 
   Widget _previewRow(String label, String value) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 6),
