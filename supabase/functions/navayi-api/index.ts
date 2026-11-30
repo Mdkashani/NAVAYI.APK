@@ -221,6 +221,30 @@ export default {
         }
       }
       const displayAmount = Number((Number(plan.price_usd) * fxRate).toFixed(6));
+      // Lock a server-side crypto quote for ten minutes. Never accept a client-supplied rate.
+      const tickerIds: Record<string, string> = {
+        BTC: "btc-bitcoin", SOL: "sol-solana", TRX: "trx-tron",
+        BNB: "bnb-binance-coin", XRP: "xrp-xrp", USDT: "usdt-tether",
+      };
+      const tickerId = tickerIds[asset];
+      if (!tickerId) return json({ error: "CRYPTO_ASSET_NOT_SUPPORTED" }, 400);
+      const quoteResponse = await fetch(
+        "https://api.coinpaprika.com/v1/tickers/" + tickerId + "?quotes=USD",
+        { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(10000) },
+      );
+      if (!quoteResponse.ok) return json({ error: "CRYPTO_PRICE_UNAVAILABLE" }, 503);
+      const quote = await quoteResponse.json();
+      const cryptoPriceUsd = Number(quote?.quotes?.USD?.price);
+      if (!Number.isFinite(cryptoPriceUsd) || cryptoPriceUsd <= 0) {
+        return json({ error: "CRYPTO_PRICE_INVALID" }, 503);
+      }
+      const precision: Record<string, number> = { BTC: 8, SOL: 6, TRX: 6, BNB: 8, XRP: 6, USDT: 6 };
+      const cryptoExpectedAmount = Number((Number(plan.price_usd) / cryptoPriceUsd).toFixed(precision[asset] ?? 8));
+      if (!Number.isFinite(cryptoExpectedAmount) || cryptoExpectedAmount <= 0) {
+        return json({ error: "CRYPTO_AMOUNT_INVALID" }, 503);
+      }
+      const quotedAt = new Date();
+      const quoteExpiresAt = new Date(quotedAt.getTime() + 10 * 60 * 1000);
       const { data: order, error } = await adminClient.from("payment_orders").insert({
         user_id: userId,
         plan_code: plan.code,
@@ -233,8 +257,14 @@ export default {
         fx_rate_date: fxRateDate,
         fx_source: "Frankfurter daily reference rates",
         wallet_address: wallet.address,
+        crypto_expected_amount: cryptoExpectedAmount,
+        crypto_price_usd: cryptoPriceUsd,
+        crypto_quote_source: "CoinPaprika ticker API",
+        crypto_quoted_at: quotedAt.toISOString(),
+        crypto_quote_expires_at: quoteExpiresAt.toISOString(),
         status: "pending",
-      }).select("id,plan_code,asset_code,network,expected_usd,currency_code,display_amount,fx_rate,fx_rate_date,fx_source,wallet_address,status,created_at").single();
+        verification_state: "pending",
+      }).select("id,plan_code,asset_code,network,expected_usd,currency_code,display_amount,fx_rate,fx_rate_date,fx_source,wallet_address,crypto_expected_amount,crypto_price_usd,crypto_quote_source,crypto_quoted_at,crypto_quote_expires_at,status,created_at").single();
       if (error) return json({ error: "ORDER_CREATE_FAILED" }, 500);
       return json({ order });
     }
