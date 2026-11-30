@@ -273,6 +273,14 @@ export default {
       const orderId = String(body.order_id ?? "");
       const txHash = String(body.tx_hash ?? "").trim();
       if (txHash.length < 8 || txHash.length > 200) return json({ error: "INVALID_TX_HASH" }, 400);
+      const { data: existingOrder, error: loadError } = await adminClient.from("payment_orders")
+        .select("id,crypto_quote_expires_at,crypto_expected_amount,tx_hash")
+        .eq("id", orderId).eq("user_id", userId).eq("status", "pending").maybeSingle();
+      if (loadError || !existingOrder) return json({ error: "ORDER_NOT_SUBMITTABLE" }, 409);
+      if (!existingOrder.crypto_expected_amount || !existingOrder.crypto_quote_expires_at ||
+          new Date(existingOrder.crypto_quote_expires_at).getTime() <= Date.now()) {
+        return json({ error: "CRYPTO_QUOTE_EXPIRED" }, 409);
+      }
       const { data, error } = await adminClient.from("payment_orders")
         .update({ tx_hash: txHash, status: "submitted", verification_state: "pending", submitted_at: new Date().toISOString() })
         .eq("id", orderId).eq("user_id", userId).eq("status", "pending")
