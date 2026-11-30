@@ -208,7 +208,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(t('هماهنگی نور با تجربه', 'Light follows the experience'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
               const SizedBox(height: 3),
-              Text(t('کنترل شدت جلوه‌های نوری', 'Control the ambient light intensity'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 10)),
+              Text(t('هماهنگی خودکار نور با حال‌وهوا و جلسه', 'Light adapts automatically to mood and session'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 10)),
             ])),
             Switch.adaptive(
               value: livingLightEnabled,
