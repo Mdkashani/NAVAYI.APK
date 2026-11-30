@@ -1,0 +1,97 @@
+# NAVAYI — Audit & Execution Checklist
+Last audited: 2026-11-30
+Repository: Mdkashani/NAVAYI.APK (private, default branch: main)
+Latest inspected commit: ac4af8c0db4ec43e9ea97205a8e2638bf1a44122
+Lovable project: NAVAYI Living Universe (1507e35f-6c9b-4c90-8956-45697cdfb22a)
+
+Legend: [x] verified complete; [~] partial / present but not production-verified; [ ] not done or blocked.
+
+## 1. Repository and build
+- [x] Confirm private GitHub repository and main branch.
+- [x] Inspect current Flutter project structure and dependency manifest.
+- [x] Inspect current CI workflow and latest run.
+- [x] Latest inspected CI run passed Flutter analyze, tests, debug APK build and release APK build (run 46306059435, commit ac4af8c).
+- [x] Debug APK artifact uploaded (85,213,061 bytes).
+- [x] Release APK artifact uploaded (27,414,824 bytes; artifact expires 2026-12-06 20:34:25 UTC).
+- [ ] Download and install the latest release APK on a physical Android device.
+- [ ] Verify all app routes and user flows on device.
+- [ ] Verify release signing and production package configuration.
+
+## 2. Screens and UI/UX
+- [x] Flutter app shell, dark theme, localization and five-tab navigation exist.
+- [x] Splash screen implementation exists and calls the welcome audio asset path.
+- [~] Home, Explore, Create Studio, Player, Profile and screen-map UI exist; visual/functional acceptance on device is pending.
+- [~] 36-screen map exists as a navigable first-pass design inventory; it is not evidence that 36 production workflows exist.
+- [ ] Audit every screen for navigation, loading, empty, error and success states.
+- [ ] Complete missing production screens and route wiring.
+- [ ] Review 390x844 mobile layout, Persian RTL, English LTR, accessibility and motion performance.
+- [ ] Confirm Grok source images are bundled locally rather than remote-only previews.
+
+## 3. Audio, AI and Living Light
+- [~] Splash references assets/audio/1000006329.mp3, but the binary is not yet present in the repository assets folder.
+- [~] Audio player shell and ambient mixer UI exist.
+- [ ] Transfer and verify the actual MP3 and eight original Grok JPG assets in GitHub assets.
+- [ ] Connect real nature sound files and validate multi-layer playback.
+- [~] AI assistant and TTS/STT server actions exist in code; provider secrets, voice IDs and live requests require verification.
+- [ ] Complete real story generation with narrator persona, selected tone, mood and requested duration.
+- [ ] Implement and test Living Light adaptive mixing using mood, ambient sound, narrator tone and session progress.
+- [ ] Verify background playback, sleep timer, fades, battery use and interruption handling.
+
+## 4. Subscription and payments — live database inspection
+- [x] Confirm Supabase project NAVAYI is ACTIVE_HEALTHY.
+- [x] Confirm wallet_addresses table has six active rows.
+- [x] Active crypto assets currently configured:
+  - BTC — Bitcoin
+  - SOL — Solana
+  - TRX — TRON (TRC20)
+  - BNB — BNB Smart Chain (BEP20)
+  - XRP — XRP Ledger
+  - USDT — TRON (TRC20)
+- [x] Crypto payment UI, order creation, TXID submission and admin review code exist.
+- [x] Payment orders are designed to snapshot fiat display currency and FX rate.
+- [ ] Verify ownership and correctness of all six wallet addresses and networks with the account owner before accepting funds.
+- [ ] Create and activate VIP subscription plans; live vip_plans table currently has zero rows.
+- [ ] Complete crypto quote calculation and persist crypto_expected_amount for each order.
+- [ ] Implement and test on-chain transaction verification. Current live navayi-api function has no chain-verification action; admin confirmation requires verification_state='verified' and crypto_expected_amount, so the existing flow cannot complete a verified order end-to-end.
+- [ ] Test wrong-network, wrong-token, underpayment, duplicate TXID, expired quote and confirmation cases.
+- [ ] Add PayPal as a visible payment method in a disabled / “Coming soon” state only. No PayPal checkout or API integration should be active.
+- [ ] Keep crypto as the only enabled payment method until its full verification flow passes end-to-end tests.
+- [ ] Test subscription activation, renewal, expiry, refunds/rejections and entitlement enforcement.
+
+### Payment policy
+- Cryptocurrency: intended enabled method, limited to the six currently active database assets listed above; do not enable live collection until address ownership, quotes and on-chain verification pass.
+- PayPal: visible but disabled; no payment requests or checkout.
+- Other fiat / bank methods: hidden or disabled for now.
+- Never commit wallet secrets, private keys, seed phrases or API secrets.
+
+## 5. Backend, admin and security
+- [~] Supabase Auth, RLS-protected user tables, library and session history schema exist.
+- [~] Admin dashboard UI and role checks exist.
+- [ ] Verify RLS policies and server-side role enforcement against the live project.
+- [ ] Verify all edge-function secrets and provider status without exposing values.
+- [ ] Verify admin integrations status and payment verification configuration.
+- [ ] Run Supabase security and performance advisors.
+- [ ] Add audit logs for payment changes and admin decisions.
+
+## 6. Lovable status
+- [x] Confirm Lovable project exists and read its current files and roadmap.
+- [x] Confirm it is a separate TanStack Start / React PWA prototype, not the Flutter source project.
+- [x] Confirm current Lovable agent state is needs_attention / out_of_credits; no edits or new build were made during this audit.
+- [ ] Resume Lovable code changes after workspace credits are available.
+- [ ] Align Lovable prototype with Flutter screen map and current NAVAYI product decisions.
+- [ ] Verify its build and route tests; do not publish without explicit release approval.
+
+## 7. Immediate execution order
+1. [x] Audit GitHub, Lovable, CI, payment code and live wallet table.
+2. [ ] Verify wallet addresses and networks with the owner.
+3. [ ] Implement PayPal disabled UI and a single payment-method selector.
+4. [ ] Configure active VIP plans and crypto quote generation.
+5. [ ] Implement chain verification and end-to-end payment tests.
+6. [ ] Integrate original audio and image assets.
+7. [ ] Complete Home, onboarding, Create Studio and immersive player flows.
+8. [ ] Complete Living Light and real AI/TTS integration.
+9. [ ] Finish the remaining screen audit, backend hardening and device tests.
+10. [ ] Build, download and install a new release APK; verify before release.
+
+## Important status note
+A successful CI build proves that the checked-out Flutter source compiles and packages. It does not prove that payment collection, wallet ownership, AI provider configuration, audio assets, or all 36 production workflows are operational.
