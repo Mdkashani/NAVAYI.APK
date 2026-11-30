@@ -247,7 +247,7 @@ class _HomeContent extends StatelessWidget {
                     style: const TextStyle(fontSize: 9, letterSpacing: 1.7, color: Color(0xFFB7B0FF), fontWeight: FontWeight.w700)),
                 ]),
                 const Spacer(),
-                Text(_t(context, 'آرامش را\\nبه جریان تبدیل کن', 'Let calm\\nfind its rhythm'),
+                Text(_t(context, 'آرامش را\nبه جریان تبدیل کن', 'Let calm\nfind its rhythm'),
                   style: const TextStyle(fontSize: 30, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -.4)),
                 const SizedBox(height: 12),
                 SizedBox(width: 270, child: Text(l10n.homeDescription,
