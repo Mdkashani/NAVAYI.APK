@@ -218,20 +218,49 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
             ),
           ]),
           if (livingLightEnabled) ...[
-            const SizedBox(height: 9),
-            Row(children: [
-              Text(t('شدت نور', 'Light intensity'), style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
-              const Spacer(),
-              Text('${(livingLightIntensity * 100).round()}%', style: const TextStyle(fontSize: 11, color: NavayiColors.livingTeal, fontWeight: FontWeight.w700)),
-            ]),
-            Slider(
-              value: livingLightIntensity,
-              onChanged: (v) => setState(() => livingLightIntensity = v),
-              activeColor: NavayiColors.livingTeal,
+            const SizedBox(height: 12),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeInOut,
+              height: 74,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: moods[mood].colors.map((color) => color.withValues(alpha: .72)).toList(),
+                ),
+                border: Border.all(color: Colors.white.withValues(alpha: .13)),
+                boxShadow: [
+                  BoxShadow(color: moods[mood].colors.first.withValues(alpha: .28), blurRadius: 22, spreadRadius: 1),
+                ],
+              ),
+              child: Stack(children: [
+                PositionedDirectional(
+                  end: 24, top: 10,
+                  child: Container(
+                    width: 52, height: 52,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const RadialGradient(colors: [Color(0xBFFFFFFF), Color(0x00FFFFFF)]),
+                      boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: .20), blurRadius: 20, spreadRadius: 8)],
+                    ),
+                  ),
+                ),
+                Center(child: Text(
+                  t('نور هماهنگ با حال‌وهوا', 'Light follows your atmosphere'),
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
+                )),
+              ]),
             ),
-            Text(t('تحلیل زنده صدا هنوز به موتور نور متصل نشده است.', 'Live audio analysis is not yet connected to the light engine.'),
-              style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
-          ],
+            const SizedBox(height: 8),
+            Text(t(
+              'نور به‌صورت خودکار از حال‌وهوا و پیشرفت جلسه پیروی می‌کند؛ هنگام آرام‌شدن صدا، شدت آن نیز به‌آرامی کاهش می‌یابد. این پیش‌نمایش بصری است و هنوز به تحلیل زنده صوت متصل نیست.',
+              'Light is designed to adapt to the selected mood and session progress, then fade as audio settles. This is a visual preview; live audio analysis is not connected yet.',
+            ), style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary, height: 1.45)),
+          ] else
+            Text(t('نور محیطی خاموش است.', 'Ambient light is off.'),
+              style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
         ]),
       ),
       const SizedBox(height: 24),
