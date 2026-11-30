@@ -216,7 +216,7 @@ export default {
         const fx = await fxResponse.json();
         fxRate = Number(fx.rate);
         fxRateDate = String(fx.date ?? "");
-        if (!Number.isFinite(fxRate) || fxRate <= 0 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(fxRateDate)) {
+        if (!Number.isFinite(fxRate) || fxRate <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(fxRateDate)) {
           return json({ error: "FX_RATE_INVALID" }, 503);
         }
       }
