@@ -1,7 +1,7 @@
 # NAVAYI — Audit & Execution Checklist
 Last audited: 2026-11-30
 Repository: Mdkashani/NAVAYI.APK (private, default branch: main)
-Latest inspected commit: 69b61324af7869c359bf8a170b185d83755cf44e
+Latest inspected commit: 6487fecd37b5e046753a1ecdfb4b02338b93e7b5
 Lovable project: NAVAYI Living Universe (1507e35f-6c9b-4c90-8956-45697cdfb22a)
 
 Legend: [x] verified complete; [~] partial / present but not production-verified; [ ] not done or blocked.
@@ -92,7 +92,9 @@ Legend: [x] verified complete; [~] partial / present but not production-verified
 - [ ] Align Lovable prototype with Flutter screen map and current NAVAYI product decisions.
 - [ ] Verify its build and route tests; do not publish without explicit release approval.
 
-## 7. Recent implementation commits\n- Crypto quote calculation and quote display: `12ee40aa099cc401b91e1c234f05e12785bbfa68`, `2e3c08557944c9024367dbf0aed1b598badbb36a`.\n- Living Light automatic-control preview: `eeb152c29dea0ecfcd01896e318e8ec3b94c1309`.\n- Visual and interaction specification: `ee8e890d71b0ad10de4a3a19ad77e492d4f7e3c7`.\n\n## 8. Immediate execution order
+## 7. Recent implementation commits
+- Home hero Persian/English line-break rendering fix: `3cb827e420920270d3f3a370c10b333c214a088f`.
+- Correct FX quote date validation (`YYYY-MM-DD`) for non-USD order creation: `6487fecd37b5e046753a1ecdfb4b02338b93e7b5`.\n- Crypto quote calculation and quote display: `12ee40aa099cc401b91e1c234f05e12785bbfa68`, `2e3c08557944c9024367dbf0aed1b598badbb36a`.\n- Living Light automatic-control preview: `eeb152c29dea0ecfcd01896e318e8ec3b94c1309`.\n- Visual and interaction specification: `ee8e890d71b0ad10de4a3a19ad77e492d4f7e3c7`.\n\n## 8. Immediate execution order
 1. [x] Audit GitHub, Lovable, CI, payment code and live wallet table.
 2. [ ] Verify wallet addresses and networks with the owner.
 3. [ ] Implement PayPal disabled UI and a single payment-method selector.
