@@ -35,7 +35,7 @@ Legend: [x] verified complete; [~] partial / present but not production-verified
 - [~] AI assistant and TTS/STT server actions exist in code; provider secrets, voice IDs and live requests require verification.
 - [ ] Configure free-tier speech generation with Voice Studio, and Premium/VIP speech with ElevenLabs; evaluate Gemini TTS as an additional Premium/VIP provider behind a provider abstraction, subject to API access, regional availability and cost tests.
 - [ ] Complete real story generation with narrator persona, selected tone, mood and requested duration.
-- [ ] Implement and test Living Light adaptive mixing using mood, ambient sound, narrator tone and session progress.
+- [~] Create Studio Living Light control now follows the agreed automatic model (on/off only) and displays a mood-linked visual preview; live audio-reactive mixing and session-progress fade remain unimplemented.
 - [ ] Verify background playback, sleep timer, fades, battery use and interruption handling.
 
 ## 4. Subscription and payments — live database inspection
@@ -52,7 +52,7 @@ Legend: [x] verified complete; [~] partial / present but not production-verified
 - [x] Payment orders are designed to snapshot fiat display currency and FX rate.
 - [x] Account owner confirmed that all six configured wallet addresses and networks are correct (2026-11-30).
 - [ ] Create and activate VIP subscription plans; live vip_plans table currently has zero rows.
-- [ ] Fetch a fresh market quote at order creation and persist crypto_expected_amount, quote source, timestamp and expiry for each order; show the exact crypto amount to the user.
+- [~] Server-side CoinPaprika USD ticker lookup now calculates and stores crypto_expected_amount, price, source, quote timestamp and 10-minute expiry; checkout displays the exact amount and expiry. Still requires live API verification, decimal/rounding tests and a full end-to-end order test.
 - [ ] Implement automatic on-chain TXID/hash verification. User submits the full transaction hash (not an 8-character code); backend queries the correct chain/indexer and verifies recipient wallet, network, asset/token contract, exact amount, successful status, required confirmations, timestamp/quote window and that the TXID has not been used by another order. Current live navayi-api function has no chain-verification action; admin confirmation requires verification_state='verified' and crypto_expected_amount, so the existing flow cannot complete a verified order end-to-end.
 - [ ] On successful verification, atomically mark the order verified/confirmed and activate the purchased subscription; on mismatch, keep it pending or reject with a clear reason. Never trust client-side confirmation.
 - [ ] Test wrong-network, wrong-token, underpayment, overpayment policy, duplicate TXID, expired quote, pending/unconfirmed transaction, reorg/failed transaction and confirmation cases.
@@ -92,7 +92,7 @@ Legend: [x] verified complete; [~] partial / present but not production-verified
 - [ ] Align Lovable prototype with Flutter screen map and current NAVAYI product decisions.
 - [ ] Verify its build and route tests; do not publish without explicit release approval.
 
-## 7. Immediate execution order
+## 7. Recent implementation commits\n- Crypto quote calculation and quote display: `12ee40aa099cc401b91e1c234f05e12785bbfa68`, `2e3c08557944c9024367dbf0aed1b598badbb36a`.\n- Living Light automatic-control preview: `eeb152c29dea0ecfcd01896e318e8ec3b94c1309`.\n- Visual and interaction specification: `ee8e890d71b0ad10de4a3a19ad77e492d4f7e3c7`.\n\n## 8. Immediate execution order
 1. [x] Audit GitHub, Lovable, CI, payment code and live wallet table.
 2. [ ] Verify wallet addresses and networks with the owner.
 3. [ ] Implement PayPal disabled UI and a single payment-method selector.
