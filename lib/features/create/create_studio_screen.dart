@@ -15,7 +15,6 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   final Map<int, double> soundVolumes = {0: .62, 2: .38};
   double duration = 30;
   bool livingLightEnabled = true;
-  double livingLightIntensity = .65;
   bool get fa => Localizations.localeOf(context).languageCode == 'fa';
   String t(String f, String e) => fa ? f : e;
 
@@ -326,7 +325,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
           if (videoMode) _previewRow(t('راوی', 'Narrator'), t(selectedVoice.fa, selectedVoice.en)),
           _previewRow(t('صداهای محیطی', 'Ambient layers'), selectedSounds.isEmpty ? t('انتخاب نشده', 'None selected') : selectedSounds),
           _previewRow(t('مدت', 'Duration'), '${duration.round()} ${_secondsLabel()}'),
-          _previewRow(t('نور زنده', 'Living Light'), livingLightEnabled ? '${(livingLightIntensity * 100).round()}%' : t('خاموش', 'Off')),
+          _previewRow(t('نور زنده', 'Living Light'), livingLightEnabled ? t('تطبیقی', 'Adaptive') : t('خاموش', 'Off')),
           const SizedBox(height: 10),
           if (_promptController.text.trim().isNotEmpty)
             Container(
