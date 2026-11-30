@@ -150,15 +150,13 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
         ),
         if (order['status'] == 'pending') TextField(controller: _txController, textDirection: ui.TextDirection.ltr, decoration: InputDecoration(labelText: _t('هش کامل تراکنش (TXID)', 'Full transaction hash (TXID)'))),
         if (order['status'] == 'pending') FilledButton(
-          onPressed: _working || (order['crypto_quote_expires_at'] != null &&
-            DateTime.tryParse(order['crypto_quote_expires_at'].toString())?.isBefore(DateTime.now()) == true)
-            ? null : _submitTx,
+          onPressed: _working ? null : _submitTx,
           child: Text(_t('ثبت هش تراکنش', 'Submit transaction hash')),
         ),
         if (order['status'] == 'pending' && order['crypto_quote_expires_at'] != null &&
           DateTime.tryParse(order['crypto_quote_expires_at'].toString())?.isBefore(DateTime.now()) == true)
-          Text(_t('مهلت این نرخ تمام شده است؛ سفارش تازه ایجاد کنید و با مبلغ جدید پرداخت کنید.',
-            'This quote has expired. Create a new order and pay the newly quoted amount.'),
+          Text(_t('مهلت نرخ نمایش‌داده‌شده تمام شده است؛ هش را ثبت کنید تا زمان واقعی تراکنش روی شبکه بررسی شود.',
+            'The displayed quote has expired. Submit the transaction hash so its on-chain timestamp can be checked.'),
             style: const TextStyle(color: Colors.amberAccent, fontSize: 11)),
         if (order['status'] != 'pending') Text(_t('در انتظار بررسی مدیر', 'Awaiting admin review'), style: const TextStyle(color: Colors.amberAccent)),
       ]),
