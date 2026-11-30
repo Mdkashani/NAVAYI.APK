@@ -109,3 +109,13 @@ Legend: [x] verified complete; [~] partial / present but not production-verified
 
 ## Important status note
 A successful CI build proves that the checked-out Flutter source compiles and packages. It does not prove that payment collection, wallet ownership, AI provider configuration, audio assets, or all 36 production workflows are operational.
+
+## 9. Latest implementation pass — 2026-11-30
+- [x] Add an explicit emotional check-in to Create Studio: calm, anxious, sad, exhausted, overthinking, lonely, frustrated and worried.
+- [x] Add narrator delivery styles: motherly, friendly, compassionate, calm/neutral and encouraging.
+- [x] Replace the incorrect seconds-based duration selector with a 5–30 minute relaxation-session selector.
+- [x] Include selected emotion, narrator tone, ambience and duration in the setup preview.
+- [x] Add widget tests for the emotional check-in, narrator-tone choices and minute-based duration.
+- [~] GitHub Actions is running against commit `6a30678d8e19a67d8b148adc03e1f9d521dea43d`; test/analyze/APK outcome not yet verified.
+- [ ] Connect these selections to the real session/story-generation request; the current screen remains an interactive prototype.
+- [ ] Revisit duration entitlements (Free/Premium/VIP) before enabling paid session limits.
