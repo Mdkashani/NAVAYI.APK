@@ -104,6 +104,37 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
         Text(_t('سفارش پرداخت شما', 'Your payment order'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         SelectableText('Order ID: ' + order['id'].toString()),
         Text('Asset: ' + order['asset_code'].toString() + ' • ' + order['network'].toString()),
+        if (order['crypto_expected_amount'] != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(
+                color: NavayiColors.cosmicPurple.withValues(alpha: .35),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: NavayiColors.violet.withValues(alpha: .35)),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(_t('مبلغ دقیق قابل واریز', 'Exact amount to send'),
+                  style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 11)),
+                const SizedBox(height: 5),
+                SelectableText(
+                  order['crypto_expected_amount'].toString() + ' ' + order['asset_code'].toString(),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                ),
+                if (order['crypto_quote_expires_at'] != null)
+                  Text(
+                    _t('اعتبار نرخ تا: ', 'Quote expires: ') +
+                    DateFormat('yyyy-MM-dd HH:mm').format(DateTime.parse(order['crypto_quote_expires_at'].toString()).toLocal()),
+                    style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary),
+                  ),
+                if (order['crypto_quote_source'] != null)
+                  Text('Rate: ' + order['crypto_quote_source'].toString(),
+                    style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
+              ]),
+            ),
+          ),
         Text(l10n.basePrice + ': ' + String.fromCharCode(36) + order['expected_usd'].toString() + ' USD'),
         if (order['display_amount'] != null) Text(l10n.priceInSelectedCurrency + ': ' + NumberFormat('#,##0.00').format(num.tryParse(order['display_amount'].toString()) ?? 0) + ' ' + (order['currency_code'] ?? 'USD').toString()),
         if (order['fx_rate_date'] != null) Text(l10n.fxRateDate + ': ' + order['fx_rate_date'].toString(), style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
@@ -117,8 +148,18 @@ class _CryptoPaymentsScreenState extends State<CryptoPaymentsScreen> {
           icon: const Icon(Icons.copy_rounded),
           label: Text(_t('کپی آدرس', 'Copy address')),
         ),
-        if (order['status'] == 'pending') TextField(controller: _txController, textDirection: ui.TextDirection.ltr, decoration: InputDecoration(labelText: _t('شناسه تراکنش (TXID)', 'Transaction ID (TXID)'))),
-        if (order['status'] == 'pending') FilledButton(onPressed: _working ? null : _submitTx, child: Text(_t('ثبت شناسه تراکنش', 'Submit transaction ID'))),
+        if (order['status'] == 'pending') TextField(controller: _txController, textDirection: ui.TextDirection.ltr, decoration: InputDecoration(labelText: _t('هش کامل تراکنش (TXID)', 'Full transaction hash (TXID)'))),
+        if (order['status'] == 'pending') FilledButton(
+          onPressed: _working || (order['crypto_quote_expires_at'] != null &&
+            DateTime.tryParse(order['crypto_quote_expires_at'].toString())?.isBefore(DateTime.now()) == true)
+            ? null : _submitTx,
+          child: Text(_t('ثبت هش تراکنش', 'Submit transaction hash')),
+        ),
+        if (order['status'] == 'pending' && order['crypto_quote_expires_at'] != null &&
+          DateTime.tryParse(order['crypto_quote_expires_at'].toString())?.isBefore(DateTime.now()) == true)
+          Text(_t('مهلت این نرخ تمام شده است؛ سفارش تازه ایجاد کنید و با مبلغ جدید پرداخت کنید.',
+            'This quote has expired. Create a new order and pay the newly quoted amount.'),
+            style: const TextStyle(color: Colors.amberAccent, fontSize: 11)),
         if (order['status'] != 'pending') Text(_t('در انتظار بررسی مدیر', 'Awaiting admin review'), style: const TextStyle(color: Colors.amberAccent)),
       ]),
     ),
