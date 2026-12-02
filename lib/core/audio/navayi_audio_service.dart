@@ -14,7 +14,7 @@ class NavayiAudioService {
     unawaited(_player.play());
   }
 
-  Future<void> playWelcomeOnce() => playAsset('assets/audio/1000006329.mp3');
+  Future<void> playWelcomeOnce() => playAsset('assets/audio/1000006329 (1).mp3');
 
   Future<void> fadeOutAndStop({Duration duration = const Duration(milliseconds: 600)}) async {
     if (!_player.playing) {
