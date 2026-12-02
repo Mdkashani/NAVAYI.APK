@@ -84,7 +84,7 @@ class _NavayiAppState extends State<NavayiApp> {
                 return NavayiOnboardingScreen(onContinue: () => setState(() {}));
               }
               if (user == null) return AuthScreen(locale: locale, onLocaleChanged: _selectLocale);
-              return NavayiWorkspaceShell(activeLanguage: NavayiLocale.label(locale),
+              return NavayiWorkspaceShell(userLabel: user.email ?? user.id, activeLanguage: NavayiLocale.label(locale),
                 onChangeLanguage: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => LanguageSelectionScreen(current: locale, onSelected: (v) { _selectLocale(v); Navigator.of(context).pop(); }))),
                 onSignOut: NavayiBackend.signOut);
