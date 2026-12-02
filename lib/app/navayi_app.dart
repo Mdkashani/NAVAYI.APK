@@ -71,7 +71,7 @@ class _NavayiAppState extends State<NavayiApp> {
           final user = snapshot.data?.session?.user ?? NavayiBackend.currentUser;
           if (user != null) unawaitedRemember(user);
           if (!_splashComplete) return NavayiSplashScreen(onReady: () { if (mounted) setState(() => _splashComplete = true); });
-          if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) return const AuthScreen(locale: Locale('en'), onLocaleChanged: _selectLocale);
+          if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) return AuthScreen(locale: const Locale('en'), onLocaleChanged: _selectLocale);
           return FutureBuilder<SharedPreferences>(
             future: SharedPreferences.getInstance(),
             builder: (context, prefSnap) {
