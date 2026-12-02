@@ -10,7 +10,7 @@ abstract class NavayiAudioPlayerPort {
 }
 
 class NavayiIntroAudioController extends ChangeNotifier {
-  NavayiIntroAudioController(this.player, {this.assetPath = 'assets/audio/1000006329.mp3'});
+  NavayiIntroAudioController(this.player, {this.assetPath = 'assets/audio/1000006329 (1).mp3'});
   final NavayiAudioPlayerPort player;
   final String assetPath;
   bool _enabled = false;
