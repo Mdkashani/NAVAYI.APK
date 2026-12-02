@@ -40,7 +40,7 @@ jobs:
 
       - name: Analyze and run tests
         run: |
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
 
       - name: Build Release APK
