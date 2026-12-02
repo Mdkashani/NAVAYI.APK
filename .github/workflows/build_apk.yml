@@ -35,6 +35,23 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Generate missing Android platform
+        run: |
+          if [ ! -f "android/app/build.gradle" ] && [ ! -f "android/app/build.gradle.kts" ]; then
+            flutter create --platforms=android --org com.navayi --project-name navayi .
+          fi
+
+      - name: Verify Flutter and Android project structure
+        run: |
+          test -f pubspec.yaml || { echo "ERROR: pubspec.yaml is missing"; exit 1; }
+          test -f lib/main.dart || { echo "ERROR: lib/main.dart is missing"; exit 1; }
+          test -f android/gradlew || { echo "ERROR: Android Gradle wrapper is missing"; exit 1; }
+          test -f android/app/src/main/AndroidManifest.xml || { echo "ERROR: AndroidManifest.xml is missing"; exit 1; }
+          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
+            echo "ERROR: Android app Gradle build file is missing"
+            exit 1
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
