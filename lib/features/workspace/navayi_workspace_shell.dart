@@ -31,7 +31,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
     _checkAsset();
   }
   Future<void> _checkAsset() async {
-    try { await rootBundle.load('assets/audio/1000006329.mp3'); if (mounted) setState(() => _assetAvailable = true); }
+    try { await rootBundle.load('assets/audio/1000006329 (1).mp3'); if (mounted) setState(() => _assetAvailable = true); }
     catch (_) { if (mounted) setState(() => _assetAvailable = false); }
   }
   @override
@@ -101,6 +101,6 @@ class _MissingAssetNotice extends StatelessWidget {
   const _MissingAssetNotice();
   @override
   Widget build(BuildContext context) => const Card(child: Padding(
-    padding: EdgeInsets.all(14), child: Text('Audio asset unavailable: assets/audio/1000006329.mp3 was not found. Playback is disabled; add the original verified file to enable it.'),
+    padding: EdgeInsets.all(14), child: Text('Audio asset unavailable: assets/audio/1000006329 (1).mp3 was not found. Playback is disabled; add the original verified file to enable it.'),
   ));
 }
