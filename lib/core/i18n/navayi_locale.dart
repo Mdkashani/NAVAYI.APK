@@ -2,23 +2,17 @@ import 'package:flutter/widgets.dart';
 
 class NavayiLocale {
   static const supportedLocales = <Locale>[
-    Locale('en'), Locale('fa'), Locale('ar'), Locale('de'), Locale('fr'),
-    Locale.fromSubtags(languageCode: 'es', countryCode: '419'),
-    Locale('es', 'MX'),
-    Locale('pt', 'BR'), Locale('tr'), Locale('it'), Locale('ko'),
-    Locale('hi'), Locale('zh', 'CN'), Locale('zh', 'TW'),
+    Locale('en'), Locale('de'), Locale('fr'), Locale('tr'), Locale('fa'),
+    Locale('ar'), Locale('ko'), Locale('zh'), Locale('hi'), Locale('es'),
   ];
   static const rtlLanguages = {'fa', 'ar'};
   static bool isRtl(Locale locale) => rtlLanguages.contains(locale.languageCode);
-
-  static String label(Locale locale) => switch (locale.toLanguageTag()) {
-    'en' => 'English', 'fa' => 'فارسی', 'ar' => 'العربية',
-    'de' => 'Deutsch', 'fr' => 'Français',
-    'es-419' => 'Español (Latinoamérica)',
-    'es-MX' => 'Español (México)',
-    'pt-BR' => 'Português (Brasil)', 'tr' => 'Türkçe',
-    'it' => 'Italiano', 'ko' => '한국어', 'hi' => 'हिन्दी',
-    'zh-CN' => '简体中文', 'zh-TW' => '繁體中文',
-    _ => locale.toLanguageTag(),
+  static String label(Locale locale) => switch (locale.languageCode) {
+    'en' => 'English', 'de' => 'Deutsch', 'fr' => 'Français',
+    'tr' => 'Türkçe', 'fa' => 'فارسی', 'ar' => 'العربية',
+    'ko' => '한국어', 'zh' => '中文', 'hi' => 'हिन्दी',
+    'es' => 'Español (México)', _ => locale.languageCode,
   };
+  static String nativeName(Locale locale) => label(locale);
+  static String languageCode(Locale locale) => locale.languageCode;
 }

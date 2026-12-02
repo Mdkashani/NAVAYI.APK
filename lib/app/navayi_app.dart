@@ -1,157 +1,98 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:navayi/l10n/generated/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/backend/navayi_backend.dart';
 import '../core/i18n/navayi_locale.dart';
 import '../core/theme/navayi_theme.dart';
 import '../features/auth/auth_screen.dart';
-import '../features/home/home_screen.dart';
-import '../features/auth/password_reset_screen.dart';
+import '../features/onboarding/language_selection_screen.dart';
+import '../features/onboarding/navayi_onboarding_screen.dart';
 import '../features/splash/navayi_splash_screen.dart';
+import '../features/workspace/navayi_workspace_shell.dart';
+import '../l10n/generated/app_localizations.dart';
 
 class NavayiApp extends StatefulWidget {
   const NavayiApp({super.key});
   @override
   State<NavayiApp> createState() => _NavayiAppState();
 }
-
 class _NavayiAppState extends State<NavayiApp> {
-  Locale _uiLocale = const Locale('fa');
-  Locale _narratorLocale = const Locale('fa');
-  Locale _conversationLocale = const Locale('fa');
+  Locale? _locale;
   bool _splashComplete = false;
-  bool _preferencesLoading = false;
-  String? _preferencesUserId;
-
-  Locale _localeFromTag(Object? raw, Locale fallback) {
-    if (raw is! String) return fallback;
-    for (final locale in NavayiLocale.supportedLocales) {
-      if (locale.toLanguageTag().toLowerCase() == raw.toLowerCase()) {
-        return locale;
-      }
-    }
-    return fallback;
-  }
-
-  Future<void> _restorePreferencesFor(String userId) async {
-    if (_preferencesLoading || _preferencesUserId == userId) return;
-    _preferencesLoading = true;
-    try {
-      final prefs = await NavayiBackend.loadLanguagePreferences();
-      if (!mounted || NavayiBackend.currentUser?.id != userId) return;
-      setState(() {
-        if (prefs != null) {
-          _uiLocale = _localeFromTag(prefs['ui_locale'], _uiLocale);
-          _narratorLocale =
-              _localeFromTag(prefs['narrator_locale'], _narratorLocale);
-          _conversationLocale =
-              _localeFromTag(prefs['conversation_locale'], _conversationLocale);
-        }
-        _preferencesUserId = userId;
-      });
-    } catch (_) {
-      // Keep defaults when offline or when no saved preferences exist.
-      if (mounted && NavayiBackend.currentUser?.id == userId) {
-        setState(() => _preferencesUserId = userId);
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _preferencesLoading = false);
-      } else {
-        _preferencesLoading = false;
-      }
-    }
-  }
-
-  Future<void> _savePreferences() async {
-    try {
-      await NavayiBackend.saveLanguagePreferences(
-        uiLocale: _uiLocale.toLanguageTag(),
-        narratorLocale: _narratorLocale.toLanguageTag(),
-        conversationLocale: _conversationLocale.toLanguageTag(),
-      );
-    } catch (_) {
-      // A temporary network failure must not interrupt the listening experience.
-    }
-  }
-
-  void _setUiLocale(Locale value) {
-    setState(() => _uiLocale = value);
-    _savePreferences();
-  }
-
-  void _setNarratorLocale(Locale value) {
-    setState(() => _narratorLocale = value);
-    _savePreferences();
-  }
-
-  void _setConversationLocale(Locale value) {
-    setState(() => _conversationLocale = value);
-    _savePreferences();
-  }
-
+  bool _loadingPrefs = true;
+  String? _savedUser;
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'NAVAYI',
-    debugShowCheckedModeBanner: false,
-    theme: NavayiTheme.dark(locale: _uiLocale),
-    locale: _uiLocale,
-    supportedLocales: NavayiLocale.supportedLocales,
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    builder: (context, child) {
-      final media = MediaQuery.of(context);
-      final accessibleScaler = media.textScaler.clamp(
-        minScaleFactor: 0.85,
-        maxScaleFactor: 1.35,
-      );
-      return MediaQuery(
-        data: media.copyWith(textScaler: accessibleScaler),
-        child: Directionality(
-          textDirection: NavayiLocale.isRtl(_uiLocale)
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-          child: child ?? const SizedBox.shrink(),
-        ),
-      );
-    },
-    home: StreamBuilder(
-      stream: NavayiBackend.authChanges,
-      builder: (context, snapshot) {
-        final user = snapshot.data?.session?.user ?? NavayiBackend.currentUser;
-        if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) {
-          return const PasswordResetScreen();
-        }
-        if (!_splashComplete) {
-          return NavayiSplashScreen(onReady: () {
-            if (mounted) setState(() => _splashComplete = true);
-          });
-        }
-        if (user == null) return AuthScreen(locale: _uiLocale, onLocaleChanged: _setUiLocale);
-        if (_preferencesUserId != user.id) {
-          if (!_preferencesLoading) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _restorePreferencesFor(user.id);
-            });
-          }
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        return HomeScreen(
-          uiLocale: _uiLocale,
-          narratorLocale: _narratorLocale,
-          conversationLocale: _conversationLocale,
-          onUiLocaleChanged: _setUiLocale,
-          onNarratorLocaleChanged: _setNarratorLocale,
-          onConversationLocaleChanged: _setConversationLocale,
-        );
+  void initState() { super.initState(); _loadPrefs(); }
+  Future<void> _loadPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final code = prefs.getString('navayi_selected_language');
+    if (!mounted) return;
+    setState(() {
+      _locale = NavayiLocale.supportedLocales.firstWhere(
+        (l) => l.languageCode == code, orElse: () => const Locale('en'));
+      _loadingPrefs = false;
+    });
+  }
+  Future<void> _selectLocale(Locale locale) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('navayi_selected_language', locale.languageCode);
+    if (mounted) setState(() => _locale = locale);
+  }
+  Future<void> _rememberUser(User? user) async {
+    if (user == null) return;
+    final value = user.email?.isNotEmpty == true ? user.email! : user.id;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('navayi_logged_in_user', value);
+    if (mounted && _savedUser != value) setState(() => _savedUser = value);
+  }
+  @override
+  Widget build(BuildContext context) {
+    if (_loadingPrefs || _locale == null) {
+      return MaterialApp(home: Scaffold(backgroundColor: NavayiColors.midnight,
+        body: Center(child: CircularProgressIndicator())));
+    }
+    final locale = _locale!;
+    return MaterialApp(
+      title: 'NAVAYI', debugShowCheckedModeBanner: false,
+      theme: NavayiTheme.dark(locale: locale), locale: locale,
+      supportedLocales: NavayiLocale.supportedLocales,
+      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(minScaleFactor: .85, maxScaleFactor: 1.35)),
+          child: Directionality(textDirection: NavayiLocale.isRtl(locale) ? TextDirection.rtl : TextDirection.ltr,
+            child: child ?? const SizedBox.shrink()));
       },
-    ),
-  );
+      home: StreamBuilder<AuthState>(
+        stream: NavayiBackend.authChanges,
+        builder: (context, snapshot) {
+          final user = snapshot.data?.session?.user ?? NavayiBackend.currentUser;
+          if (user != null) unawaitedRemember(user);
+          if (!_splashComplete) return NavayiSplashScreen(onReady: () { if (mounted) setState(() => _splashComplete = true); });
+          if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) return const AuthScreen(locale: Locale('en'), onLocaleChanged: _selectLocale);
+          return FutureBuilder<SharedPreferences>(
+            future: SharedPreferences.getInstance(),
+            builder: (context, prefSnap) {
+              if (!prefSnap.hasData) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+              final prefs = prefSnap.data!;
+              if (prefs.getString('navayi_selected_language') == null) {
+                return LanguageSelectionScreen(current: locale, onSelected: _selectLocale);
+              }
+              if (!(prefs.getBool('navayi_onboarding_done') ?? false)) {
+                return NavayiOnboardingScreen(onContinue: () => setState(() {}));
+              }
+              if (user == null) return AuthScreen(locale: locale, onLocaleChanged: _selectLocale);
+              return NavayiWorkspaceShell(activeLanguage: NavayiLocale.label(locale),
+                onChangeLanguage: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => LanguageSelectionScreen(current: locale, onSelected: (v) { _selectLocale(v); Navigator.of(context).pop(); }))),
+                onSignOut: NavayiBackend.signOut);
+            },
+          );
+        },
+      ),
+    );
+  }
+  void unawaitedRemember(User user) { _rememberUser(user); }
 }

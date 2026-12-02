@@ -1,117 +1,102 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../core/theme/navayi_theme.dart';
-import '../../core/audio/navayi_audio_service.dart';
 
 class NavayiSplashScreen extends StatefulWidget {
   const NavayiSplashScreen({super.key, required this.onReady});
   final VoidCallback onReady;
-
   @override
   State<NavayiSplashScreen> createState() => _NavayiSplashScreenState();
 }
 
 class _NavayiSplashScreenState extends State<NavayiSplashScreen>
-    with WidgetsBindingObserver {
-  final NavayiAudioService _audio = NavayiAudioService();
-  bool _started = false;
-  bool _ready = false;
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  bool _completed = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    unawaited(_startOnce());
-  }
-
-  Future<void> _startOnce() async {
-    if (_started) return;
-    _started = true;
-    try {
-      await _audio.playWelcomeOnce();
-    } catch (_) {
-      // The app remains usable when the optional welcome file is unavailable.
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 3200));
-    if (!mounted || _ready) return;
-    await _audio.fadeOutAndStop();
-    if (!mounted || _ready) return;
-    _ready = true;
-    widget.onReady();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed && !_completed) {
+          _completed = true;
+          widget.onReady();
+        }
+      });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+        widget.onReady();
+      } else {
+        _controller.forward();
+      }
+    });
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      unawaited(_audio.pause());
-    } else if (state == AppLifecycleState.resumed && !_ready) {
-      unawaited(_audio.resume());
-    }
-  }
+  void dispose() { _controller.dispose(); super.dispose(); }
 
   @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    unawaited(_audio.dispose());
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Container(
-      decoration: const BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0, -.25),
-          radius: 1.1,
-          colors: [Color(0xFF252653), NavayiColors.midnight],
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(gradient: RadialGradient(
+          center: Alignment(0, -.2), radius: 1.15,
+          colors: [Color(0xFF252653), Color(0xFF080D1C)],
+        )),
+        child: Center(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final t = reduceMotion ? 1.0 : Curves.easeInOutCubic.transform(_controller.value);
+              return Column(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox(width: 180, height: 180,
+                  child: CustomPaint(painter: _AuroraMarkPainter(progress: t))),
+                const SizedBox(height: 12),
+                const Text('NAVAYI', style: TextStyle(fontSize: 28, letterSpacing: 8,
+                  fontWeight: FontWeight.w600, color: Color(0xFFF2F0FF))),
+                const SizedBox(height: 10),
+                const Text('YOUR INNER UNIVERSE', style: TextStyle(fontSize: 10,
+                  letterSpacing: 3.2, color: Color(0xFFB7B6D8))),
+              ]);
+            },
+          ),
         ),
       ),
-      child: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 104,
-            height: 104,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [NavayiColors.indigo, NavayiColors.violet],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: NavayiColors.indigo.withValues(alpha: .35),
-                  blurRadius: 48,
-                  spreadRadius: 8,
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.graphic_eq_rounded,
-              size: 48,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'NAVAYI',
-            style: TextStyle(
-              fontSize: 27,
-              letterSpacing: 7,
-              fontWeight: FontWeight.w600,
-              color: NavayiColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 36),
-          const SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: NavayiColors.violet,
-            ),
-          ),
-        ]),
-      ),
-    ),
-  );
+    );
+  }
+}
+
+class _AuroraMarkPainter extends CustomPainter {
+  _AuroraMarkPainter({required this.progress});
+  final double progress;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final radius = size.width * (.12 + .31 * progress);
+    final glow = Paint()..shader = const RadialGradient(colors: [
+      Color(0x8857E4D2), Color(0x443F72D8), Color(0x003F72D8),
+    ]).createShader(Rect.fromCircle(center: c, radius: size.width * .49));
+    canvas.drawCircle(c, size.width * .49, glow);
+    final ring = Paint()..style = PaintingStyle.stroke..strokeWidth = 2.8
+      ..shader = const SweepGradient(colors: [
+        Color(0xFF6FE8D2), Color(0xFF9B8BFF), Color(0xFF5C9EDB), Color(0xFF6FE8D2),
+      ]).createShader(Rect.fromCircle(center: c, radius: radius));
+    canvas.drawCircle(c, radius, ring);
+    final wave = Path();
+    for (var i = 0; i <= 100; i++) {
+      final x = size.width * .17 + size.width * .66 * i / 100;
+      final y = c.dy + math.sin(i / 100 * math.pi * 3 + progress * math.pi * 2) * size.height * .075;
+      if (i == 0) { wave.moveTo(x, y); } else { wave.lineTo(x, y); }
+    }
+    final wavePaint = Paint()..style = PaintingStyle.stroke..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round..color = const Color(0xFF9BEBDD).withValues(alpha: .25 + .75 * progress);
+    canvas.drawPath(wave, wavePaint);
+    final dot = Paint()..color = const Color(0xFFE6FFF9);
+    canvas.drawCircle(Offset(c.dx + math.cos(progress * math.pi * 2) * radius, c.dy), 3.5, dot);
+  }
+  @override
+  bool shouldRepaint(covariant _AuroraMarkPainter oldDelegate) => oldDelegate.progress != progress;
 }
