@@ -21,6 +21,6 @@ void main() {
     await tester.tap(find.byType(IconButton).first);
     await tester.pumpAndSettle();
     expect(controller.isPlaying, isTrue);
-    await controller.dispose();
+    controller.dispose();
   });
 }
