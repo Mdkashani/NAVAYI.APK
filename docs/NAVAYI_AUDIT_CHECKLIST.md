@@ -28,9 +28,9 @@ Legend: [x] verified complete; [~] partial / present but not production-verified
 - [ ] Confirm Grok source images are bundled locally rather than remote-only previews.
 
 ## 3. Audio, AI and Living Light
-- [~] Splash references assets/audio/1000006329.mp3, but the binary is not yet present in the repository assets folder.
+- [x] Verified original MP3 is present at `assets/audio/1000006329 (1).mp3` (579,476 bytes); app references must match this exact path.
 - [~] Audio player shell and ambient mixer UI exist.
-- [ ] Transfer and verify the actual MP3 and eight original Grok JPG assets in GitHub assets.
+- [x] Transfer and verify the actual MP3 in GitHub assets (579,476 bytes).\n- [ ] Transfer and verify the eight original Grok JPG assets in GitHub assets.
 - [ ] Connect real nature sound files and validate multi-layer playback.
 - [~] AI assistant and TTS/STT server actions exist in code; provider secrets, voice IDs and live requests require verification.
 - [ ] Configure free-tier speech generation with Voice Studio, and Premium/VIP speech with ElevenLabs; evaluate Gemini TTS as an additional Premium/VIP provider behind a provider abstraction, subject to API access, regional availability and cost tests.
