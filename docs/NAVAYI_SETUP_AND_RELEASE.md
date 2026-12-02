@@ -49,7 +49,7 @@ The payment order stores a USD expected value. It does not yet calculate the exa
 
 ## Welcome audio asset
 
-The app expects the file at assets/audio/navayi_intro.mp3.
+The app expects the file at assets/audio/1000006329 (1).mp3.
 
 The audio player now starts without blocking the splash transition and fades out before Home appears. The original MP3 is still in Dropbox at /sleep/1000006329.mp3; the binary transfer to GitHub could not be completed through the available file connector. Add the original file at the path above before calling the splash audio complete.
 
