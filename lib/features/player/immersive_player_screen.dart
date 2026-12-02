@@ -43,7 +43,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
     try {
       await _player.setLoopMode(LoopMode.one);
       await _player.setVolume(_volume);
-      await _player.setAsset('assets/audio/1000006329.mp3');
+      await _player.setAsset('assets/audio/1000006329 (1).mp3');
     } catch (_) {
       if (mounted) {
         setState(() {
