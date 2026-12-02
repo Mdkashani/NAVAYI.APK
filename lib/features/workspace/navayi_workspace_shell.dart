@@ -7,7 +7,8 @@ import '../../core/theme/navayi_theme.dart';
 import '../audio/navayi_intro_audio_controls.dart';
 
 class NavayiWorkspaceShell extends StatefulWidget {
-  const NavayiWorkspaceShell({super.key, required this.onChangeLanguage, required this.activeLanguage, required this.onSignOut});
+  const NavayiWorkspaceShell({super.key, required this.onChangeLanguage, required this.activeLanguage, required this.onSignOut, required this.userLabel});
+  final String userLabel;
   final VoidCallback onChangeLanguage;
   final String activeLanguage;
   final VoidCallback onSignOut;
@@ -46,6 +47,10 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
       ]),
       body: IndexedStack(index: _tab, children: [
         _page('Your inner universe', 'Build a quieter moment around how you feel.', [
+          Text('Welcome, ${widget.userLabel}', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 6),
+          Text('Active language: ${widget.activeLanguage}', style: const TextStyle(color: NavayiColors.textSecondary)),
+          const SizedBox(height: 14),
           const Text('Your sessions and personal audio experiences appear here as they become available.'),
           const SizedBox(height: 18), NavayiIntroAudioControls(controller: _audio),
         ]),
