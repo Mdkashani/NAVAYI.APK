@@ -3,14 +3,36 @@ import 'package:flutter/material.dart';
 import 'package:navayi/core/i18n/navayi_locale.dart';
 
 void main() {
-  test('all fourteen approved locales are registered', () {
-    expect(NavayiLocale.supportedLocales, hasLength(14));
-    expect(NavayiLocale.supportedLocales.map((e) => e.toLanguageTag()),
-      containsAll(['en','fa','ar','de','fr','es-419','es-MX','pt-BR','tr','it','ko','hi','zh-CN','zh-TW']));
+  test('all twelve approved locales are registered', () {
+    expect(NavayiLocale.supportedLocales, hasLength(12));
+    expect(
+      NavayiLocale.supportedLocales.map((e) => e.toLanguageTag()),
+      containsAll([
+        'en',
+        'fa',
+        'ar',
+        'de',
+        'fr',
+        'es-419',
+        'es-MX',
+        'tr',
+        'it',
+        'ko',
+        'hi',
+        'zh-CN',
+      ]),
+    );
   });
 
-  test('Mexican Spanish has its own display label', () {
-    expect(NavayiLocale.label(const Locale('es', 'MX')), 'Español (México)');
+  test('Spanish variants have distinct display labels', () {
+    expect(
+      NavayiLocale.label(const Locale('es', '419')),
+      'Español (Latinoamérica)',
+    );
+    expect(
+      NavayiLocale.label(const Locale('es', 'MX')),
+      'Español (México)',
+    );
   });
 
   test('Persian and Arabic use RTL while other locales use LTR', () {
