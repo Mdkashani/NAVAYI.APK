@@ -31,6 +31,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
   bool _shutdownStarted = false;
   bool _sourceLoaded = false;
   bool _introSequenceActive = false;
+  bool _lifecyclePaused = false;
   int _introPlaysStarted = 0;
   StreamSubscription<void>? _completionSubscription;
   double _targetVolume = .65;
@@ -97,6 +98,19 @@ class NavayiIntroAudioController extends ChangeNotifier {
     }
   }
 
+  Future<void> pauseForLifecycle() async {
+    if (_disposed || _shutdownStarted) return;
+    _lifecyclePaused = _introSequenceActive && _playing;
+    await pause();
+  }
+
+  Future<void> resumeAfterLifecycle() async {
+    if (!_lifecyclePaused || !_introSequenceActive || !_enabled ||
+        _disposed || _shutdownStarted) return;
+    _lifecyclePaused = false;
+    await startIfAllowed();
+  }
+
   Future<void> startIfAllowed() async {
     if (!_enabled || _disposed || _shutdownStarted || _playing) return;
     final generation = ++_generation;
@@ -108,7 +122,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
       }
       if (!_isCurrent(generation)) return;
       await player.setVolume(_targetVolume);
-      if (_introSequenceActive) _introPlaysStarted++;
+      if (_introSequenceActive && !_lifecyclePaused) _introPlaysStarted++;
       await player.play();
       if (!_isCurrent(generation)) {
         await player.stop();
@@ -138,6 +152,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
     if (_disposed || _shutdownStarted) return;
     ++_generation;
     _introSequenceActive = false;
+    _lifecyclePaused = false;
     _playing = false;
     _currentVolume = 0;
     _notify();

@@ -125,6 +125,35 @@ void main() {
     controller.dispose();
   });
 
+  test('lifecycle resume continues the same intro play instead of counting a second play', () async {
+    final fake = FakeNavayiAudioPlayerPort();
+    final completions = StreamController<void>();
+    final controller = NavayiIntroAudioController(
+      fake,
+      completionEvents: completions.stream,
+    );
+    await controller.startIntroSequence();
+    expect(fake.playCalls, 1);
+
+    await controller.pauseForLifecycle();
+    expect(fake.playing, isFalse);
+    await controller.resumeAfterLifecycle();
+    expect(fake.playing, isTrue);
+    expect(fake.playCalls, 2);
+
+    completions.add(null);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(fake.playCalls, 3);
+
+    await controller.stopMusicImmediately();
+    await controller.resumeAfterLifecycle();
+    expect(fake.playing, isFalse);
+
+    await controller.shutdown();
+    controller.dispose();
+    await completions.close();
+  });
+
   test('two consecutive Stops remain safe', () async {
     final fake = FakeNavayiAudioPlayerPort();
     final controller = NavayiIntroAudioController(fake);

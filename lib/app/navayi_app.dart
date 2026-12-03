@@ -39,9 +39,10 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
-      unawaited(_audio.pause());
+      unawaited(_audio.pauseForLifecycle());
+    } else if (state == AppLifecycleState.resumed) {
+      unawaited(_audio.resumeAfterLifecycle());
     }
-    // Returning to the app never resumes music without an explicit user action.
   }
   @override
   void dispose() {

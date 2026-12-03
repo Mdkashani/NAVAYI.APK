@@ -303,12 +303,71 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
           ]),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: List.generate(
-          6,
-          (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i]),
+      bottomNavigationBar: _buildBottomNavigation(labels, icons),
+    );
+  }
+
+
+  Widget _buildBottomNavigation(List<String> labels, List<IconData> icons) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        height: 72,
+        decoration: BoxDecoration(
+          color: NavayiColors.midnight.withValues(alpha: .96),
+          border: Border(
+            top: BorderSide(color: NavayiColors.violet.withValues(alpha: .18)),
+          ),
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Row(
+            children: List.generate(labels.length, (index) {
+              final selected = _tab == index;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: SizedBox(
+                  width: 76,
+                  child: Material(
+                    color: selected
+                        ? NavayiColors.cosmicPurple.withValues(alpha: .72)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(16),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => setState(() => _tab = index),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 3),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              icons[index],
+                              size: 21,
+                              color: selected ? NavayiColors.warmGold : NavayiColors.textSecondary,
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              labels[index],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                color: selected ? Colors.white : NavayiColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
         ),
       ),
     );
