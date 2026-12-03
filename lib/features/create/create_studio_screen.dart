@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../../core/content/navayi_content_service.dart';
 import '../../core/theme/navayi_theme.dart';
 
 class CreateStudioScreen extends StatefulWidget {
@@ -15,13 +18,19 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   final Map<int, double> soundVolumes = {0: .62, 2: .38};
   double duration = 15;
   bool livingLightEnabled = true;
+  final AudioPlayer _player = AudioPlayer();
+  bool _generating = false;
+  Map<String, dynamic>? _generated;
+  String? _audioPath;
+  String? _generationError;
   bool get fa => Localizations.localeOf(context).languageCode == 'fa';
   String t(String f, String e) => fa ? f : e;
 
   final voices = const [
-    (fa: 'آوا', en: 'Ava', styleFa: 'گرم و آرام', styleEn: 'Warm & calm', icon: Icons.spa),
-    (fa: 'رها', en: 'Raha', styleFa: 'روایت سینمایی', styleEn: 'Cinematic', icon: Icons.auto_awesome),
-    (fa: 'آرین', en: 'Arian', styleFa: 'عمیق و متین', styleEn: 'Deep & steady', icon: Icons.graphic_eq),
+    (fa: 'زن میانسال', en: 'Middle-aged woman', id: 'female_middle', styleFa: 'گرم و آرام', styleEn: 'Warm & calm', icon: Icons.spa),
+    (fa: 'مرد میانسال', en: 'Middle-aged man', id: 'male_middle', styleFa: 'عمیق و متین', styleEn: 'Deep & steady', icon: Icons.graphic_eq),
+    (fa: 'دختر جوان', en: 'Young woman', id: 'young_female', styleFa: 'روشن و صمیمی', styleEn: 'Bright & warm', icon: Icons.auto_awesome),
+    (fa: 'پسر جوان', en: 'Young man', id: 'young_male', styleFa: 'شفاف و آرام', styleEn: 'Clear & calm', icon: Icons.record_voice_over),
   ];
   final emotions = const [
     (fa: 'آرامم', en: 'Calm', icon: Icons.spa),
@@ -57,6 +66,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   @override
   void dispose() {
     _promptController.dispose();
+    unawaited(_player.dispose());
     super.dispose();
   }
 
@@ -330,80 +340,94 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       ]),
       const SizedBox(height: 16),
       SizedBox(height: 54, child: FilledButton.icon(
-        onPressed: _showPreview,
-        icon: const Icon(Icons.auto_awesome),
-        label: Text(t('آماده‌سازی پیش‌نمایش', 'Prepare preview'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        onPressed: _generating ? null : _generateExperience,
+        icon: _generating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome),
+        label: Text(_generating ? t('در حال ساخت روی سرور امن…', 'Generating securely…') : t('تولید تجربه واقعی', 'Generate experience'), style: const TextStyle(fontWeight: FontWeight.w700)),
         style: FilledButton.styleFrom(backgroundColor: NavayiColors.indigo, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
       )),
       const SizedBox(height: 10),
-      Center(child: Text(t('این مرحله نمونه تعاملی طراحی است؛ تولید واقعی بعداً متصل می‌شود.', 'Interactive design prototype; live generation will be connected later.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary))),
+      if (_generationError != null) Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(_generationError!, style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+      ),
+      if (_generated != null) ...[
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: NavayiColors.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: NavayiColors.violet.withValues(alpha: .25))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_generated!['title']?.toString() ?? t('تجربه تولیدشده', 'Generated experience'), style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Text(_generated!['content_text']?.toString() ?? '', maxLines: 12, overflow: TextOverflow.ellipsis, style: const TextStyle(height: 1.55, color: NavayiColors.textSecondary)),
+            const SizedBox(height: 10),
+            if (_audioPath != null) FilledButton.tonalIcon(
+              onPressed: _playGenerated,
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(t('پخش صدای تولیدشده', 'Play generated audio')),
+            ) else Text(t('متن در کتابخانه ذخیره شد؛ سرویس صوتی ممکن است به کلید یا شناسه صدای معتبر نیاز داشته باشد.', 'Text is saved in your Library. Audio may require configured provider credentials and voice IDs.'), style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
+          ]),
+        ),
+      ],
     ],
   );
 
-  Future<void> _showPreview() async {
-    final selectedMood = moods[mood];
-    final selectedVoice = voices[voice];
-    final selectedSounds = sounds.map((i) => t(soundOptions[i].fa, soundOptions[i].en)).join('، ');
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: NavayiColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-      builder: (sheetContext) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 18, 22, 30),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4)))),
-          const SizedBox(height: 22),
-          Text(t('پیش‌نمایش تنظیمات تجربه', 'EXPERIENCE SETUP PREVIEW'),
-            style: const TextStyle(fontSize: 10, letterSpacing: 1.3, color: NavayiColors.violet, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
-          Text(t(videoMode ? 'کلیپ و روایت' : 'موسیقی و طبیعت', videoMode ? 'Video & narration' : 'Music & nature'),
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 14),
-          _previewRow(t('احساس امشب', 'Tonight’s feeling'), t(emotions[emotion].fa, emotions[emotion].en)),
-          _previewRow(t('لحن راوی', 'Narrator tone'), t(tones[tone].fa, tones[tone].en)),
-          _previewRow(t('فضای محیطی', 'Atmosphere'), t(selectedMood.fa, selectedMood.en)),
-          if (videoMode) _previewRow(t('راوی', 'Narrator'), t(selectedVoice.fa, selectedVoice.en)),
-          _previewRow(t('صداهای محیطی', 'Ambient layers'), selectedSounds.isEmpty ? t('انتخاب نشده', 'None selected') : selectedSounds),
-          _previewRow(t('مدت', 'Duration'), '${duration.round()} ${t('دقیقه', 'minutes')}'),
-          _previewRow(t('نور زنده', 'Living Light'), livingLightEnabled ? t('تطبیقی', 'Adaptive') : t('خاموش', 'Off')),
-          const SizedBox(height: 10),
-          if (_promptController.text.trim().isNotEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(13),
-              decoration: BoxDecoration(color: NavayiColors.elevated, borderRadius: BorderRadius.circular(15)),
-              child: Text(_promptController.text.trim(), maxLines: 5, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.5)),
-            ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(color: NavayiColors.cosmicPurple.withValues(alpha: .5), borderRadius: BorderRadius.circular(15)),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.info_outline_rounded, color: NavayiColors.warmGold, size: 19),
-              const SizedBox(width: 9),
-              Expanded(child: Text(t('تنظیمات ذخیره نشده‌اند و موتور تولید واقعی هنوز متصل نیست. این پنجره فقط پیش‌نمایش انتخاب‌هاست.',
-                'Settings are not saved and the live generation engine is not connected. This is a preview of your selections only.'),
-                style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary, height: 1.45))),
-            ]),
-          ),
-          const SizedBox(height: 18),
-          SizedBox(width: double.infinity, child: FilledButton(
-            onPressed: () => Navigator.pop(sheetContext),
-            child: Text(t('بازگشت به استودیو', 'Back to studio')),
-          )),
-        ]),
-      ),
-    );
+  Future<void> _generateExperience() async {
+    setState(() { _generating = true; _generationError = null; _generated = null; _audioPath = null; });
+    try {
+      final locale = Localizations.localeOf(context).toLanguageTag();
+      final selectedMood = moods[mood];
+      final selectedSounds = sounds.map((i) => soundOptions[i].en).toList();
+      final generated = await NavayiContentService.generateExperience(
+        title: t('تجربه ${selectedMood.fa}', '${selectedMood.en} experience'),
+        contentType: videoMode ? 'story' : 'ambient',
+        locale: locale,
+        prompt: _promptController.text.trim(),
+        mood: t(selectedMood.fa, selectedMood.en),
+        goal: videoMode ? 'storytelling' : 'relaxation',
+        narrator: voices[voice].id,
+        tone: tones[tone].en,
+        soundscape: selectedSounds,
+        durationMinutes: duration.round(),
+      );
+      if (!mounted) return;
+      setState(() => _generated = generated);
+      try {
+        final contentId = generated['id'].toString();
+        final path = videoMode
+          ? await NavayiContentService.generateNarration(
+              contentId: contentId,
+              text: generated['content_text'].toString(),
+              locale: locale,
+              narrator: voices[voice].id,
+            )
+          : await NavayiContentService.generateAmbient(
+              contentId: contentId,
+              prompt: 'Seamless, natural ambient loop for a ${selectedMood.en.toLowerCase()} atmosphere. Sound layers: ${selectedSounds.join(', ')}. No speech, no music, no abrupt transitions.',
+              durationSeconds: 30,
+            );
+        if (!mounted) return;
+        setState(() => _audioPath = path);
+        await _playGenerated();
+      } catch (audioError) {
+        if (mounted) setState(() => _generationError = audioError.toString());
+      }
+    } catch (error) {
+      if (mounted) setState(() => _generationError = error.toString());
+    } finally {
+      if (mounted) setState(() => _generating = false);
+    }
   }
 
-  Widget _previewRow(String label, String value) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SizedBox(width: 110, child: Text(label, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary))),
-      Expanded(child: Text(value, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
-    ]),
-  );
+  Future<void> _playGenerated() async {
+    final path = _audioPath;
+    if (path == null) return;
+    try {
+      final url = await NavayiContentService.signedAudioUrl(path);
+      await _player.play(UrlSource(url));
+    } catch (error) {
+      if (mounted) setState(() => _generationError = error.toString());
+    }
+  }
 
   Widget _heading(String title) => Text(title, style: const TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w800, color: NavayiColors.violet));
 }
