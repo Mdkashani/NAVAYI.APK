@@ -1,46 +1,118 @@
+import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:navayi/core/audio/navayi_intro_audio_controller.dart';
+
 class FakeNavayiAudioPlayerPort implements NavayiAudioPlayerPort {
   bool playing = false;
   double volume = 0;
   String? asset;
   int playCalls = 0, pauseCalls = 0, stopCalls = 0;
-  @override Future<void> play() async { playing = true; playCalls++; }
-  @override Future<void> pause() async { playing = false; pauseCalls++; }
-  @override Future<void> stop() async { playing = false; stopCalls++; }
-  @override Future<void> setVolume(double v) async { volume = v; }
-  @override Future<void> setAsset(String p) async { asset = p; }
+  Completer<void>? playGate;
+
+  @override
+  Future<void> play() async {
+    playCalls++;
+    await playGate?.future;
+    playing = true;
+  }
+
+  @override
+  Future<void> pause() async {
+    playing = false;
+    pauseCalls++;
+  }
+
+  @override
+  Future<void> stop() async {
+    playing = false;
+    stopCalls++;
+  }
+
+  @override
+  Future<void> setVolume(double v) async {
+    volume = v;
+  }
+
+  @override
+  Future<void> setAsset(String p) async {
+    asset = p;
+  }
 }
+
 void main() {
-  test('does not play unless user enables audio', () async {
+  test('does not play unless user enables music', () async {
     final fake = FakeNavayiAudioPlayerPort();
-    final c = NavayiIntroAudioController(fake);
-    await c.startIfAllowed(fadeDuration: Duration.zero);
+    final controller = NavayiIntroAudioController(fake);
+    await controller.startIfAllowed();
     expect(fake.playCalls, 0);
-    c.dispose();
+    controller.dispose();
   });
-  test('fades in and fades out with bounded volume', () async {
+
+  test('plays the original asset without a fade and clamps volume', () async {
     final fake = FakeNavayiAudioPlayerPort();
-    final c = NavayiIntroAudioController(fake);
-    await c.setEnabledByUser(true);
-    await c.setTargetVolume(2);
-    await c.startIfAllowed(fadeDuration: Duration.zero);
+    final controller = NavayiIntroAudioController(fake);
+    await controller.setEnabledByUser(true);
+    await controller.setTargetVolume(2);
+    await controller.startIfAllowed();
+
+    expect(fake.asset, 'assets/audio/1000006329 (1).mp3');
     expect(fake.playing, isTrue);
     expect(fake.volume, 1);
-    await c.pauseWithFadeOut(fadeDuration: Duration.zero);
-    expect(fake.volume, 0);
-    expect(fake.pauseCalls, 1);
-    await c.stopWithFadeOut(fadeDuration: Duration.zero);
-    expect(fake.stopCalls, 1);
-    c.dispose();
-  });
-  test('turning preference off pauses playback', () async {
-    final fake = FakeNavayiAudioPlayerPort();
-    final c = NavayiIntroAudioController(fake);
-    await c.setEnabledByUser(true);
-    await c.startIfAllowed(fadeDuration: Duration.zero);
-    await c.setEnabledByUser(false);
+    expect(controller.currentVolume, 1);
+
+    await controller.pause();
     expect(fake.playing, isFalse);
-    c.dispose();
+    expect(fake.pauseCalls, 1);
+    expect(fake.volume, 0);
+
+    await controller.stopMusicImmediately();
+    expect(fake.stopCalls, 1);
+    controller.dispose();
+  });
+
+  test('Stop invalidates an in-flight Play and is serialized after it', () async {
+    final fake = FakeNavayiAudioPlayerPort()..playGate = Completer<void>();
+    final controller = NavayiIntroAudioController(fake);
+    await controller.setEnabledByUser(true);
+
+    final start = controller.startIfAllowed();
+    await Future<void>.delayed(Duration.zero);
+    final stop = controller.stopMusicImmediately();
+    fake.playGate!.complete();
+    await Future.wait([start, stop]);
+
+    expect(controller.isPlaying, isFalse);
+    expect(fake.playing, isFalse);
+    expect(fake.stopCalls, greaterThanOrEqualTo(1));
+    controller.dispose();
+  });
+
+  test('two consecutive Stops remain safe', () async {
+    final fake = FakeNavayiAudioPlayerPort();
+    final controller = NavayiIntroAudioController(fake);
+    await controller.setEnabledByUser(true);
+
+    await Future.wait([
+      controller.stopMusicImmediately(),
+      controller.stopMusicImmediately(),
+    ]);
+
+    expect(fake.playing, isFalse);
+    expect(fake.stopCalls, 2);
+    controller.dispose();
+  });
+
+  test('disabling music pauses playback immediately', () async {
+    final fake = FakeNavayiAudioPlayerPort();
+    final controller = NavayiIntroAudioController(fake);
+    await controller.setEnabledByUser(true);
+    await controller.startIfAllowed();
+
+    await controller.setEnabledByUser(false);
+
+    expect(fake.playing, isFalse);
+    expect(fake.pauseCalls, 1);
+    expect(controller.enabledByUser, isFalse);
+    controller.dispose();
   });
 }

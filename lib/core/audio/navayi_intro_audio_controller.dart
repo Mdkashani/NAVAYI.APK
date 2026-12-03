@@ -9,78 +9,135 @@ abstract class NavayiAudioPlayerPort {
   Future<void> setAsset(String assetPath);
 }
 
+/// Serializes all commands sent to the music player. A Stop invalidates any
+/// queued start and is executed immediately after the current platform call.
 class NavayiIntroAudioController extends ChangeNotifier {
-  NavayiIntroAudioController(this.player, {this.assetPath = 'assets/audio/1000006329 (1).mp3'});
+  NavayiIntroAudioController(
+    this.player, {
+    this.assetPath = 'assets/audio/1000006329 (1).mp3',
+  });
+
   final NavayiAudioPlayerPort player;
   final String assetPath;
+
   bool _enabled = false;
   bool _playing = false;
+  bool _disposed = false;
+  bool _shutdownStarted = false;
   double _targetVolume = .65;
   double _currentVolume = 0;
+  int _generation = 0;
+  Future<void> _operationTail = Future<void>.value();
+
   bool get enabledByUser => _enabled;
   bool get isPlaying => _playing;
   double get targetVolume => _targetVolume;
   double get currentVolume => _currentVolume;
 
+  bool _isCurrent(int generation) =>
+      !_disposed && !_shutdownStarted && _enabled && generation == _generation;
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> _enqueue(Future<void> Function() operation) {
+    final next = _operationTail.then((_) => operation());
+    _operationTail = next.catchError((Object error, StackTrace stackTrace) {
+      debugPrint('NAVAYI audio command failed: $error');
+    });
+    return next;
+  }
+
   Future<void> setEnabledByUser(bool value) async {
+    if (_disposed || _enabled == value) return;
     _enabled = value;
-    if (!value) {
-      await pauseWithFadeOut();
+    if (value) {
+      _notify();
+    } else {
+      await pause();
     }
-    notifyListeners();
   }
 
-  Future<void> startIfAllowed({Duration fadeDuration = const Duration(milliseconds: 700)}) async {
-    if (!_enabled) return;
-    await player.setAsset(assetPath);
-    _playing = true;
-    await player.setVolume(0);
-    await player.play();
-    await _fadeTo(_targetVolume, fadeDuration);
-    notifyListeners();
+  Future<void> startIfAllowed() async {
+    if (!_enabled || _disposed || _shutdownStarted || _playing) return;
+    final generation = ++_generation;
+    await _enqueue(() async {
+      if (!_isCurrent(generation)) return;
+      await player.setAsset(assetPath);
+      if (!_isCurrent(generation)) return;
+      await player.setVolume(_targetVolume);
+      await player.play();
+      if (!_isCurrent(generation)) {
+        await player.stop();
+        return;
+      }
+      _playing = true;
+      _currentVolume = _targetVolume;
+      _notify();
+    });
   }
 
-  Future<void> pauseWithFadeOut({Duration fadeDuration = const Duration(milliseconds: 450)}) async {
-    if (!_playing) return;
-    await _fadeTo(0, fadeDuration);
-    await player.pause();
-    _playing = false;
-    notifyListeners();
-  }
-
-  Future<void> stopWithFadeOut({Duration fadeDuration = const Duration(milliseconds: 450)}) async {
-    if (_playing) await _fadeTo(0, fadeDuration);
-    await player.stop();
+  Future<void> pause() async {
+    if (_disposed || _shutdownStarted) return;
+    ++_generation;
     _playing = false;
     _currentVolume = 0;
-    notifyListeners();
+    _notify();
+    await _enqueue(() async {
+      await player.pause();
+      await player.setVolume(0);
+    });
   }
 
-  Future<void> togglePlayPause() async {
-    if (_playing) {
-      await pauseWithFadeOut();
-    } else {
-      await startIfAllowed();
-    }
+  /// Stops playback and resets the current media position without a fade.
+  Future<void> stopMusicImmediately() async {
+    if (_disposed || _shutdownStarted) return;
+    ++_generation;
+    _playing = false;
+    _currentVolume = 0;
+    _notify();
+    await _enqueue(() async {
+      await player.stop();
+      await player.setVolume(0);
+    });
   }
+
+  Future<void> togglePlayPause() =>
+      _playing ? pause() : startIfAllowed();
 
   Future<void> setTargetVolume(double value) async {
+    if (_disposed || _shutdownStarted) return;
     _targetVolume = value.clamp(0.0, 1.0).toDouble();
+    final generation = _generation;
     if (_playing) {
       _currentVolume = _targetVolume;
-      await player.setVolume(_currentVolume);
+      await _enqueue(() async {
+        if (!_disposed && !_shutdownStarted && _playing &&
+            generation == _generation) {
+          await player.setVolume(_targetVolume);
+        }
+      });
     }
-    notifyListeners();
+    _notify();
   }
 
-  Future<void> _fadeTo(double target, Duration duration) async {
-    final start = _currentVolume;
-    const steps = 10;
-    final delay = Duration(milliseconds: (duration.inMilliseconds / steps).round());
-    for (var i = 1; i <= steps; i++) {
-      _currentVolume = (start + (target - start) * i / steps).clamp(0.0, 1.0).toDouble();
-      await player.setVolume(_currentVolume);
-      if (i < steps && delay > Duration.zero) await Future<void>.delayed(delay);
-    }
+  /// Called by the owning widget before disposing the underlying adapter.
+  Future<void> shutdown() async {
+    if (_shutdownStarted) return;
+    _shutdownStarted = true;
+    ++_generation;
+    _playing = false;
+    _currentVolume = 0;
+    await _enqueue(() async {
+      await player.stop();
+      await player.setVolume(0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
