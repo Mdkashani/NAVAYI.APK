@@ -166,45 +166,95 @@ export default {
     }
 
     if (action === "tts_generate") {
-      const apiKey = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
-      if (!apiKey) return json({ error: "VOICE_AI_NOT_CONFIGURED" }, 503);
       const text = String(body.text ?? "").trim();
       const locale = String(body.locale ?? "en").toLowerCase();
+      const contentId = String(body.content_id ?? "").trim();
       if (!text || text.length > 3000) return json({ error: "INVALID_TTS_TEXT" }, 400);
+
+      // Verify ownership before reserving quota or calling any paid provider.
+      if (contentId) {
+        const { data: ownedContent } = await ctx.supabase.from("generated_contents")
+          .select("id").eq("id", contentId).maybeSingle();
+        if (!ownedContent) return json({ error: "CONTENT_NOT_FOUND" }, 404);
+      }
+
+      const requestedProvider = String(body.provider ?? Deno.env.get("NAVAYI_TTS_PROVIDER") ?? "auto").toLowerCase();
+      if (!["auto", "fish", "elevenlabs"].includes(requestedProvider)) {
+        return json({ error: "INVALID_TTS_PROVIDER" }, 400);
+      }
+      const fishKey = Deno.env.get("FISH_AUDIO_API_KEY") ?? "";
+      const elevenKey = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
+      const provider = requestedProvider === "auto"
+        ? (fishKey ? "fish" : "elevenlabs")
+        : requestedProvider;
+      if (provider === "fish" && !fishKey) return json({ error: "FISH_AUDIO_NOT_CONFIGURED" }, 503);
+      if (provider === "elevenlabs" && !elevenKey) return json({ error: "VOICE_AI_NOT_CONFIGURED" }, 503);
+
       const localeCode = locale.split(/[-_]/)[0].toUpperCase();
       const narratorCode = String(body.narrator ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "_");
-      const voiceId = (narratorCode ? Deno.env.get("ELEVENLABS_VOICE_ID_" + narratorCode + "_" + localeCode) : null)
-        ?? (narratorCode ? Deno.env.get("ELEVENLABS_VOICE_ID_" + narratorCode) : null)
-        ?? Deno.env.get("ELEVENLABS_VOICE_ID_" + localeCode)
-        ?? Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT")
-        ?? "";
-      if (!voiceId) return json({ error: "VOICE_ID_NOT_CONFIGURED" }, 503);
       const { error: usageError } = await reserveAiUsage(adminClient, userId);
       if (usageError) {
         const limited = String(usageError.message ?? "").includes("AI_DAILY_LIMIT_REACHED");
         return json({ error: limited ? "AI_DAILY_LIMIT_REACHED" : "AI_USAGE_RESERVATION_FAILED" }, limited ? 429 : 503);
       }
-      const speech = await fetch(
-        "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128",
-        {
+
+      let audioBytes: Uint8Array;
+      if (provider === "fish") {
+        const referenceId = (narratorCode ? Deno.env.get("FISH_AUDIO_VOICE_ID_" + narratorCode + "_" + localeCode) : null)
+          ?? (narratorCode ? Deno.env.get("FISH_AUDIO_VOICE_ID_" + narratorCode) : null)
+          ?? Deno.env.get("FISH_AUDIO_VOICE_ID_" + localeCode)
+          ?? Deno.env.get("FISH_AUDIO_VOICE_ID_DEFAULT")
+          ?? "";
+        const fishPayload: Record<string, unknown> = {
+          text,
+          format: "mp3",
+          mp3_bitrate: 128,
+          latency: "normal",
+        };
+        if (referenceId) fishPayload.reference_id = referenceId;
+        const speech = await fetch("https://api.fish.audio/v1/tts", {
           method: "POST",
-          headers: { "xi-api-key": apiKey, "Content-Type": "application/json", "Accept": "audio/mpeg" },
-          body: JSON.stringify({
-            text,
-            model_id: Deno.env.get("ELEVENLABS_TTS_MODEL") ?? "eleven_multilingual_v2",
-            voice_settings: { stability: 0.62, similarity_boost: 0.78, style: 0.2, use_speaker_boost: true },
-          }),
-          signal: AbortSignal.timeout(45000),
-        },
-      );
-      if (!speech.ok) return json({ error: "TTS_PROVIDER_ERROR" }, 502);
-      const contentId = String(body.content_id ?? "").trim();
+          headers: {
+            "Authorization": "Bearer " + fishKey,
+            "Content-Type": "application/json",
+            "model": Deno.env.get("FISH_AUDIO_TTS_MODEL") ?? "s2.1-pro-free",
+          },
+          body: JSON.stringify(fishPayload),
+          signal: AbortSignal.timeout(90000),
+        });
+        if (!speech.ok) {
+          return json({ error: "FISH_AUDIO_PROVIDER_ERROR", provider_status: speech.status }, 502);
+        }
+        audioBytes = new Uint8Array(await speech.arrayBuffer());
+      } else {
+        const voiceId = (narratorCode ? Deno.env.get("ELEVENLABS_VOICE_ID_" + narratorCode + "_" + localeCode) : null)
+          ?? (narratorCode ? Deno.env.get("ELEVENLABS_VOICE_ID_" + narratorCode) : null)
+          ?? Deno.env.get("ELEVENLABS_VOICE_ID_" + localeCode)
+          ?? Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT")
+          ?? "";
+        if (!voiceId) return json({ error: "VOICE_ID_NOT_CONFIGURED" }, 503);
+        const speech = await fetch(
+          "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128",
+          {
+            method: "POST",
+            headers: { "xi-api-key": elevenKey, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+            body: JSON.stringify({
+              text,
+              model_id: Deno.env.get("ELEVENLABS_TTS_MODEL") ?? "eleven_multilingual_v2",
+              voice_settings: { stability: 0.62, similarity_boost: 0.78, style: 0.2, use_speaker_boost: true },
+            }),
+            signal: AbortSignal.timeout(45000),
+          },
+        );
+        if (!speech.ok) return json({ error: "TTS_PROVIDER_ERROR" }, 502);
+        audioBytes = new Uint8Array(await speech.arrayBuffer());
+      }
+
+      if (audioBytes.length === 0 || audioBytes.length > 50 * 1024 * 1024) {
+        return json({ error: "INVALID_AUDIO_RESPONSE" }, 502);
+      }
       if (contentId) {
-        const { data: ownedContent } = await ctx.supabase.from("generated_contents")
-          .select("id").eq("id", contentId).maybeSingle();
-        if (!ownedContent) return json({ error: "CONTENT_NOT_FOUND" }, 404);
-        const audioBytes = new Uint8Array(await speech.arrayBuffer());
-        const audioPath = userId + "/" + contentId + "/" + crypto.randomUUID() + ".mp3";
+        const audioPath = userId + "/" + contentId + "/" + provider + "-" + crypto.randomUUID() + ".mp3";
         const { error: uploadError } = await ctx.supabase.storage.from("navayi-private")
           .upload(audioPath, audioBytes, { contentType: "audio/mpeg", upsert: false });
         if (uploadError) return json({ error: "AUDIO_STORAGE_FAILED" }, 500);
@@ -212,9 +262,9 @@ export default {
           .update({ audio_path: audioPath, status: "audio_ready", updated_at: new Date().toISOString() })
           .eq("id", contentId);
         if (updateError) return json({ error: "AUDIO_METADATA_SAVE_FAILED" }, 500);
-        return json({ content_id: contentId, audio_path: audioPath, status: "audio_ready" });
+        return json({ content_id: contentId, audio_path: audioPath, status: "audio_ready", provider });
       }
-      return new Response(speech.body, {
+      return new Response(audioBytes, {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
       });
@@ -326,7 +376,7 @@ export default {
     if (action === "admin_integrations_status") {
       return json({
         text_ai: { provider: "OpenRouter", configured: Boolean(Deno.env.get("OPENROUTER_API_KEY")), model: Deno.env.get("OPENROUTER_MODEL") ?? "openai/gpt-4o-mini" },
-        tts: { provider: "ElevenLabs", configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")), voice_id_configured: Boolean(Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT") || Deno.env.get("ELEVENLABS_VOICE_ID_FA") || Deno.env.get("ELEVENLABS_VOICE_ID_EN")) },
+        tts: { provider: Deno.env.get("NAVAYI_TTS_PROVIDER") ?? "auto", primary: "Fish Audio", fallback: "ElevenLabs", fish_configured: Boolean(Deno.env.get("FISH_AUDIO_API_KEY")), fish_model: Deno.env.get("FISH_AUDIO_TTS_MODEL") ?? "s2.1-pro-free", fish_voice_ids_configured: Boolean(Deno.env.get("FISH_AUDIO_VOICE_ID_DEFAULT") || Deno.env.get("FISH_AUDIO_VOICE_ID_FEMALE_MIDDLE") || Deno.env.get("FISH_AUDIO_VOICE_ID_MALE_MIDDLE") || Deno.env.get("FISH_AUDIO_VOICE_ID_YOUNG_FEMALE") || Deno.env.get("FISH_AUDIO_VOICE_ID_YOUNG_MALE")), elevenlabs_configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")), elevenlabs_voice_id_configured: Boolean(Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT") || Deno.env.get("ELEVENLABS_VOICE_ID_FA") || Deno.env.get("ELEVENLABS_VOICE_ID_EN")) },
         stt: { provider: "ElevenLabs Scribe", configured: Boolean(Deno.env.get("ELEVENLABS_API_KEY")) },
         tron: { provider: "TronGrid", configured: Boolean(Deno.env.get("TRONGRID_API_KEY")) },
         crypto_pricing: { provider: Deno.env.get("CRYPTO_PRICE_PROVIDER") ?? "not_configured", configured: Boolean(Deno.env.get("CRYPTO_PRICE_API_KEY")) },
