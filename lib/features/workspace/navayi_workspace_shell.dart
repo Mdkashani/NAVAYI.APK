@@ -33,7 +33,6 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   String _narrator = 'زن میانسال';
   String _voiceLanguageTag = 'en';
   String _voiceTone = 'Calm';
-  bool _autoTone = true;
   String _templatePrompt = '';
   int _templateRevision = 0;
 
