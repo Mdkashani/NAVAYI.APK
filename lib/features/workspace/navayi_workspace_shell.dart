@@ -100,7 +100,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
             NavayiIntroAudioControls(controller: widget.audioController),
           ]),
           _page(l10n.explore, l10n.exploreExperiences, [
-            const Text(
+            Text(
               l10n.backendNotConfigured,
             ),
           ]),
@@ -159,7 +159,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
                   .toList(),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               l10n.voiceStudioSubtitle,
             ),
           ]),
