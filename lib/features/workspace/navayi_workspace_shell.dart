@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/audio/navayi_intro_audio_controller.dart';
 import '../../core/theme/navayi_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../audio/navayi_intro_audio_controls.dart';
 
 class NavayiWorkspaceShell extends StatefulWidget {
@@ -55,7 +56,8 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['Home', 'Explore', 'Living Light', 'Library', 'Voice'];
+    final l10n = AppLocalizations.of(context)!;
+    final labels = [l10n.appTitle, l10n.explore, l10n.livingLight, l10n.library, l10n.voiceStudio];
     const icons = [
       Icons.home_outlined,
       Icons.explore_outlined,
@@ -69,12 +71,12 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
         title: Text('NAVAYI · ${labels[_tab]}'),
         actions: [
           IconButton(
-            tooltip: 'Change language · ${widget.activeLanguage}',
+            tooltip: '${l10n.language} · ${widget.activeLanguage}',
             onPressed: widget.onChangeLanguage,
             icon: const Icon(Icons.language),
           ),
           IconButton(
-            tooltip: 'Sign out',
+            tooltip: l10n.signOut,
             onPressed: widget.onSignOut,
             icon: const Icon(Icons.logout),
           ),
@@ -83,29 +85,26 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
       body: IndexedStack(
         index: _tab,
         children: [
-          _page('Your inner universe', 'Build a quieter moment around how you feel.', [
+          _page(l10n.homeTitle, l10n.homeDescription, [
             Text(
-              'Welcome, ${widget.userLabel}',
+              '${l10n.profile}: ${widget.userLabel}',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 6),
             Text(
-              'Active language: ${widget.activeLanguage}',
+              '${l10n.language}: ${widget.activeLanguage}',
               style: const TextStyle(color: NavayiColors.textSecondary),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'Your sessions and personal audio experiences appear here as they become available.',
-            ),
             const SizedBox(height: 18),
             NavayiIntroAudioControls(controller: widget.audioController),
           ]),
-          _page('Explore', 'Discover available experiences.', [
+          _page(l10n.explore, l10n.exploreExperiences, [
             const Text(
-              'No remote catalogue is connected in this build. No sample content is presented as live content.',
+              l10n.backendNotConfigured,
             ),
           ]),
-          _page('Living Light', 'An immersive listening space.', [
+          _page(l10n.livingLight, l10n.livingLightSubtitle, [
             if (!_assetAvailable) const _MissingAssetNotice(),
             NavayiIntroAudioControls(controller: widget.audioController),
             const Divider(),
@@ -143,10 +142,10 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
               style: TextStyle(color: NavayiColors.textSecondary),
             ),
           ]),
-          _page('Library', 'Your saved content.', [
+          _page(l10n.library, l10n.profile, [
             const Text('No saved audio is available yet.'),
           ]),
-          _page('Living Memory', 'Voice experiences require a connected, consent-verified provider.', [
+          _page(l10n.livingMemory, l10n.livingMemorySubtitle, [
             Wrap(
               spacing: 8,
               children: ['Peaceful', 'Reflective', 'Tender', 'Grateful']
@@ -161,7 +160,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Live voice conversation is not connected in this build. No simulated call will be started.',
+              l10n.voiceStudioSubtitle,
             ),
           ]),
         ],

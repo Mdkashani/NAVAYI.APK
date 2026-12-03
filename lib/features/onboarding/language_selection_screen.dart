@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import '../../core/i18n/navayi_locale.dart';
 import '../../core/theme/navayi_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class LanguageSelectionScreen extends StatelessWidget {
   const LanguageSelectionScreen({super.key, required this.onSelected, this.current});
   final ValueChanged<Locale> onSelected;
   final Locale? current;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Choose your language')),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+    appBar: AppBar(title: Text(l10n.language)),
     body: SafeArea(child: ListView(
       padding: const EdgeInsets.all(20),
       children: [
         const SizedBox(height: 12),
-        const Text('Select the language for your NAVAYI experience.',
+        Text(l10n.tagline,
           style: TextStyle(color: NavayiColors.textSecondary)),
         const SizedBox(height: 20),
         for (final locale in NavayiLocale.supportedLocales)
@@ -29,4 +32,5 @@ class LanguageSelectionScreen extends StatelessWidget {
       ],
     )),
   );
+  }
 }
