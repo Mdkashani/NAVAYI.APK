@@ -6,7 +6,7 @@ class FakeNavayiAudioPlayerPort implements NavayiAudioPlayerPort {
   bool playing = false;
   double volume = 0;
   String? asset;
-  int playCalls = 0, pauseCalls = 0, stopCalls = 0;
+  int playCalls = 0, pauseCalls = 0, stopCalls = 0, setAssetCalls = 0;
   Completer<void>? playGate;
 
   @override
@@ -35,6 +35,7 @@ class FakeNavayiAudioPlayerPort implements NavayiAudioPlayerPort {
 
   @override
   Future<void> setAsset(String p) async {
+    setAssetCalls++;
     asset = p;
   }
 }
@@ -67,6 +68,21 @@ void main() {
 
     await controller.stopMusicImmediately();
     expect(fake.stopCalls, 1);
+    controller.dispose();
+  });
+
+  test('Pause and resume keeps the loaded track position', () async {
+    final fake = FakeNavayiAudioPlayerPort();
+    final controller = NavayiIntroAudioController(fake);
+    await controller.setEnabledByUser(true);
+    await controller.startIfAllowed();
+    await controller.pause();
+    await controller.startIfAllowed();
+
+    expect(fake.setAssetCalls, 1);
+    expect(fake.playCalls, 2);
+    expect(fake.playing, isTrue);
+    await controller.shutdown();
     controller.dispose();
   });
 

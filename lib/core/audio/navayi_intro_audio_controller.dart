@@ -24,6 +24,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
   bool _playing = false;
   bool _disposed = false;
   bool _shutdownStarted = false;
+  bool _sourceLoaded = false;
   double _targetVolume = .65;
   double _currentVolume = 0;
   int _generation = 0;
@@ -64,12 +65,16 @@ class NavayiIntroAudioController extends ChangeNotifier {
     final generation = ++_generation;
     await _enqueue(() async {
       if (!_isCurrent(generation)) return;
-      await player.setAsset(assetPath);
+      if (!_sourceLoaded) {
+        await player.setAsset(assetPath);
+        _sourceLoaded = true;
+      }
       if (!_isCurrent(generation)) return;
       await player.setVolume(_targetVolume);
       await player.play();
       if (!_isCurrent(generation)) {
         await player.stop();
+        _sourceLoaded = false;
         return;
       }
       _playing = true;
@@ -99,6 +104,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
     _notify();
     await _enqueue(() async {
       await player.stop();
+      _sourceLoaded = false;
       await player.setVolume(0);
     });
   }
@@ -131,6 +137,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
     _currentVolume = 0;
     await _enqueue(() async {
       await player.stop();
+      _sourceLoaded = false;
       await player.setVolume(0);
     });
   }
