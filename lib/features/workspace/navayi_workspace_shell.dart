@@ -148,7 +148,24 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
             Text(_isFa ? 'منظره صوتی' : 'Soundscape', style: Theme.of(context).textTheme.titleLarge),
             Text(_isFa ? 'گزینه‌ها انتخاب‌پذیرند؛ فایل‌های محیطی هنوز متصل نشده‌اند.' : 'Selectable options; audio assets are not connected yet.', style: const TextStyle(color: NavayiColors.textSecondary)),
             const SizedBox(height: 10),
-            Wrap(spacing: 10, runSpacing: 10, children: ['کاسه تبتی','پرندگان','باران بهاری','باران پاییزی روی شیشه','رودخانه کم‌عمق','جنگل','موج دریا','باد میان درختان','جیرجیرک شب'].map((v) => SizedBox(width: 145, child: Card(color: _sound == v ? NavayiColors.cosmicPurple : NavayiColors.surface, child: InkWell(borderRadius: BorderRadius.circular(20), onTap: () => setState(() => _sound = v), child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Icon(Icons.graphic_eq, color: NavayiColors.violet), const SizedBox(height: 10), Text(v), Text(_isFa ? 'فایل صوتی در انتظار اتصال' : 'Audio pending', style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary))]))))).toList()),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final sound in const [
+                  'کاسه تبتی',
+                  'پرندگان',
+                  'باران بهاری',
+                  'باران پاییزی روی شیشه',
+                  'رودخانه کم‌عمق',
+                  'جنگل',
+                  'موج دریا',
+                  'باد میان درختان',
+                  'جیرجیرک شب',
+                ])
+                  _soundscapeCard(sound),
+              ],
+            ),
             const SizedBox(height: 18),
             Text(_isFa ? 'انتخاب راوی' : 'Choose your narrator', style: Theme.of(context).textTheme.titleLarge),
             Wrap(spacing: 8, children: ['زن میانسال','مرد میانسال','دختر جوان','پسر جوان'].map((v) => ChoiceChip(label: Text(v), selected: _narrator == v, onSelected: (_) => setState(() => _narrator = v))).toList()),
@@ -198,6 +215,35 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
       ),
     );
   }
+
+  Widget _soundscapeCard(String sound) => SizedBox(
+        width: 145,
+        child: Card(
+          color: _sound == sound ? NavayiColors.cosmicPurple : NavayiColors.surface,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => setState(() => _sound = sound),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.graphic_eq, color: NavayiColors.violet),
+                  const SizedBox(height: 10),
+                  Text(sound),
+                  Text(
+                    _isFa ? 'فایل صوتی در انتظار اتصال' : 'Audio pending',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: NavayiColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 
   Widget _page(String title, String subtitle, List<Widget> children) =>
       ListView(
