@@ -12,7 +12,7 @@ class NavayiBrandMark extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: size,
     height: size,
-    child: CustomPaint(painter: _NavayiMarkPainter(progress: progress.clamp(0, 1))),
+    child: CustomPaint(painter: _NavayiMarkPainter(progress: progress.clamp(0.0, 1.0).toDouble())),
   );
 }
 

@@ -52,9 +52,9 @@ class _NavayiSplashScreenState extends State<NavayiSplashScreen>
         animation: _controller,
         builder: (context, _) {
           final t = Curves.easeInOutCubic.transform(_controller.value);
-          final markIn = Curves.easeOutBack.transform((t / .58).clamp(0, 1));
-          final wordIn = Curves.easeOutCubic.transform(((t - .38) / .32).clamp(0, 1));
-          final lineIn = Curves.easeInOut.transform(((t - .72) / .22).clamp(0, 1));
+          final markIn = Curves.easeOutBack.transform((t / .58).clamp(0.0, 1.0).toDouble());
+          final wordIn = Curves.easeOutCubic.transform(((t - .38) / .32).clamp(0.0, 1.0).toDouble());
+          final lineIn = Curves.easeInOut.transform(((t - .72) / .22).clamp(0.0, 1.0).toDouble());
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -82,7 +82,7 @@ class _NavayiSplashScreenState extends State<NavayiSplashScreen>
                     Transform.scale(
                       scale: .58 + .42 * markIn,
                       child: Opacity(
-                        opacity: (t / .16).clamp(0, 1),
+                        opacity: (t / .16).clamp(0.0, 1.0).toDouble(),
                         child: SizedBox(
                           width: 204,
                           height: 204,
@@ -146,7 +146,7 @@ class _NavayiSplashScreenState extends State<NavayiSplashScreen>
                 left: 0,
                 right: 0,
                 child: Opacity(
-                  opacity: (t * 1.6).clamp(0, .7),
+                  opacity: (t * 1.6).clamp(0.0, .7).toDouble(),
                   child: const Text(
                     'A QUIETER WAY IN',
                     textAlign: TextAlign.center,
