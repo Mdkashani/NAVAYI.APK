@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/audio/navayi_intro_audio_controller.dart';
+import '../../core/i18n/navayi_locale.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 
@@ -29,6 +30,8 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   String _goal = 'آرام‌سازی';
   String _sound = 'باران پاییزی روی شیشه';
   String _narrator = 'زن میانسال';
+  String _voiceLanguageTag = 'en';
+  String _voiceTone = 'Calm';
   bool _autoTone = true;
   final TextEditingController _sessionText = TextEditingController();
 
@@ -60,12 +63,13 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final labels = [l10n.homeNav, l10n.explore, l10n.livingLight, l10n.library, l10n.voiceStudio];
+    final labels = [l10n.homeNav, l10n.explore, l10n.livingLight, l10n.library, l10n.livingMemory, l10n.voiceStudio];
     const icons = [
       Icons.home_outlined,
       Icons.explore_outlined,
       Icons.graphic_eq,
       Icons.library_music_outlined,
+      Icons.auto_awesome_outlined,
       Icons.record_voice_over_outlined,
     ];
 
@@ -186,21 +190,115 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
             Text(l10n.noSavedAudio),
           ]),
           _page(l10n.livingMemory, l10n.livingMemorySubtitle, [
+            _studioIntro(),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_isFa ? 'حافظه شخصی نوایی' : 'Your NAVAYI memory',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    Text(_isFa
+                        ? 'جلسه‌ها، حال‌و‌هواها و ترجیحات انتخابی تو در این بخش نگهداری می‌شوند. ذخیره‌سازی و بازیابی ابری هنوز متصل نیست.'
+                        : 'Your sessions, moods and chosen preferences belong here. Cloud storage and retrieval are not connected yet.'),
+                    const SizedBox(height: 12),
+                    Text(l10n.backendNotConfigured,
+                        style: const TextStyle(color: NavayiColors.textSecondary)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(_isFa ? 'حال‌وهوای ثبت‌شده' : 'Remembered moods',
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: [l10n.peaceful, l10n.reflective, l10n.tender, l10n.grateful]
-                  .map(
-                    (m) => ChoiceChip(
-                      label: Text(m),
-                      selected: false,
-                      onSelected: (_) {},
-                    ),
-                  )
+                  .map((m) => Chip(label: Text(m)))
                   .toList(),
             ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.voiceStudioSubtitle,
+          ]),
+          _page(l10n.voiceStudio, l10n.voiceStudioSubtitle, [
+            _studioIntro(),
+            const SizedBox(height: 18),
+            Text(_isFa ? 'شخصیت راوی' : 'Narrator identity',
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: ['زن میانسال','مرد میانسال','دختر جوان','پسر جوان']
+                  .map((v) => ChoiceChip(
+                        label: Text(_isFa ? v : const {
+                          'زن میانسال':'Middle-aged woman',
+                          'مرد میانسال':'Middle-aged man',
+                          'دختر جوان':'Young woman',
+                          'پسر جوان':'Young man',
+                        }[v]!),
+                        selected: _narrator == v,
+                        onSelected: (_) => setState(() => _narrator = v),
+                      ))
+                  .toList(),
+            ),
+            const SizedBox(height: 20),
+            Text(l10n.narratorLanguage,
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: NavayiLocale.supportedLocales.map((locale) =>
+                ChoiceChip(
+                  label: Text(NavayiLocale.label(locale)),
+                  selected: _voiceLanguageTag == locale.toLanguageTag(),
+                  onSelected: (_) => setState(() => _voiceLanguageTag = locale.toLanguageTag()),
+                )).toList(),
+            ),
+            const SizedBox(height: 20),
+            Text(_isFa ? 'لحن روایت' : 'Narration style',
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: ['Calm','Warm','Reflective','Clear'].map((tone) =>
+                ChoiceChip(
+                  label: Text(_isFa ? const {
+                    'Calm':'آرام',
+                    'Warm':'صمیمی',
+                    'Reflective':'تأملی',
+                    'Clear':'شفاف',
+                  }[tone]! : tone),
+                  selected: _voiceTone == tone,
+                  onSelected: (_) => setState(() => _voiceTone = tone),
+                )).toList(),
+            ),
+            const SizedBox(height: 18),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_isFa ? 'پیش‌شنوی صدای راوی' : 'Narrator voice preview',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    Text(_isFa
+                        ? 'نمونه صدای واقعی و موتور تغییر لحن هنوز متصل نشده‌اند؛ این انتخاب‌ها فعلاً تنظیمات رابط هستند.'
+                        : 'Real voice samples and tone synthesis are not connected yet. These are interface selections only.'),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: null,
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Text(_isFa ? 'نمونه صدا · در انتظار اتصال' : 'Play sample · service pending'),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ]),
         ],
@@ -209,7 +307,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: List.generate(
-          5,
+          6,
           (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i]),
         ),
       ),
