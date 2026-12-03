@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../core/audio/audioplayers_navayi_adapter.dart';
 import '../../core/audio/navayi_intro_audio_controller.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../audio/navayi_intro_audio_controls.dart';
@@ -9,12 +8,14 @@ import '../audio/navayi_intro_audio_controls.dart';
 class NavayiWorkspaceShell extends StatefulWidget {
   const NavayiWorkspaceShell({
     super.key,
+    required this.audioController,
     required this.onChangeLanguage,
     required this.activeLanguage,
     required this.onSignOut,
     required this.userLabel,
   });
 
+  final NavayiIntroAudioController audioController;
   final String userLabel;
   final VoidCallback onChangeLanguage;
   final String activeLanguage;
@@ -26,8 +27,6 @@ class NavayiWorkspaceShell extends StatefulWidget {
 
 class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   int _tab = 0;
-  late final AudioplayersNavayiAdapter _adapter;
-  late final NavayiIntroAudioController _audio;
   bool _assetAvailable = false;
   double _wind = 0, _ocean = 0, _forest = 0;
   int _sleepMinutes = 15;
@@ -36,8 +35,6 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   @override
   void initState() {
     super.initState();
-    _adapter = AudioplayersNavayiAdapter();
-    _audio = NavayiIntroAudioController(_adapter);
     _checkAsset();
   }
 
@@ -53,15 +50,6 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   @override
   void dispose() {
     _sleepTimer?.cancel();
-    unawaited(
-      _audio
-          .shutdown()
-          .catchError((Object error, StackTrace stackTrace) {
-            debugPrint('NAVAYI audio shutdown failed: $error');
-          })
-          .whenComplete(_adapter.dispose),
-    );
-    _audio.dispose();
     super.dispose();
   }
 
@@ -110,7 +98,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
               'Your sessions and personal audio experiences appear here as they become available.',
             ),
             const SizedBox(height: 18),
-            NavayiIntroAudioControls(controller: _audio),
+            NavayiIntroAudioControls(controller: widget.audioController),
           ]),
           _page('Explore', 'Discover available experiences.', [
             const Text(
@@ -119,7 +107,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
           ]),
           _page('Living Light', 'An immersive listening space.', [
             if (!_assetAvailable) const _MissingAssetNotice(),
-            NavayiIntroAudioControls(controller: _audio),
+            NavayiIntroAudioControls(controller: widget.audioController),
             const Divider(),
             _mixer('Wind', _wind, (v) => setState(() => _wind = v)),
             _mixer('Ocean', _ocean, (v) => setState(() => _ocean = v)),
@@ -140,7 +128,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
                 _sleepTimer?.cancel();
                 _sleepTimer = Timer(
                   Duration(minutes: _sleepMinutes),
-                  _audio.stopMusicImmediately,
+                  widget.audioController.stopMusicImmediately,
                 );
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(

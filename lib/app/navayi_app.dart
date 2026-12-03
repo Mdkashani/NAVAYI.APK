@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/backend/navayi_backend.dart';
+import '../core/audio/audioplayers_navayi_adapter.dart';
+import '../core/audio/navayi_intro_audio_controller.dart';
 import '../core/i18n/navayi_locale.dart';
 import '../core/theme/navayi_theme.dart';
 import '../features/auth/auth_screen.dart';
@@ -17,13 +20,35 @@ class NavayiApp extends StatefulWidget {
   @override
   State<NavayiApp> createState() => _NavayiAppState();
 }
-class _NavayiAppState extends State<NavayiApp> {
+class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
+  late final AudioplayersNavayiAdapter _audioAdapter;
+  late final NavayiIntroAudioController _audio;
   Locale? _locale;
   bool _splashComplete = false;
   bool _loadingPrefs = true;
   String? _savedUser;
   @override
-  void initState() { super.initState(); _loadPrefs(); }
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _audioAdapter = AudioplayersNavayiAdapter();
+    _audio = NavayiIntroAudioController(_audioAdapter);
+    _loadPrefs();
+  }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      unawaited(_audio.pause());
+    }
+    // Returning to the app never resumes music without an explicit user action.
+  }
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_audio.shutdown().whenComplete(_audioAdapter.dispose));
+    _audio.dispose();
+    super.dispose();
+  }
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     final savedTag = prefs.getString('navayi_selected_language');
@@ -87,7 +112,7 @@ class _NavayiAppState extends State<NavayiApp> {
         builder: (context, snapshot) {
           final user = snapshot.data?.session?.user ?? NavayiBackend.currentUser;
           if (user != null) unawaitedRemember(user);
-          if (!_splashComplete) return NavayiSplashScreen(onReady: () { if (mounted) setState(() => _splashComplete = true); });
+          if (!_splashComplete) return NavayiSplashScreen(audioController: _audio, onReady: () { if (mounted) setState(() => _splashComplete = true); });
           if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) return AuthScreen(locale: const Locale('en'), onLocaleChanged: _selectLocale);
           return FutureBuilder<SharedPreferences>(
             future: SharedPreferences.getInstance(),
@@ -101,7 +126,7 @@ class _NavayiAppState extends State<NavayiApp> {
                 return NavayiOnboardingScreen(onContinue: () => setState(() {}));
               }
               if (user == null) return AuthScreen(locale: locale, onLocaleChanged: _selectLocale);
-              return NavayiWorkspaceShell(userLabel: user.email ?? user.id, activeLanguage: NavayiLocale.label(locale),
+              return NavayiWorkspaceShell(audioController: _audio, userLabel: user.email ?? user.id, activeLanguage: NavayiLocale.label(locale),
                 onChangeLanguage: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => LanguageSelectionScreen(
                     current: locale,

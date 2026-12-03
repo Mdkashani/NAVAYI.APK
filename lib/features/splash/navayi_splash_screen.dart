@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../core/audio/navayi_intro_audio_controller.dart';
 
 class NavayiSplashScreen extends StatefulWidget {
-  const NavayiSplashScreen({super.key, required this.onReady});
+  const NavayiSplashScreen({super.key, required this.onReady, required this.audioController});
   final VoidCallback onReady;
+  final NavayiIntroAudioController audioController;
   @override
   State<NavayiSplashScreen> createState() => _NavayiSplashScreenState();
 }
@@ -16,6 +18,7 @@ class _NavayiSplashScreenState extends State<NavayiSplashScreen>
   @override
   void initState() {
     super.initState();
+    _startIntroMusic();
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed && !_completed) {
@@ -31,6 +34,11 @@ class _NavayiSplashScreenState extends State<NavayiSplashScreen>
         _controller.forward();
       }
     });
+  }
+
+  Future<void> _startIntroMusic() async {
+    await widget.audioController.setEnabledByUser(true);
+    await widget.audioController.startIfAllowed();
   }
 
   @override
