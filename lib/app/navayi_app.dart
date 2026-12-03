@@ -26,17 +26,34 @@ class _NavayiAppState extends State<NavayiApp> {
   void initState() { super.initState(); _loadPrefs(); }
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final code = prefs.getString('navayi_selected_language');
+    final savedTag = prefs.getString('navayi_selected_language');
+    final normalizedTag = switch (savedTag) {
+      'es' => 'es-MX',
+      'zh' => 'zh-CN',
+      _ => savedTag,
+    };
+    final selectedLocale = NavayiLocale.supportedLocales.firstWhere(
+      (locale) => locale.toLanguageTag() == normalizedTag,
+      orElse: () => const Locale('en'),
+    );
     if (!mounted) return;
     setState(() {
-      _locale = NavayiLocale.supportedLocales.firstWhere(
-        (l) => l.languageCode == code, orElse: () => const Locale('en'));
+      _locale = selectedLocale;
       _loadingPrefs = false;
     });
+    if (savedTag != null && savedTag != normalizedTag) {
+      await prefs.setString(
+        'navayi_selected_language',
+        selectedLocale.toLanguageTag(),
+      );
+    }
   }
   Future<void> _selectLocale(Locale locale) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('navayi_selected_language', locale.languageCode);
+    await prefs.setString(
+      'navayi_selected_language',
+      locale.toLanguageTag(),
+    );
     if (mounted) setState(() => _locale = locale);
   }
   Future<void> _rememberUser(User? user) async {
@@ -86,7 +103,14 @@ class _NavayiAppState extends State<NavayiApp> {
               if (user == null) return AuthScreen(locale: locale, onLocaleChanged: _selectLocale);
               return NavayiWorkspaceShell(userLabel: user.email ?? user.id, activeLanguage: NavayiLocale.label(locale),
                 onChangeLanguage: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => LanguageSelectionScreen(current: locale, onSelected: (v) { _selectLocale(v); Navigator.of(context).pop(); }))),
+                  builder: (_) => LanguageSelectionScreen(
+                    current: locale,
+                    onSelected: (selected) async {
+                      await _selectLocale(selected);
+                      if (context.mounted) Navigator.of(context).pop();
+                    },
+                  ),
+                )),
                 onSignOut: NavayiBackend.signOut);
             },
           );
