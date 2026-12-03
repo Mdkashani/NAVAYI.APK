@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/audio/navayi_intro_audio_controller.dart';
 import '../create/create_studio_screen.dart';
+import '../library/navayi_library_screen.dart';
+import '../memory/navayi_memory_screen.dart';
 import '../../core/i18n/navayi_locale.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -135,43 +137,8 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
             ),
           ]),
           const CreateStudioScreen(),
-          _page(l10n.library, l10n.profile, [
-            Text(l10n.noSavedAudio),
-          ]),
-          _page(l10n.livingMemory, l10n.livingMemorySubtitle, [
-            _studioIntro(),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(_isFa ? 'حافظه شخصی نوایی' : 'Your NAVAYI memory',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    Text(_isFa
-                        ? 'جلسه‌ها، حال‌و‌هواها و ترجیحات انتخابی تو در این بخش نگهداری می‌شوند. ذخیره‌سازی و بازیابی ابری هنوز متصل نیست.'
-                        : 'Your sessions, moods and chosen preferences belong here. Cloud storage and retrieval are not connected yet.'),
-                    const SizedBox(height: 12),
-                    Text(l10n.backendNotConfigured,
-                        style: const TextStyle(color: NavayiColors.textSecondary)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(_isFa ? 'موضوعات قابل ثبت' : 'Mood themes',
-                style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [l10n.peaceful, l10n.reflective, l10n.tender, l10n.grateful]
-                  .map((m) => Chip(label: Text(m)))
-                  .toList(),
-            ),
-          ]),
+          const NavayiLibraryScreen(),
+          const NavayiMemoryScreen(),
           _page(l10n.voiceStudio, l10n.voiceStudioSubtitle, [
             _studioIntro(),
             const SizedBox(height: 18),
