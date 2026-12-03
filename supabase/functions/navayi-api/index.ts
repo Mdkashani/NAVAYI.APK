@@ -242,7 +242,7 @@ export default {
         headers: { "xi-api-key": apiKey, "Content-Type": "application/json", "Accept": "audio/mpeg" },
         body: JSON.stringify({
           text: prompt,
-          model_id: "eleven_text_to_sound_v3",
+          model_id: "eleven_text_to_sound_v2",
           duration_seconds: durationSeconds,
           prompt_influence: 0.55,
           loop: true,

@@ -81,14 +81,41 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
       'navayi_selected_language',
       locale.toLanguageTag(),
     );
+    try {
+      await NavayiBackend.saveLanguagePreferences(
+        uiLocale: locale.toLanguageTag(),
+        narratorLocale: locale.toLanguageTag(),
+        conversationLocale: locale.toLanguageTag(),
+      );
+    } catch (error) {
+      debugPrint('NAVAYI preference sync failed: $error');
+    }
     if (mounted) setState(() => _locale = locale);
   }
   Future<void> _rememberUser(User? user) async {
     if (user == null) return;
     final value = user.email?.isNotEmpty == true ? user.email! : user.id;
+    if (_savedUser == value) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('navayi_logged_in_user', value);
-    if (mounted && _savedUser != value) setState(() => _savedUser = value);
+    try {
+      final db = NavayiBackend.client;
+      if (db != null) {
+        await db.from('profiles').upsert({
+          'id': user.id,
+          'display_name': user.email?.split('@').first ?? 'NAVAYI user',
+        });
+      }
+      final tag = _locale?.toLanguageTag() ?? 'en';
+      await NavayiBackend.saveLanguagePreferences(
+        uiLocale: tag,
+        narratorLocale: tag,
+        conversationLocale: tag,
+      );
+    } catch (error) {
+      debugPrint('NAVAYI profile sync failed: $error');
+    }
+    if (mounted) setState(() => _savedUser = value);
   }
   @override
   Widget build(BuildContext context) {

@@ -27,7 +27,7 @@ class NavayiContentService {
     final result = await NavayiBackend.invokeApi({
       'action': 'generate_experience',
       'title': title,
-      'content_type': contentType,
+      'content_type': contentType == 'story' ? 'voice' : contentType,
       'locale': locale,
       'prompt': prompt,
       'mood': mood,
