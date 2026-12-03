@@ -57,7 +57,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final labels = [l10n.appTitle, l10n.explore, l10n.livingLight, l10n.library, l10n.voiceStudio];
+    final labels = [l10n.homeNav, l10n.explore, l10n.livingLight, l10n.library, l10n.voiceStudio];
     const icons = [
       Icons.home_outlined,
       Icons.explore_outlined,
@@ -108,15 +108,15 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
             if (!_assetAvailable) const _MissingAssetNotice(),
             NavayiIntroAudioControls(controller: widget.audioController),
             const Divider(),
-            _mixer('Wind', _wind, (v) => setState(() => _wind = v)),
-            _mixer('Ocean', _ocean, (v) => setState(() => _ocean = v)),
-            _mixer('Forest', _forest, (v) => setState(() => _forest = v)),
+            _mixer(l10n.wind, _wind, (v) => setState(() => _wind = v)),
+            _mixer(l10n.ocean, _ocean, (v) => setState(() => _ocean = v)),
+            _mixer(l10n.forest, _forest, (v) => setState(() => _forest = v)),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               value: _sleepMinutes,
-              decoration: const InputDecoration(labelText: 'Sleep timer'),
+              decoration: const InputDecoration(labelText: l10n.sleepTimer),
               items: [15, 20, 30, 45]
-                  .map((m) => DropdownMenuItem(value: m, child: Text('$m minutes')))
+                  .map((m) => DropdownMenuItem(value: m, child: Text('$m ${l10n.minutes}')))
                   .toList(),
               onChanged: (v) {
                 if (v != null) setState(() => _sleepMinutes = v);
@@ -131,24 +131,24 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
                 );
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Sleep timer set for $_sleepMinutes minutes.'),
+                    content: Text('${l10n.sleepTimer}: $_sleepMinutes ${l10n.minutes}'),
                   ),
                 );
               },
-              child: const Text('Start sleep timer'),
+              child: Text(l10n.startSleepTimer),
             ),
             const Text(
-              'Ambient mixer controls are UI-only until verified Wind/Ocean/Forest audio assets are added.',
+              l10n.ambientMixerNotice,
               style: TextStyle(color: NavayiColors.textSecondary),
             ),
           ]),
           _page(l10n.library, l10n.profile, [
-            const Text('No saved audio is available yet.'),
+            Text(l10n.noSavedAudio),
           ]),
           _page(l10n.livingMemory, l10n.livingMemorySubtitle, [
             Wrap(
               spacing: 8,
-              children: ['Peaceful', 'Reflective', 'Tender', 'Grateful']
+              children: [l10n.peaceful, l10n.reflective, l10n.tender, l10n.grateful]
                   .map(
                     (m) => ChoiceChip(
                       label: Text(m),

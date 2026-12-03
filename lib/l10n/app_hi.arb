@@ -56,5 +56,18 @@
   "orderId": "ऑर्डर ID",
   "userId": "उपयोगकर्ता ID",
   "transactionId": "लेन-देन ID",
-  "statusLabel": "स्थिति"
+  "statusLabel": "स्थिति",
+  "homeNav": "होम",
+  "sleepTimer": "स्लीप टाइमर",
+  "startSleepTimer": "स्लीप टाइमर शुरू करें",
+  "minutes": "मिनट",
+  "wind": "हवा",
+  "ocean": "महासागर",
+  "forest": "जंगल",
+  "ambientMixerNotice": "सत्यापित हवा, महासागर और जंगल की ऑडियो फ़ाइलें जोड़ने के बाद परिवेश नियंत्रण सक्रिय होंगे।",
+  "noSavedAudio": "अभी तक कोई ऑडियो सहेजा नहीं गया है।",
+  "peaceful": "शांत",
+  "reflective": "चिंतनशील",
+  "tender": "कोमल",
+  "grateful": "आभारी"
 }

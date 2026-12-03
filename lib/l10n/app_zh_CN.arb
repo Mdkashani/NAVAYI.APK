@@ -56,5 +56,18 @@
   "orderId": "订单编号",
   "userId": "用户编号",
   "transactionId": "交易编号",
-  "statusLabel": "状态"
+  "statusLabel": "状态",
+  "homeNav": "首页",
+  "sleepTimer": "睡眠定时器",
+  "startSleepTimer": "启动睡眠定时器",
+  "minutes": "分钟",
+  "wind": "微风",
+  "ocean": "海洋",
+  "forest": "森林",
+  "ambientMixerNotice": "添加经过验证的微风、海洋和森林音频文件后，环境音控制将启用。",
+  "noSavedAudio": "暂无已保存的音频。",
+  "peaceful": "平和",
+  "reflective": "沉思",
+  "tender": "温柔",
+  "grateful": "感恩"
 }

@@ -56,5 +56,18 @@
   "orderId": "주문 ID",
   "userId": "사용자 ID",
   "transactionId": "거래 ID",
-  "statusLabel": "상태"
+  "statusLabel": "상태",
+  "homeNav": "홈",
+  "sleepTimer": "수면 타이머",
+  "startSleepTimer": "수면 타이머 시작",
+  "minutes": "분",
+  "wind": "바람",
+  "ocean": "바다",
+  "forest": "숲",
+  "ambientMixerNotice": "검증된 바람, 바다, 숲 오디오 파일이 추가되면 주변음 조절 기능이 활성화됩니다.",
+  "noSavedAudio": "아직 저장된 오디오가 없습니다.",
+  "peaceful": "평온함",
+  "reflective": "사색적",
+  "tender": "다정함",
+  "grateful": "감사함"
 }

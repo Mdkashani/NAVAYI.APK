@@ -56,5 +56,18 @@
   "orderId": "ID ordine",
   "userId": "ID utente",
   "transactionId": "ID transazione",
-  "statusLabel": "Stato"
+  "statusLabel": "Stato",
+  "homeNav": "Home",
+  "sleepTimer": "Timer per il sonno",
+  "startSleepTimer": "Avvia il timer",
+  "minutes": "minuti",
+  "wind": "Vento",
+  "ocean": "Oceano",
+  "forest": "Foresta",
+  "ambientMixerNotice": "I controlli ambientali si attiveranno quando saranno aggiunti file audio verificati di vento, oceano e foresta.",
+  "noSavedAudio": "Non è ancora disponibile alcun audio salvato.",
+  "peaceful": "Sereno",
+  "reflective": "Riflessivo",
+  "tender": "Tenero",
+  "grateful": "Grato"
 }

@@ -56,5 +56,18 @@
   "orderId": "Sipariş kimliği",
   "userId": "Kullanıcı kimliği",
   "transactionId": "İşlem kimliği",
-  "statusLabel": "Durum"
+  "statusLabel": "Durum",
+  "homeNav": "Ana Sayfa",
+  "sleepTimer": "Uyku zamanlayıcısı",
+  "startSleepTimer": "Zamanlayıcıyı başlat",
+  "minutes": "dakika",
+  "wind": "Rüzgâr",
+  "ocean": "Okyanus",
+  "forest": "Orman",
+  "ambientMixerNotice": "Ortam kontrolleri, doğrulanmış rüzgâr, okyanus ve orman ses dosyaları eklendiğinde etkinleşecektir.",
+  "noSavedAudio": "Henüz kaydedilmiş ses yok.",
+  "peaceful": "Huzurlu",
+  "reflective": "Düşünceli",
+  "tender": "Şefkatli",
+  "grateful": "Minnettar"
 }
