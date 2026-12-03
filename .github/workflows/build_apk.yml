@@ -41,6 +41,25 @@ jobs:
             flutter create --platforms=android --org com.navayi --project-name navayi .
           fi
 
+      - name: Ensure Android network permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          permissions = [
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_NETWORK_STATE",
+          ]
+          for permission in permissions:
+              tag = f'<uses-permission android:name="{permission}" />'
+              if permission not in content:
+                  content = re.sub(r'(<manifest\\b[^>]*>)', r'\\1\\n    ' + tag, content, count=1)
+          manifest.write_text(content)
+          print("Verified INTERNET and ACCESS_NETWORK_STATE in main manifest")
+          PY
+
       - name: Verify Flutter and Android project structure
         run: |
           test -f pubspec.yaml || { echo "ERROR: pubspec.yaml is missing"; exit 1; }
