@@ -54,7 +54,7 @@ jobs:
           for permission in permissions:
               if permission not in content:
                   tag = f'<uses-permission android:name="{permission}" />'
-                  content = content.replace("<manifest", "<manifest\\n    " + tag, 1)
+                  content = content.replace("<manifest", "<manifest\n    " + tag, 1)
           manifest.write_text(content)
           for permission in permissions:
               if permission not in content:
