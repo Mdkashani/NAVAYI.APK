@@ -6,6 +6,7 @@ import '../memory/navayi_memory_screen.dart';
 import '../explore/navayi_explore_screen.dart';
 import '../../core/i18n/navayi_locale.dart';
 import '../../core/theme/navayi_theme.dart';
+import '../../core/brand/navayi_brand_mark.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 class NavayiWorkspaceShell extends StatefulWidget {
@@ -73,7 +74,11 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('NAVAYI · ${labels[_tab]}'),
+        title: Row(mainAxisSize: MainAxisSize.min, children: [
+          const NavayiBrandMark(size: 30),
+          const SizedBox(width: 9),
+          Flexible(child: Text(labels[_tab], maxLines: 1, overflow: TextOverflow.ellipsis)),
+        ]),
         actions: [
           IconButton(
             tooltip: '${l10n.language} · ${widget.activeLanguage}',
