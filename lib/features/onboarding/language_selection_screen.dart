@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/i18n/navayi_locale.dart';
 import '../../core/theme/navayi_theme.dart';
 
@@ -22,13 +21,9 @@ class LanguageSelectionScreen extends StatelessWidget {
             child: ListTile(
               leading: Icon(NavayiLocale.isRtl(locale) ? Icons.format_textdirection_r_to_l : Icons.format_textdirection_l_to_r),
               title: Text(NavayiLocale.nativeName(locale), textDirection: NavayiLocale.isRtl(locale) ? TextDirection.rtl : TextDirection.ltr),
-              subtitle: Text('${locale.languageCode.toUpperCase()} · ${NavayiLocale.isRtl(locale) ? 'RTL' : 'LTR'}'),
+              subtitle: Text('\u0024{locale.toLanguageTag().toUpperCase()} · \u0024{NavayiLocale.isRtl(locale) ? 'RTL' : 'LTR'}'),
               trailing: current == locale ? const Icon(Icons.check_circle, color: NavayiColors.violet) : const Icon(Icons.chevron_right),
-              onTap: () async {
-                final prefs = await SharedPreferences.getInstance();
-                await prefs.setString('navayi_selected_language', locale.languageCode);
-                onSelected(locale);
-              },
+              onTap: () => onSelected(locale),
             ),
           ),
       ],
