@@ -113,8 +113,8 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
             _mixer(l10n.forest, _forest, (v) => setState(() => _forest = v)),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
-              value: _sleepMinutes,
-              decoration: const InputDecoration(labelText: l10n.sleepTimer),
+              initialValue: _sleepMinutes,
+              decoration: InputDecoration(labelText: l10n.sleepTimer),
               items: [15, 20, 30, 45]
                   .map((m) => DropdownMenuItem(value: m, child: Text('$m ${l10n.minutes}')))
                   .toList(),
@@ -137,7 +137,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
               },
               child: Text(l10n.startSleepTimer),
             ),
-            const Text(
+            Text(
               l10n.ambientMixerNotice,
               style: TextStyle(color: NavayiColors.textSecondary),
             ),
