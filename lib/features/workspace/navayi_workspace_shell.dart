@@ -260,26 +260,5 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
         ],
       );
 
-  Widget _mixer(String name, double value, ValueChanged<double> onChanged) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('$name · ${(value * 100).round()}%'),
-          Slider(value: value, onChanged: onChanged),
-        ],
-      );
-}
 
-class _MissingAssetNotice extends StatelessWidget {
-  const _MissingAssetNotice();
-
-  @override
-  Widget build(BuildContext context) => const Card(
-        child: Padding(
-          padding: EdgeInsets.all(14),
-          child: Text(
-            'Audio asset unavailable: assets/audio/1000006329 (1).mp3 was not found. Playback is disabled; add the original verified file to enable it.',
-          ),
-        ),
-      );
 }
