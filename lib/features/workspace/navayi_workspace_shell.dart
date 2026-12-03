@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/audio/navayi_intro_audio_controller.dart';
+import '../create/create_studio_screen.dart';
 import '../../core/i18n/navayi_locale.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -26,18 +27,12 @@ class NavayiWorkspaceShell extends StatefulWidget {
 
 class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   int _tab = 0;
-  String _mood = 'ذهنم شلوغ است';
-  String _goal = 'آرام‌سازی';
-  String _sound = 'باران پاییزی روی شیشه';
   String _narrator = 'زن میانسال';
   String _voiceLanguageTag = 'en';
   String _voiceTone = 'Calm';
   bool _autoTone = true;
-  final TextEditingController _sessionText = TextEditingController();
 
   bool get _isFa => Localizations.localeOf(context).languageCode == 'fa';
-  String _moodEnglish(String value) => const {'ذهنم شلوغ است':'Overwhelmed','مضطربم':'Anxious','غمگینم':'Low','خسته‌ام':'Tired','نیاز به تمرکز دارم':'Need focus','آرامم':'Calm'}[value] ?? value;
-  String _goalEnglish(String value) => const {'آرام‌سازی':'Unwind','خواب':'Sleep','تمرکز':'Focus','تأمل':'Reflect','تخلیه ذهنی':'Release'}[value] ?? value;
   Widget _studioIntro() => Container(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: const LinearGradient(colors: [Color(0xFF34245E), Color(0xFF12404A), Color(0xFF11152D)]), border: Border.all(color: NavayiColors.violet.withValues(alpha: .3))),
@@ -56,7 +51,6 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
 
   @override
   void dispose() {
-    _sessionText.dispose();
     super.dispose();
   }
 
@@ -140,52 +134,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
               l10n.backendNotConfigured,
             ),
           ]),
-          _page(l10n.livingLight, l10n.livingLightSubtitle, [
-            _studioIntro(),
-            const SizedBox(height: 20),
-            Text(_isFa ? 'امروز چه حالی داری؟' : 'How are you feeling today?', style: Theme.of(context).textTheme.titleLarge),
-            Wrap(spacing: 8, children: ['ذهنم شلوغ است','مضطربم','غمگینم','خسته‌ام','نیاز به تمرکز دارم','آرامم'].map((v) => ChoiceChip(label: Text(_isFa ? v : _moodEnglish(v)), selected: _mood == v, onSelected: (_) => setState(() => _mood = v))).toList()),
-            const SizedBox(height: 18),
-            Text(_isFa ? 'هدف این جلسه' : 'Session intention', style: Theme.of(context).textTheme.titleLarge),
-            Wrap(spacing: 8, children: ['آرام‌سازی','خواب','تمرکز','تأمل','تخلیه ذهنی'].map((v) => ChoiceChip(label: Text(_isFa ? v : _goalEnglish(v)), selected: _goal == v, onSelected: (_) => setState(() => _goal = v))).toList()),
-            const SizedBox(height: 18),
-            Text(_isFa ? 'منظره صوتی' : 'Soundscape', style: Theme.of(context).textTheme.titleLarge),
-            Text(_isFa ? 'گزینه‌ها انتخاب‌پذیرند؛ فایل‌های محیطی هنوز متصل نشده‌اند.' : 'Selectable options; audio assets are not connected yet.', style: const TextStyle(color: NavayiColors.textSecondary)),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final sound in const [
-                  'کاسه تبتی',
-                  'پرندگان',
-                  'باران بهاری',
-                  'باران پاییزی روی شیشه',
-                  'رودخانه کم‌عمق',
-                  'جنگل',
-                  'موج دریا',
-                  'باد میان درختان',
-                  'جیرجیرک شب',
-                ])
-                  _soundscapeCard(sound),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text(_isFa ? 'انتخاب راوی' : 'Choose your narrator', style: Theme.of(context).textTheme.titleLarge),
-            Wrap(spacing: 8, children: ['زن میانسال','مرد میانسال','دختر جوان','پسر جوان'].map((v) => ChoiceChip(label: Text(v), selected: _narrator == v, onSelected: (_) => setState(() => _narrator = v))).toList()),
-            SwitchListTile(contentPadding: EdgeInsets.zero, value: _autoTone, onChanged: (v) => setState(() => _autoTone = v), title: Text(_isFa ? 'تنظیم خودکار لحن راوی' : 'Auto-match narrator tone'), subtitle: Text(_isFa ? 'بر اساس حال و هدف جلسه' : 'Based on mood and session intention')),
-            const SizedBox(height: 12),
-            Text(_isFa ? 'متن دلخواه برای روایت' : 'Text for narration', style: Theme.of(context).textTheme.titleLarge),
-            TextField(controller: _sessionText, minLines: 4, maxLines: 7, decoration: InputDecoration(hintText: _isFa ? 'امروز چه چیزی ذهنت را درگیر کرده؟ دوست داری چه بشنوی؟' : 'What is on your mind today?')),
-            const SizedBox(height: 16),
-            Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_isFa ? 'تجربه شخصی تو' : 'Your personal experience', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Text(_isFa ? 'تولید متن هوشمند، نمونه صدای راوی و پخش لایه‌های محیطی هنوز به سرویس‌های مربوط متصل نیستند.' : 'AI writing, narrator previews and ambient playback are not connected yet.'),
-              const SizedBox(height: 12),
-              FilledButton.icon(onPressed: null, icon: const Icon(Icons.play_circle_outline), label: Text(_isFa ? 'تولید و اجرا · در انتظار اتصال سرویس' : 'Generate & play · service pending')),
-            ]))),
-          ]),
+          const CreateStudioScreen(),
           _page(l10n.library, l10n.profile, [
             Text(l10n.noSavedAudio),
           ]),
@@ -372,35 +321,6 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
       ),
     );
   }
-
-  Widget _soundscapeCard(String sound) => SizedBox(
-        width: 145,
-        child: Card(
-          color: _sound == sound ? NavayiColors.cosmicPurple : NavayiColors.surface,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(20),
-            onTap: () => setState(() => _sound = sound),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.graphic_eq, color: NavayiColors.violet),
-                  const SizedBox(height: 10),
-                  Text(sound),
-                  Text(
-                    _isFa ? 'فایل صوتی در انتظار اتصال' : 'Audio pending',
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: NavayiColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
 
   Widget _page(String title, String subtitle, List<Widget> children) =>
       ListView(
