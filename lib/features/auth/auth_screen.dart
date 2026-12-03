@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/backend/navayi_backend.dart';
 import '../../core/i18n/navayi_locale.dart';
 import '../../core/theme/navayi_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.locale, required this.onLocaleChanged});
@@ -115,6 +116,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final isFa = _isPersian;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -128,7 +130,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: PopupMenuButton<Locale>(
-                      tooltip: _t('زبان برنامه', 'App language'),
+                      tooltip: l10n.language,
                       icon: const Icon(Icons.language_rounded),
                       onSelected: widget.onLocaleChanged,
                       itemBuilder: (_) => NavayiLocale.supportedLocales.map((item) =>
@@ -170,7 +172,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      _t('به فضای شخصی خود وارد شوید', 'Your space, your rhythm'),
+                      l10n.tagline,
                       style: const TextStyle(color: NavayiColors.textSecondary),
                     ),
                   ),
@@ -205,7 +207,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   Row(children: [
                     Expanded(
                       child: _modeButton(
-                        label: _t('ورود', 'Sign in'),
+                        label: l10n.signIn,
                         selected: !_isSignUp,
                         onTap: () => setState(() => _isSignUp = false),
                       ),
@@ -225,7 +227,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _fieldLabel(_t('ایمیل', 'Email')),
+                        _fieldLabel(l10n.email),
                         TextFormField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
@@ -242,7 +244,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           },
                         ),
                         const SizedBox(height: 16),
-                        _fieldLabel(_t('رمز عبور', 'Password')),
+                        _fieldLabel(l10n.password),
                         TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
