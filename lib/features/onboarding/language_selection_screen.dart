@@ -21,7 +21,7 @@ class LanguageSelectionScreen extends StatelessWidget {
             child: ListTile(
               leading: Icon(NavayiLocale.isRtl(locale) ? Icons.format_textdirection_r_to_l : Icons.format_textdirection_l_to_r),
               title: Text(NavayiLocale.nativeName(locale), textDirection: NavayiLocale.isRtl(locale) ? TextDirection.rtl : TextDirection.ltr),
-              subtitle: Text('\u0024{locale.toLanguageTag().toUpperCase()} · \u0024{NavayiLocale.isRtl(locale) ? 'RTL' : 'LTR'}'),
+              subtitle: Text('${locale.toLanguageTag().toUpperCase()} · ${NavayiLocale.isRtl(locale) ? 'RTL' : 'LTR'}'),
               trailing: current == locale ? const Icon(Icons.check_circle, color: NavayiColors.violet) : const Icon(Icons.chevron_right),
               onTap: () => onSelected(locale),
             ),
