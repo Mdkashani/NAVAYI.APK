@@ -88,14 +88,96 @@ export default {
     }
 
 
+    if (action === "generate_experience") {
+      const apiKey = Deno.env.get("OPENROUTER_API_KEY") ?? "";
+      if (!apiKey) return json({ error: "AI_NOT_CONFIGURED" }, 503);
+      const prompt = String(body.prompt ?? "").trim();
+      const locale = String(body.locale ?? "en").trim().slice(0, 12);
+      const mood = String(body.mood ?? "").trim().slice(0, 80);
+      const goal = String(body.goal ?? "relaxation").trim().slice(0, 80);
+      const narrator = String(body.narrator ?? "").trim().slice(0, 80);
+      const tone = String(body.tone ?? "calm").trim().slice(0, 80);
+      const title = String(body.title ?? goal).trim().slice(0, 160) || "NAVAYI session";
+      const contentType = ["sleep", "meditation", "ambient", "voice", "story"].includes(String(body.content_type))
+        ? String(body.content_type) : "meditation";
+      const duration = Number(body.duration_minutes ?? 10);
+      const soundscape = Array.isArray(body.soundscape)
+        ? body.soundscape.slice(0, 8).map((v: unknown) => String(v).slice(0, 80))
+        : [];
+      if (prompt.length > 4000 || !Number.isInteger(duration) || duration < 1 || duration > 180) {
+        return json({ error: "INVALID_EXPERIENCE_INPUT" }, 400);
+      }
+      const { dailyLimit, usageCount, error: usageError } = await reserveAiUsage(adminClient, userId);
+      if (usageError) {
+        const limited = String(usageError.message ?? "").includes("AI_DAILY_LIMIT_REACHED");
+        return json({ error: limited ? "AI_DAILY_LIMIT_REACHED" : "AI_USAGE_RESERVATION_FAILED" }, limited ? 429 : 503);
+      }
+      const systemPrompt = [
+        "You are NAVAYI's professional multilingual audio experience writer.",
+        "Write an original, safe, emotionally grounded spoken script in the requested language.",
+        "Do not diagnose, prescribe, promise treatment, or claim medical benefit.",
+        "Avoid headings, stage directions, markdown, and meta commentary; output only narration text.",
+        "Use natural pauses through punctuation. Do not include sound-effect labels.",
+        "Respect the requested tone and narrator persona. Keep the language culturally natural.",
+        "Do not imitate any living artist or identifiable public figure."
+      ].join(" ");
+      const userPrompt = [
+        "Language tag: " + locale,
+        "Experience type: " + contentType,
+        "Duration target in minutes: " + duration,
+        "Current mood: " + (mood || "not specified"),
+        "User goal: " + goal,
+        "Narrator persona: " + (narrator || "warm neutral narrator"),
+        "Delivery tone: " + tone,
+        "Selected soundscape: " + (soundscape.join(", ") || "none"),
+        "User's creative direction: " + (prompt || "Create a gentle, original session appropriate to the goal.")
+      ].join("\n");
+      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + apiKey,
+          "Content-Type": "application/json",
+          "HTTP-Referer": "https://navayi.app",
+          "X-Title": "NAVAYI",
+        },
+        body: JSON.stringify({
+          model: Deno.env.get("OPENROUTER_MODEL") ?? "openai/gpt-4o-mini",
+          messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
+          max_tokens: dailyLimit > 20 ? 1800 : 1000,
+          temperature: 0.72,
+        }),
+        signal: AbortSignal.timeout(35000),
+      });
+      const result = await response.json();
+      if (!response.ok) return json({ error: "AI_PROVIDER_ERROR" }, 502);
+      const script = result?.choices?.[0]?.message?.content;
+      if (typeof script !== "string" || !script.trim()) return json({ error: "EMPTY_AI_RESPONSE" }, 502);
+      const { data: saved, error: saveError } = await ctx.supabase.from("generated_contents").insert({
+        user_id: userId, title, content_type: contentType, locale, prompt,
+        content_text: script.trim().slice(0, 20000), mood, goal, narrator, tone,
+        soundscape: { layers: soundscape }, duration_minutes: duration, status: "text_ready",
+      }).select("id,title,content_type,locale,content_text,mood,goal,narrator,tone,soundscape,duration_minutes,status,created_at").single();
+      if (saveError || !saved) return json({ error: "CONTENT_SAVE_FAILED" }, 500);
+      const { error: libraryError } = await ctx.supabase.from("library_items").upsert({
+        user_id: userId, content_id: saved.id, content_type: contentType,
+      }, { onConflict: "user_id,content_id,content_type", ignoreDuplicates: true });
+      if (libraryError) return json({ error: "LIBRARY_SAVE_FAILED", content_id: saved.id }, 500);
+      return json({ content: saved, usage: { daily_limit: dailyLimit, requests_used_today: usageCount } });
+    }
+
     if (action === "tts_generate") {
       const apiKey = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
       if (!apiKey) return json({ error: "VOICE_AI_NOT_CONFIGURED" }, 503);
       const text = String(body.text ?? "").trim();
       const locale = String(body.locale ?? "en").toLowerCase();
       if (!text || text.length > 3000) return json({ error: "INVALID_TTS_TEXT" }, 400);
-      const voiceEnv = "ELEVENLABS_VOICE_ID_" + locale.split(/[-_]/)[0].toUpperCase();
-      const voiceId = Deno.env.get(voiceEnv) ?? Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT") ?? "";
+      const localeCode = locale.split(/[-_]/)[0].toUpperCase();
+      const narratorCode = String(body.narrator ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+      const voiceId = (narratorCode ? Deno.env.get("ELEVENLABS_VOICE_ID_" + narratorCode + "_" + localeCode) : null)
+        ?? (narratorCode ? Deno.env.get("ELEVENLABS_VOICE_ID_" + narratorCode) : null)
+        ?? Deno.env.get("ELEVENLABS_VOICE_ID_" + localeCode)
+        ?? Deno.env.get("ELEVENLABS_VOICE_ID_DEFAULT")
+        ?? "";
       if (!voiceId) return json({ error: "VOICE_ID_NOT_CONFIGURED" }, 503);
       const { error: usageError } = await reserveAiUsage(adminClient, userId);
       if (usageError) {
@@ -116,10 +198,68 @@ export default {
         },
       );
       if (!speech.ok) return json({ error: "TTS_PROVIDER_ERROR" }, 502);
+      const contentId = String(body.content_id ?? "").trim();
+      if (contentId) {
+        const { data: ownedContent } = await ctx.supabase.from("generated_contents")
+          .select("id").eq("id", contentId).maybeSingle();
+        if (!ownedContent) return json({ error: "CONTENT_NOT_FOUND" }, 404);
+        const audioBytes = new Uint8Array(await speech.arrayBuffer());
+        const audioPath = userId + "/" + contentId + "/" + crypto.randomUUID() + ".mp3";
+        const { error: uploadError } = await ctx.supabase.storage.from("navayi-private")
+          .upload(audioPath, audioBytes, { contentType: "audio/mpeg", upsert: false });
+        if (uploadError) return json({ error: "AUDIO_STORAGE_FAILED" }, 500);
+        const { error: updateError } = await ctx.supabase.from("generated_contents")
+          .update({ audio_path: audioPath, status: "audio_ready", updated_at: new Date().toISOString() })
+          .eq("id", contentId);
+        if (updateError) return json({ error: "AUDIO_METADATA_SAVE_FAILED" }, 500);
+        return json({ content_id: contentId, audio_path: audioPath, status: "audio_ready" });
+      }
       return new Response(speech.body, {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
       });
+    }
+
+    if (action === "ambient_generate") {
+      const apiKey = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
+      if (!apiKey) return json({ error: "VOICE_AI_NOT_CONFIGURED" }, 503);
+      const contentId = String(body.content_id ?? "").trim();
+      const prompt = String(body.prompt ?? "").trim();
+      const durationSeconds = Number(body.duration_seconds ?? 30);
+      if (!contentId || !prompt || prompt.length > 1200 || !Number.isFinite(durationSeconds) || durationSeconds < 0.5 || durationSeconds > 30) {
+        return json({ error: "INVALID_AMBIENT_INPUT" }, 400);
+      }
+      const { data: ownedContent } = await ctx.supabase.from("generated_contents")
+        .select("id").eq("id", contentId).maybeSingle();
+      if (!ownedContent) return json({ error: "CONTENT_NOT_FOUND" }, 404);
+      const { error: usageError } = await reserveAiUsage(adminClient, userId);
+      if (usageError) {
+        const limited = String(usageError.message ?? "").includes("AI_DAILY_LIMIT_REACHED");
+        return json({ error: limited ? "AI_DAILY_LIMIT_REACHED" : "AI_USAGE_RESERVATION_FAILED" }, limited ? 429 : 503);
+      }
+      const ambient = await fetch("https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128", {
+        method: "POST",
+        headers: { "xi-api-key": apiKey, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+        body: JSON.stringify({
+          text: prompt,
+          model_id: "eleven_text_to_sound_v3",
+          duration_seconds: durationSeconds,
+          prompt_influence: 0.55,
+          loop: true,
+        }),
+        signal: AbortSignal.timeout(60000),
+      });
+      if (!ambient.ok) return json({ error: "AMBIENT_PROVIDER_ERROR" }, 502);
+      const audioBytes = new Uint8Array(await ambient.arrayBuffer());
+      const audioPath = userId + "/" + contentId + "/ambient-" + crypto.randomUUID() + ".mp3";
+      const { error: uploadError } = await ctx.supabase.storage.from("navayi-private")
+        .upload(audioPath, audioBytes, { contentType: "audio/mpeg", upsert: false });
+      if (uploadError) return json({ error: "AUDIO_STORAGE_FAILED" }, 500);
+      const { error: updateError } = await ctx.supabase.from("generated_contents")
+        .update({ audio_path: audioPath, status: "audio_ready", updated_at: new Date().toISOString() })
+        .eq("id", contentId);
+      if (updateError) return json({ error: "AUDIO_METADATA_SAVE_FAILED" }, 500);
+      return json({ content_id: contentId, audio_path: audioPath, status: "audio_ready", loop: true });
     }
 
     if (action === "stt_transcribe") {
