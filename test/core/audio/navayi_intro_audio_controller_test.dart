@@ -41,6 +41,28 @@ class FakeNavayiAudioPlayerPort implements NavayiAudioPlayerPort {
 }
 
 void main() {
+  test('intro sequence plays exactly twice then stops on natural completion', () async {
+    final fake = FakeNavayiAudioPlayerPort();
+    final completions = StreamController<void>();
+    final controller = NavayiIntroAudioController(
+      fake,
+      completionEvents: completions.stream,
+    );
+    await controller.startIntroSequence();
+    expect(fake.playCalls, 1);
+    completions.add(null);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(fake.playCalls, 2);
+    completions.add(null);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(fake.playCalls, 2);
+    expect(fake.playing, isFalse);
+    expect(fake.stopCalls, greaterThanOrEqualTo(2));
+    await controller.shutdown();
+    controller.dispose();
+    await completions.close();
+  });
+
   test('does not play unless user enables music', () async {
     final fake = FakeNavayiAudioPlayerPort();
     final controller = NavayiIntroAudioController(fake);

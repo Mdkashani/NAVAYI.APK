@@ -45,6 +45,9 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.audioController.stopMusicImmediately();
+    });
   }
 
 
