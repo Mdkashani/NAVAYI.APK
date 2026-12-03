@@ -3,6 +3,7 @@ import '../../core/audio/navayi_intro_audio_controller.dart';
 import '../create/create_studio_screen.dart';
 import '../library/navayi_library_screen.dart';
 import '../memory/navayi_memory_screen.dart';
+import '../explore/navayi_explore_screen.dart';
 import '../../core/i18n/navayi_locale.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -33,6 +34,8 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   String _voiceLanguageTag = 'en';
   String _voiceTone = 'Calm';
   bool _autoTone = true;
+  String _templatePrompt = '';
+  int _templateRevision = 0;
 
   bool get _isFa => Localizations.localeOf(context).languageCode == 'fa';
   Widget _studioIntro() => Container(
@@ -131,12 +134,8 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
             ),
             const SizedBox(height: 18),
           ]),
-          _page(l10n.explore, l10n.exploreExperiences, [
-            Text(
-              l10n.backendNotConfigured,
-            ),
-          ]),
-          const CreateStudioScreen(),
+          NavayiExploreScreen(onUseTemplate: (prompt) => setState(() { _templatePrompt = prompt; _templateRevision++; _tab = 2; })),
+          CreateStudioScreen(key: ValueKey(_templateRevision), initialPrompt: _templatePrompt),
           const NavayiLibraryScreen(),
           const NavayiMemoryScreen(),
           _page(l10n.voiceStudio, l10n.voiceStudioSubtitle, [

@@ -5,7 +5,8 @@ import '../../core/content/navayi_content_service.dart';
 import '../../core/theme/navayi_theme.dart';
 
 class CreateStudioScreen extends StatefulWidget {
-  const CreateStudioScreen({super.key});
+  const CreateStudioScreen({super.key, this.initialPrompt = ''});
+  final String initialPrompt;
   @override
   State<CreateStudioScreen> createState() => _CreateStudioScreenState();
 }
@@ -62,6 +63,12 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
     (fa: 'نسیم', en: 'Wind', icon: Icons.air),
     (fa: 'موج دریا', en: 'Ocean', icon: Icons.waves),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _promptController.text = widget.initialPrompt;
+  }
 
   @override
   void dispose() {
