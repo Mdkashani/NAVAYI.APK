@@ -46,5 +46,7 @@ class NavayiLocale {
 
   static String nativeName(Locale locale) => label(locale);
 
-  static String languageCode(Locale locale) => locale.toLanguageTag();
+  static String languageCode(Locale locale) => locale.languageCode;
+
+  static String localeTag(Locale locale) => locale.toLanguageTag();
 }
