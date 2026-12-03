@@ -119,20 +119,34 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
               borderRadius: BorderRadius.circular(20),
               onTap: () => setState(() => voice = i),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180), width: 112, padding: const EdgeInsets.all(12),
+                duration: const Duration(milliseconds: 180), width: 116, padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20), color: selected ? NavayiColors.cosmicPurple : NavayiColors.surface,
                   border: Border.all(color: selected ? NavayiColors.violet : Colors.white.withValues(alpha: .08), width: selected ? 1.5 : 1),
                 ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [Icon(v.icon, color: selected ? NavayiColors.violet : NavayiColors.textSecondary, size: 22), const Spacer(), if (selected) const Icon(Icons.check_circle, color: NavayiColors.violet, size: 17)]),
-                  const Spacer(),
-                  Text(t(v.fa, v.en), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 3),
-                  Text(t(v.styleFa, v.styleEn), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
-                  const SizedBox(height: 5),
-                  Text(t('نمونه نمایشی', 'Demo voice'), style: const TextStyle(fontSize: 9, color: NavayiColors.violet)),
-                ]),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Icon(v.icon, color: selected ? NavayiColors.violet : NavayiColors.textSecondary, size: 20),
+                      const Spacer(),
+                      if (selected) const Icon(Icons.check_circle, color: NavayiColors.violet, size: 16),
+                    ]),
+                    Text(
+                      t(v.fa, v.en),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11),
+                    ),
+                    Text(
+                      t(v.styleFa, v.styleEn),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary),
+                    ),
+                  ],
+                ),
               ),
             );
           },
