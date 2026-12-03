@@ -41,7 +41,7 @@ class _NavayiAppState extends State<NavayiApp> {
       _locale = selectedLocale;
       _loadingPrefs = false;
     });
-    if (savedTag != null && savedTag != normalizedTag) {
+    if (savedTag != null && savedTag != selectedLocale.toLanguageTag()) {
       await prefs.setString(
         'navayi_selected_language',
         selectedLocale.toLanguageTag(),
