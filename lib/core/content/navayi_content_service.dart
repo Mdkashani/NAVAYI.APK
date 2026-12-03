@@ -27,7 +27,7 @@ class NavayiContentService {
     final result = await NavayiBackend.invokeApi({
       'action': 'generate_experience',
       'title': title,
-      'content_type': contentType == 'story' ? 'voice' : contentType,
+      'content_type': contentType,
       'locale': locale,
       'prompt': prompt,
       'mood': mood,
@@ -157,7 +157,7 @@ class NavayiContentService {
     await db.from('audio_sessions').insert({
       'user_id': db.auth.currentUser!.id,
       'content_id': contentId,
-      'content_type': contentType,
+      'content_type': contentType == 'story' ? 'voice' : contentType,
       'narrator_locale': locale,
       'duration_seconds': durationSeconds,
       'completed': true,
