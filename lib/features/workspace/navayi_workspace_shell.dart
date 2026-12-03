@@ -1,6 +1,4 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../core/audio/navayi_intro_audio_controller.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -43,29 +41,15 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
     child: Row(children: [const Icon(Icons.auto_awesome, color: NavayiColors.warmGold, size: 32), const SizedBox(width: 14), Expanded(child: Text(_isFa ? 'فضای درونی‌ات را برای همین لحظه بساز' : 'Shape your inner space for this moment', style: Theme.of(context).textTheme.titleLarge))]),
   );
 
-  bool _assetAvailable = false;
-  double _wind = 0, _ocean = 0, _forest = 0;
-  int _sleepMinutes = 15;
-  Timer? _sleepTimer;
-
+  
   @override
   void initState() {
     super.initState();
-    _checkAsset();
   }
 
-  Future<void> _checkAsset() async {
-    try {
-      await rootBundle.load('assets/audio/1000006329 (1).mp3');
-      if (mounted) setState(() => _assetAvailable = true);
-    } catch (_) {
-      if (mounted) setState(() => _assetAvailable = false);
-    }
-  }
 
   @override
   void dispose() {
-    _sleepTimer?.cancel();
     _sessionText.dispose();
     super.dispose();
   }
@@ -110,6 +94,37 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
             Text(
               '${l10n.language}: ${widget.activeLanguage}',
               style: const TextStyle(color: NavayiColors.textSecondary),
+            ),
+            const SizedBox(height: 22),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => setState(() => _tab = 2),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF34245E), Color(0xFF12404A), Color(0xFF11152D)],
+                    ),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Icon(Icons.auto_awesome, color: NavayiColors.warmGold, size: 30),
+                    const SizedBox(height: 12),
+                    Text(_isFa ? 'تجربه صوتی مخصوص امروزت' : 'A sound experience for today',
+                      style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 6),
+                    Text(_isFa ? 'حال، هدف، منظره صوتی و راوی را انتخاب کن.' : 'Choose your mood, soundscape and narrator.',
+                      style: const TextStyle(color: NavayiColors.textSecondary)),
+                    const SizedBox(height: 16),
+                    FilledButton.tonal(
+                      onPressed: () => setState(() => _tab = 2),
+                      child: Text(_isFa ? 'ورود به استودیوی نور زنده' : 'Open Living Light studio'),
+                    ),
+                  ]),
+                ),
+              ),
             ),
             const SizedBox(height: 18),
           ]),
