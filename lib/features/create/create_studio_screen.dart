@@ -19,7 +19,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   final Map<int, double> soundVolumes = {0: .62, 2: .38};
   double duration = 15;
   bool livingLightEnabled = true;
-  final AudioPlayer _player = AudioPlayer();
+  AudioPlayer? _player;
   bool _generating = false;
   Map<String, dynamic>? _generated;
   String? _audioPath;
@@ -73,7 +73,8 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   @override
   void dispose() {
     _promptController.dispose();
-    unawaited(_player.dispose());
+    final player = _player;
+    if (player != null) unawaited(player.dispose());
     super.dispose();
   }
 
@@ -397,13 +398,13 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
     try {
       final locale = Localizations.localeOf(context).toLanguageTag();
       final selectedMood = moods[mood];
-      final selectedSounds = sounds.map((i) => soundOptions[i].en).toList();
+      final selectedSounds = sounds.map((i) => '${soundOptions[i].en} at ${((soundVolumes[i] ?? .5) * 100).round()} percent').toList();
       final generated = await NavayiContentService.generateExperience(
         title: t('تجربه ${selectedMood.fa}', '${selectedMood.en} experience'),
         contentType: videoMode ? 'story' : 'ambient',
         locale: locale,
         prompt: _promptController.text.trim(),
-        mood: t(selectedMood.fa, selectedMood.en),
+        mood: '${t(selectedMood.fa, selectedMood.en)}; feeling: ${t(emotions[emotion].fa, emotions[emotion].en)}',
         goal: videoMode ? 'storytelling' : 'relaxation',
         narrator: voices[voice].id,
         tone: tones[tone].en,
@@ -444,7 +445,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
     if (path == null) return;
     try {
       final url = await NavayiContentService.signedAudioUrl(path);
-      await _player.play(UrlSource(url));
+      final player = _player ??= AudioPlayer();
+      await player.setReleaseMode(videoMode ? ReleaseMode.stop : ReleaseMode.loop);
+      await player.play(UrlSource(url));
     } catch (error) {
       if (mounted) setState(() => _generationError = error.toString());
     }
