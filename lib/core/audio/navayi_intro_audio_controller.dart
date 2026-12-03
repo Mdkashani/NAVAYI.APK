@@ -107,7 +107,6 @@ class NavayiIntroAudioController extends ChangeNotifier {
   Future<void> resumeAfterLifecycle() async {
     if (!_lifecyclePaused || !_introSequenceActive || !_enabled ||
         _disposed || _shutdownStarted) return;
-    _lifecyclePaused = false;
     await startIfAllowed();
   }
 
@@ -124,6 +123,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
       await player.setVolume(_targetVolume);
       if (_introSequenceActive && !_lifecyclePaused) _introPlaysStarted++;
       await player.play();
+      _lifecyclePaused = false;
       if (!_isCurrent(generation)) {
         await player.stop();
         _sourceLoaded = false;
