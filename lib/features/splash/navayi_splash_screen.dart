@@ -1,11 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../core/audio/navayi_intro_audio_controller.dart';
 
 class NavayiSplashScreen extends StatefulWidget {
-  const NavayiSplashScreen({super.key, required this.onReady, required this.audioController});
+  const NavayiSplashScreen({super.key, required this.onReady});
   final VoidCallback onReady;
-  final NavayiIntroAudioController audioController;
   @override
   State<NavayiSplashScreen> createState() => _NavayiSplashScreenState();
 }

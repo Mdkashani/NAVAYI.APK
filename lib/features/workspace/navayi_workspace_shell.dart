@@ -212,7 +212,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
               ),
             ),
             const SizedBox(height: 18),
-            Text(_isFa ? 'حال‌وهوای ثبت‌شده' : 'Remembered moods',
+            Text(_isFa ? 'موضوعات قابل ثبت' : 'Mood themes',
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 10),
             Wrap(

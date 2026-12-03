@@ -113,7 +113,7 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
         builder: (context, snapshot) {
           final user = snapshot.data?.session?.user ?? NavayiBackend.currentUser;
           if (user != null) unawaitedRemember(user);
-          if (!_splashComplete) return NavayiSplashScreen(audioController: _audio, onReady: () { if (mounted) setState(() => _splashComplete = true); });
+          if (!_splashComplete) return NavayiSplashScreen(onReady: () { if (mounted) setState(() => _splashComplete = true); });
           if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) return AuthScreen(locale: locale, onLocaleChanged: _selectLocale);
           return FutureBuilder<SharedPreferences>(
             future: SharedPreferences.getInstance(),
