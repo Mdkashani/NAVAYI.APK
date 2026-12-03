@@ -15,7 +15,12 @@ class NavayiIntroAudioController extends ChangeNotifier {
   NavayiIntroAudioController(
     this.player, {
     this.assetPath = 'assets/audio/1000006329 (1).mp3',
-  });
+    Stream<void>? completionEvents,
+  }) {
+    _completionSubscription = completionEvents?.listen((_) {
+      unawaited(_handleNaturalCompletion());
+    });
+  }
 
   final NavayiAudioPlayerPort player;
   final String assetPath;
@@ -25,6 +30,9 @@ class NavayiIntroAudioController extends ChangeNotifier {
   bool _disposed = false;
   bool _shutdownStarted = false;
   bool _sourceLoaded = false;
+  bool _introSequenceActive = false;
+  int _introPlaysStarted = 0;
+  StreamSubscription<void>? _completionSubscription;
   double _targetVolume = .65;
   double _currentVolume = 0;
   int _generation = 0;
@@ -60,6 +68,35 @@ class NavayiIntroAudioController extends ChangeNotifier {
     }
   }
 
+  Future<void> startIntroSequence() async {
+    if (_disposed || _shutdownStarted || _introSequenceActive) return;
+    _introSequenceActive = true;
+    _introPlaysStarted = 0;
+    await setEnabledByUser(true);
+    await startIfAllowed();
+  }
+
+  Future<void> _handleNaturalCompletion() async {
+    if (_disposed || _shutdownStarted || !_introSequenceActive) return;
+    _playing = false;
+    _currentVolume = 0;
+    _notify();
+    if (_introPlaysStarted < 2 && _enabled) {
+      await _enqueue(() async {
+        await player.stop();
+        _sourceLoaded = false;
+      });
+      await startIfAllowed();
+    } else {
+      _introSequenceActive = false;
+      await _enqueue(() async {
+        await player.stop();
+        _sourceLoaded = false;
+        await player.setVolume(0);
+      });
+    }
+  }
+
   Future<void> startIfAllowed() async {
     if (!_enabled || _disposed || _shutdownStarted || _playing) return;
     final generation = ++_generation;
@@ -71,6 +108,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
       }
       if (!_isCurrent(generation)) return;
       await player.setVolume(_targetVolume);
+      if (_introSequenceActive) _introPlaysStarted++;
       await player.play();
       if (!_isCurrent(generation)) {
         await player.stop();
@@ -99,6 +137,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
   Future<void> stopMusicImmediately() async {
     if (_disposed || _shutdownStarted) return;
     ++_generation;
+    _introSequenceActive = false;
     _playing = false;
     _currentVolume = 0;
     _notify();
@@ -135,6 +174,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
     ++_generation;
     _playing = false;
     _currentVolume = 0;
+    await _completionSubscription?.cancel();
     await _enqueue(() async {
       await player.stop();
       _sourceLoaded = false;

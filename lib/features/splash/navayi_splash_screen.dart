@@ -37,8 +37,7 @@ class _NavayiSplashScreenState extends State<NavayiSplashScreen>
   }
 
   Future<void> _startIntroMusic() async {
-    await widget.audioController.setEnabledByUser(true);
-    await widget.audioController.startIfAllowed();
+    await widget.audioController.startIntroSequence();
   }
 
   @override

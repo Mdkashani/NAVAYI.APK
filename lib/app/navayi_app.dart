@@ -32,7 +32,7 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _audioAdapter = AudioplayersNavayiAdapter();
-    _audio = NavayiIntroAudioController(_audioAdapter);
+    _audio = NavayiIntroAudioController(_audioAdapter, completionEvents: _audioAdapter.onPlaybackComplete);
     _loadPrefs();
   }
   @override

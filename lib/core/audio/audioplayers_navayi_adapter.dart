@@ -9,6 +9,7 @@ class AudioplayersNavayiAdapter implements NavayiAudioPlayerPort {
 
   final AudioPlayer _player;
   AudioPlayer get player => _player;
+  Stream<void> get onPlaybackComplete => _player.onPlayerComplete.map((_) {});
 
   @override
   Future<void> setAsset(String assetPath) async {
