@@ -33,7 +33,6 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text()
           permissions = [
@@ -41,10 +40,13 @@ jobs:
               "android.permission.ACCESS_NETWORK_STATE",
           ]
           for permission in permissions:
-              tag = f'<uses-permission android:name="{permission}" />'
               if permission not in content:
-                  content = re.sub(r'(<manifest\\b[^>]*>)', r'\\1\\n    ' + tag, content, count=1)
+                  tag = f'<uses-permission android:name="{permission}" />'
+                  content = content.replace("<manifest", "<manifest\\n    " + tag, 1)
           manifest.write_text(content)
+          for permission in permissions:
+              if permission not in content:
+                  raise SystemExit(f"Missing Android permission: {permission}")
           print("Verified INTERNET and ACCESS_NETWORK_STATE in main manifest")
           PY
       - name: Enable Android secure screen
