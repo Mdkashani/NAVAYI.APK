@@ -56,5 +56,18 @@
   "orderId": "Auftrags-ID",
   "userId": "Benutzer-ID",
   "transactionId": "Transaktions-ID",
-  "statusLabel": "Status"
+  "statusLabel": "Status",
+  "homeNav": "Startseite",
+  "sleepTimer": "Schlaf-Timer",
+  "startSleepTimer": "Schlaf-Timer starten",
+  "minutes": "Minuten",
+  "wind": "Wind",
+  "ocean": "Ozean",
+  "forest": "Wald",
+  "ambientMixerNotice": "Die Umgebungssteuerung wird nach dem Hinzufügen geprüfter Wind-, Ozean- und Wald-Audiodateien aktiviert.",
+  "noSavedAudio": "Noch keine gespeicherten Audiodateien vorhanden.",
+  "peaceful": "Ruhig",
+  "reflective": "Nachdenklich",
+  "tender": "Sanft",
+  "grateful": "Dankbar"
 }

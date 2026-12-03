@@ -56,5 +56,18 @@
   "orderId": "شناسه سفارش",
   "userId": "شناسه کاربر",
   "transactionId": "شناسه تراکنش",
-  "statusLabel": "وضعیت"
+  "statusLabel": "وضعیت",
+  "homeNav": "خانه",
+  "sleepTimer": "زمان‌سنج خواب",
+  "startSleepTimer": "شروع زمان‌سنج خواب",
+  "minutes": "دقیقه",
+  "wind": "باد",
+  "ocean": "اقیانوس",
+  "forest": "جنگل",
+  "ambientMixerNotice": "کنترل‌های صدای محیط پس از افزودن فایل‌های تأییدشده باد، اقیانوس و جنگل فعال می‌شوند.",
+  "noSavedAudio": "هنوز فایل صوتی ذخیره‌شده‌ای وجود ندارد.",
+  "peaceful": "آرام",
+  "reflective": "تأمل‌برانگیز",
+  "tender": "لطیف",
+  "grateful": "سپاسگزار"
 }

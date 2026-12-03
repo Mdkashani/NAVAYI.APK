@@ -56,5 +56,18 @@
   "orderId": "رقم الطلب",
   "userId": "معرّف المستخدم",
   "transactionId": "معرّف المعاملة",
-  "statusLabel": "الحالة"
+  "statusLabel": "الحالة",
+  "homeNav": "الرئيسية",
+  "sleepTimer": "مؤقت النوم",
+  "startSleepTimer": "بدء مؤقت النوم",
+  "minutes": "دقيقة",
+  "wind": "الرياح",
+  "ocean": "المحيط",
+  "forest": "الغابة",
+  "ambientMixerNotice": "ستُفعّل عناصر التحكم بالأصوات المحيطة بعد إضافة ملفات صوتية موثوقة للرياح والمحيط والغابة.",
+  "noSavedAudio": "لا توجد تسجيلات صوتية محفوظة بعد.",
+  "peaceful": "هادئ",
+  "reflective": "تأملي",
+  "tender": "رقيق",
+  "grateful": "ممتن"
 }

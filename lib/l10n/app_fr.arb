@@ -56,5 +56,18 @@
   "orderId": "ID de commande",
   "userId": "ID utilisateur",
   "transactionId": "ID de transaction",
-  "statusLabel": "Statut"
+  "statusLabel": "Statut",
+  "homeNav": "Accueil",
+  "sleepTimer": "Minuteur de sommeil",
+  "startSleepTimer": "Démarrer le minuteur",
+  "minutes": "minutes",
+  "wind": "Vent",
+  "ocean": "Océan",
+  "forest": "Forêt",
+  "ambientMixerNotice": "Les commandes d’ambiance seront activées après l’ajout de fichiers audio vérifiés pour le vent, l’océan et la forêt.",
+  "noSavedAudio": "Aucun audio enregistré pour le moment.",
+  "peaceful": "Paisible",
+  "reflective": "Réfléchi",
+  "tender": "Tendre",
+  "grateful": "Reconnaissant"
 }
