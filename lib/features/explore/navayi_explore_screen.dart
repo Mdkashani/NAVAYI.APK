@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/navayi_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class NavayiExploreScreen extends StatelessWidget {
   const NavayiExploreScreen({super.key, required this.onUseTemplate});
@@ -60,7 +61,7 @@ class NavayiExploreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPersian = Localizations.localeOf(context).languageCode == 'fa';
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
@@ -80,7 +81,7 @@ class NavayiExploreScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                isPersian ? 'کتابخانه تجربه‌ها' : 'EXPERIENCE DISCOVERY',
+                l10n.exploreEyebrow,
                 style: const TextStyle(
                   color: NavayiColors.violet,
                   fontSize: 10,
@@ -90,26 +91,26 @@ class NavayiExploreScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                isPersian ? 'از یک حال‌وهوا شروع کن' : 'Start with a feeling',
+                l10n.exploreHeadline,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 6),
               Text(
-                isPersian
-                    ? 'یک الگوی آماده انتخاب کن؛ سپس در استودیو آن را مطابق نیازت تغییر بده.'
-                    : 'Choose a starting point, then shape it in the Creative Studio.',
+                l10n.exploreIntro,
                 style: const TextStyle(color: NavayiColors.textSecondary),
               ),
             ],
           ),
         ),
         const SizedBox(height: 18),
-        GridView.builder(
+        LayoutBuilder(builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 620 ? 3 : constraints.maxWidth < 350 ? 1 : 2;
+          return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: _items.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+            crossAxisCount: columns,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
             childAspectRatio: .9,
@@ -131,12 +132,12 @@ class NavayiExploreScreen extends StatelessWidget {
                   Icon(item.icon, color: NavayiColors.violet, size: 26),
                   const Spacer(),
                   Text(
-                    isPersian ? item.fa : item.en,
+                    item.en,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    isPersian ? item.descFa : item.descEn,
+                    item.descEn,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -151,7 +152,7 @@ class NavayiExploreScreen extends StatelessWidget {
                     child: FilledButton.tonal(
                       onPressed: () => onUseTemplate(item.prompt),
                       child: Text(
-                        isPersian ? 'استفاده از الگو' : 'Use template',
+                        l10n.exploreUseTemplate,
                         style: const TextStyle(fontSize: 10),
                       ),
                     ),
@@ -160,7 +161,8 @@ class NavayiExploreScreen extends StatelessWidget {
               ),
             );
           },
-        ),
+          );
+        }),
       ],
     );
   }

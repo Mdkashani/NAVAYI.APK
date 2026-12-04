@@ -3,6 +3,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../core/content/navayi_content_service.dart';
 import '../../core/theme/navayi_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class CreateStudioScreen extends StatefulWidget {
   const CreateStudioScreen({super.key, this.initialPrompt = ''});
@@ -84,7 +85,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListView(
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
     children: [
       Container(
@@ -187,7 +190,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       const SizedBox(height: 12),
       GridView.builder(
         shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: moods.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.22),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: MediaQuery.sizeOf(context).width >= 700 ? 3 : MediaQuery.sizeOf(context).width < 380 ? 1 : 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.22),
         itemBuilder: (context, i) {
           final m = moods[i]; final selected = mood == i;
           return InkWell(
@@ -237,7 +240,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
             Row(children: [
               const Icon(Icons.tune_rounded, color: NavayiColors.violet, size: 18),
               const SizedBox(width: 8),
-              Text(t('میکس لایه‌های صوتی', 'SOUND LAYER MIX'), style: const TextStyle(fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: NavayiColors.violet)),
+              Text(l10n.mixerLabel, style: const TextStyle(fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: NavayiColors.violet)),
             ]),
             const SizedBox(height: 8),
             ...sounds.map((i) {
@@ -253,8 +256,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
                 SizedBox(width: 34, child: Text('${(volume * 100).round()}%', textAlign: TextAlign.end, style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary))),
               ]);
             }),
-            Text(t('لایه‌ها در درخواست ساخت لحاظ می‌شوند؛ صدای محیط تولیدشده به‌صورت حلقه پیوسته تا پایان مدت انتخابی پخش می‌شود.',
-              'Selected layers shape the generated ambience; its seamless loop continues for the full selected session duration.'),
+            Text('${l10n.mixerDisclaimer}\n${l10n.ambientLoopDisclaimer}',
               style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
           ]),
         ),
@@ -329,10 +331,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
               ]),
             ),
             const SizedBox(height: 8),
-            Text(t(
-              'نور با حال‌وهوای انتخابی و وضعیت پخش هماهنگ می‌شود. تحلیل زنده طیف صوت و همگام‌سازی دقیق با زیر و بمی صدا هنوز در این نسخه فعال نیست.',
-              'Light responds to the selected atmosphere and playback state. Live audio-spectrum analysis and precise pitch synchronization are not enabled in this build yet.',
-            ), style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary, height: 1.45)),
+            Text('${l10n.livingLightPlayback}\n${l10n.livingLightPitchNotice}', style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary, height: 1.45)),
           ] else
             Text(t('نور محیطی خاموش است.', 'Ambient light is off.'),
               style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
@@ -397,6 +396,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       ],
     ],
   );
+  }
 
   Future<void> _generateExperience() async {
     setState(() { _generating = true; _generationError = null; _generated = null; _audioPath = null; });
