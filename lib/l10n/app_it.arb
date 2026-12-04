@@ -157,5 +157,12 @@
   "playerAmbientLightOff": "Ortam ışığı kapalı.",
   "workspaceIntro": "Bu an için iç dünyanı şekillendir.",
   "workspaceUniverse": "NAVAYI CANLI EVRENİ",
-  "workspacePersonal": "KİŞİSEL ALANIN"
+  "workspacePersonal": "KİŞİSEL ALANIN",
+  "ambientSoundscapeSubtitle": "Rahatlatıcı ortam sesi",
+  "lightFollowsMood": "Işık atmosferini takip eder",
+  "ambientLightOff": "Ortam ışığı kapalı.",
+  "generatedExperience": "Oluşturulan deneyim",
+  "audioProviderNote": "Metin kitaplığına kaydedildi. Ses üretimi için sağlayıcı kimlik bilgileri ve ses kimlikleri gerekir.",
+  "experienceSuffix": "deneyimi",
+  "generationFailed": "Oluşturma başarısız"
 }

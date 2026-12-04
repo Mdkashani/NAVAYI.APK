@@ -157,5 +157,12 @@
   "playerAmbientLightOff": "परिवेशी रोशनी बंद है।",
   "workspaceIntro": "इस पल के लिए अपना आंतरिक स्थान बनाएँ।",
   "workspaceUniverse": "NAVAYI का जीवंत ब्रह्मांड",
-  "workspacePersonal": "आपका निजी स्थान"
+  "workspacePersonal": "आपका निजी स्थान",
+  "ambientSoundscapeSubtitle": "आरामदायक परिवेशी ध्वनि",
+  "lightFollowsMood": "रोशनी आपके माहौल के अनुसार बदलती है",
+  "ambientLightOff": "परिवेशी रोशनी बंद है।",
+  "generatedExperience": "जनरेट किया गया अनुभव",
+  "audioProviderNote": "पाठ आपकी लाइब्रेरी में सहेजा गया है। ऑडियो बनाने के लिए प्रदाता क्रेडेंशियल और वॉइस ID आवश्यक हैं।",
+  "experienceSuffix": "अनुभव",
+  "generationFailed": "जनरेशन विफल"
 }
