@@ -87,7 +87,7 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
     }
   }
   Future<void> _selectLocale(Locale locale) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _preferencesFuture;
     await prefs.setString(
       'navayi_selected_language',
       locale.toLanguageTag(),
@@ -107,36 +107,49 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
     if (user == null) return;
     final value = user.email?.isNotEmpty == true ? user.email! : user.id;
     if (_savedUser == value || _rememberingUser == value) return;
+
     _rememberingUser = value;
-    final prefs = await _preferencesFuture;
-    await prefs.setString('navayi_logged_in_user', value);
+    var locallyPersisted = false;
     try {
-      final db = NavayiBackend.client;
-      if (db != null) {
-        await db.from('profiles').upsert({
-          'id': user.id,
-          'display_name': user.email?.split('@').first ?? 'NAVAYI user',
-        });
-      }
-      final remotePreferences = await NavayiBackend.loadLanguagePreferences();
-      if (remotePreferences == null) {
-        final tag = _locale?.toLanguageTag() ?? 'en';
-        await NavayiBackend.saveLanguagePreferences(
-          uiLocale: tag,
-          narratorLocale: tag,
-          conversationLocale: tag,
-        );
-      } else {
-        final remoteTag = remotePreferences['ui_locale']?.toString();
-        if (remoteTag != null && remoteTag.isNotEmpty) {
-          await prefs.setString('navayi_selected_language', remoteTag);
+      final prefs = await _preferencesFuture;
+      await prefs.setString('navayi_logged_in_user', value);
+      locallyPersisted = true;
+
+      try {
+        final db = NavayiBackend.client;
+        if (db != null) {
+          await db.from('profiles').upsert({
+            'id': user.id,
+            'display_name': user.email?.split('@').first ?? 'NAVAYI user',
+          });
         }
+        final remotePreferences = await NavayiBackend.loadLanguagePreferences();
+        if (remotePreferences == null) {
+          final tag = _locale?.toLanguageTag() ?? 'en';
+          await NavayiBackend.saveLanguagePreferences(
+            uiLocale: tag,
+            narratorLocale: tag,
+            conversationLocale: tag,
+          );
+        } else {
+          final remoteTag = remotePreferences['ui_locale']?.toString();
+          if (remoteTag != null && remoteTag.isNotEmpty) {
+            await prefs.setString('navayi_selected_language', remoteTag);
+          }
+        }
+      } catch (error) {
+        // The local session marker is already persisted. A temporary backend
+        // failure must not block app navigation or permanently lock sync.
+        debugPrint('NAVAYI profile sync failed: $error');
       }
     } catch (error) {
-      debugPrint('NAVAYI profile sync failed: $error');
+      debugPrint('NAVAYI local profile persistence failed: $error');
+    } finally {
+      _rememberingUser = null;
+      if (locallyPersisted && mounted && _savedUser != value) {
+        setState(() => _savedUser = value);
+      }
     }
-    _rememberingUser = null;
-    if (mounted) setState(() => _savedUser = value);
   }
   @override
   Widget build(BuildContext context) {
