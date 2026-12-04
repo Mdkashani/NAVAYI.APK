@@ -50,9 +50,7 @@ class _AuthScreenState extends State<AuthScreen> {
           password: _passwordController.text,
         );
         if (NavayiBackend.currentUser == null) {
-          _message(_t(
-            _l10n.authAccountCreated
-          ));
+          _message(_l10n.authAccountCreated);
         }
       } else {
         await NavayiBackend.signInWithEmail(
