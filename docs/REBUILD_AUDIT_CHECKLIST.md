@@ -84,7 +84,7 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - [x] Repaired Turkish, Italian, Korean, and Hindi files where the final 82 keys had been copied from the next locale.
 - [x] Rebuilt the Simplified Chinese active locale and fallback strings that contained Japanese/Hindi text.
 - [x] Corrected the remaining Hindi strings that had been left in Korean.
-- [x] Confirmed all 12 active locale files contain 169 entries and their expected dominant writing systems; this is a source-level audit, not a visual device test.
+- [x] Confirmed all 12 active locale files contain 170 entries and their expected dominant writing systems; this is a source-level audit, not a visual device test.
 - [ ] Verify Flutter localization generation and full test suite after the repairs.
 
 ## CI reliability
@@ -106,3 +106,5 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - [x] Loop ambient items only; do not loop story narration.
 - [x] Add localized empty-library messaging across active locales and fallback ARB files.
 - [ ] Verify playback against a real generated audio item and live Storage permissions.
+
+- [x] Add the localized `playerNoSavedAudio` message to all 12 active locales and both Spanish/Chinese fallback ARB files.
