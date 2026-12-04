@@ -245,6 +245,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
                   return Column(children: [
                     Slider(
                       value: value,
+                      semanticFormatterCallback: (v) => _clock(Duration(milliseconds: v.round())),
                       max: max,
                       onChanged: total == Duration.zero ? null : (v) => _player.seek(Duration(milliseconds: v.round())),
                       activeColor: NavayiColors.violet,
@@ -263,6 +264,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
           const SizedBox(height: 10),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             IconButton(
+              tooltip: l10n.playerRestart,
               onPressed: () => _player.seek(Duration.zero),
               icon: const Icon(Icons.replay_rounded),
               iconSize: 27,
@@ -277,6 +279,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
                   height: 68,
                   child: FilledButton(
                     onPressed: _loading || _error != null ? null : _togglePlayback,
+                    tooltip: playing ? l10n.pause : l10n.play,
                     style: FilledButton.styleFrom(
                       shape: const CircleBorder(),
                       backgroundColor: NavayiColors.auroraViolet,
@@ -291,6 +294,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
             ),
             const SizedBox(width: 18),
             IconButton(
+              tooltip: l10n.playerSleepTimer,
               onPressed: _showSleepTimer,
               icon: const Icon(Icons.bedtime_outlined),
               iconSize: 25,
@@ -305,6 +309,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
             trailing: '${(_volume * 100).round()}%',
             child: Slider(
               value: _volume,
+              semanticFormatterCallback: (v) => '${(v * 100).round()}%',
               onChanged: (v) {
                 setState(() => _volume = v);
                 _player.setVolume(v);
