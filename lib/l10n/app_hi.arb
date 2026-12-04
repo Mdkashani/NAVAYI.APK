@@ -166,5 +166,6 @@
   "experienceSuffix": "경험",
   "generationFailed": "생성 실패",
   "playerRestart": "재생 다시 시작",
-  "retry": "다시 시도"
+  "retry": "다시 시도",
+  "librarySubtitle": "저장된 경험과 오디오"
 }

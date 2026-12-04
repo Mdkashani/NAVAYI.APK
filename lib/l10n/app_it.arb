@@ -166,5 +166,6 @@
   "experienceSuffix": "deneyimi",
   "generationFailed": "Oluşturma başarısız",
   "playerRestart": "Oynatmayı yeniden başlat",
-  "retry": "Yeniden dene"
+  "retry": "Yeniden dene",
+  "librarySubtitle": "Kaydedilmiş deneyimlerin ve ses dosyaların."
 }
