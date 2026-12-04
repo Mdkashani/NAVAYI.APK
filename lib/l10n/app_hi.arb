@@ -151,7 +151,7 @@
   "playerControls": "경험 제어",
   "playerVolume": "볼륨",
   "playerLightSubtitle": "시각적 분위기 켜기 또는 끄기",
-  "playerTimerActive": "수면 타이머: {minutes}분",
+  "playerTimerActive": "수면 타이머 활성화",
   "playerNoTimer": "타이머 없음",
   "playerSleepTimer": "수면 타이머",
   "playerAmbientLightOff": "주변 조명이 꺼져 있습니다."

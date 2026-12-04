@@ -151,7 +151,7 @@
   "playerControls": "DENEYİM KONTROLLERİ",
   "playerVolume": "Ses düzeyi",
   "playerLightSubtitle": "Görsel atmosferi aç veya kapat",
-  "playerTimerActive": "Uyku zamanlayıcısı: {minutes} dakika",
+  "playerTimerActive": "Uyku zamanlayıcısı etkin",
   "playerNoTimer": "Zamanlayıcı yok",
   "playerSleepTimer": "Uyku zamanlayıcısı",
   "playerAmbientLightOff": "Ortam ışığı kapalı."

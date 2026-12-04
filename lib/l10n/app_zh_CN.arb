@@ -151,7 +151,7 @@
   "playerControls": "경험 제어",
   "playerVolume": "आवाज़",
   "playerLightSubtitle": "दृश्य माहौल चालू या बंद करें",
-  "playerTimerActive": "स्लीप टाइमर: {minutes} मिनट",
+  "playerTimerActive": "स्लीप टाइमर सक्रिय",
   "playerNoTimer": "कोई टाइमर नहीं",
   "playerSleepTimer": "स्लीप टाइमर",
   "playerAmbientLightOff": "परिवेशी रोशनी बंद है।"

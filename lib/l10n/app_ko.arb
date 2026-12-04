@@ -151,7 +151,7 @@
   "playerControls": "CONTROLLI DELL'ESPERIENZA",
   "playerVolume": "Volume",
   "playerLightSubtitle": "Attiva o disattiva l'atmosfera visiva",
-  "playerTimerActive": "Timer sonno: {minutes} minuti",
+  "playerTimerActive": "Timer sonno attivo",
   "playerNoTimer": "Nessun timer",
   "playerSleepTimer": "Timer sonno",
   "playerAmbientLightOff": "La luce ambientale è spenta."
