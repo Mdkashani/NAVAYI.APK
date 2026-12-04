@@ -40,6 +40,8 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   String _templatePrompt = '';
   int _templateRevision = 0;
   AudioPlayer? _previewPlayer;
+  StreamSubscription<PlayerState>? _previewStateSubscription;
+  bool _previewPlaying = false;
   bool _previewLoading = false;
   String? _previewError;
 
@@ -86,6 +88,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
 
   @override
   void dispose() {
+    _previewStateSubscription?.cancel();
     final player = _previewPlayer;
     if (player != null) unawaited(player.dispose());
     super.dispose();
@@ -124,6 +127,9 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
         tone: _voiceTone,
       );
       final player = _previewPlayer ??= AudioPlayer();
+      _previewStateSubscription ??= player.onPlayerStateChanged.listen((state) {
+        if (mounted) setState(() => _previewPlaying = state == PlayerState.playing);
+      });
       await player.stop();
       await player.play(BytesSource(bytes));
     } catch (error) {
@@ -231,13 +237,15 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
                     Text(l10n.voicePreviewDesc),
                     const SizedBox(height: 12),
                     FilledButton.icon(
-                      onPressed: _previewLoading ? null : _playVoicePreview,
+                      onPressed: _previewLoading ? null : _previewPlaying
+                        ? () async { await _previewPlayer?.pause(); }
+                        : _playVoicePreview,
                       icon: _previewLoading
                           ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.play_arrow_rounded),
+                          : Icon(_previewPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
                       label: Text(_previewLoading
                           ? l10n.voicePreviewLoading
-                          : l10n.voicePreviewButton),
+                          : _previewPlaying ? l10n.pause : l10n.voicePreviewButton),
                     ),
                     if (_previewError != null) ...[
                       const SizedBox(height: 8),
