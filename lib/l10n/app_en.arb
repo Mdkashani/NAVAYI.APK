@@ -167,5 +167,6 @@
   "generationFailed": "Generation failed",
   "playerRestart": "Restart playback",
   "retry": "Retry",
-  "librarySubtitle": "Your saved experiences and audio."
+  "librarySubtitle": "Your saved experiences and audio.",
+  "playerNoSavedAudio": "No playable audio is saved yet. Create an experience in the Creative Studio first."
 }
