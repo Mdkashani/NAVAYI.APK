@@ -71,7 +71,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   Widget _studioIntro() => Container(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: const LinearGradient(colors: [Color(0xFF34245E), Color(0xFF12404A), Color(0xFF11152D)]), border: Border.all(color: NavayiColors.violet.withValues(alpha: .3))),
-    child: Row(children: [const Icon(Icons.auto_awesome, color: NavayiColors.warmGold, size: 32), const SizedBox(width: 14), Expanded(child: Text(_isFa ? 'فضای درونی‌ات را برای همین لحظه بساز' : 'Shape your inner space for this moment', style: Theme.of(context).textTheme.titleLarge))]),
+    child: Row(children: [const Icon(Icons.auto_awesome, color: NavayiColors.warmGold, size: 32), const SizedBox(width: 14), Expanded(child: Text(AppLocalizations.of(context)!.workspaceIntro, style: Theme.of(context).textTheme.titleLarge))]),
   );
 
   
@@ -291,7 +291,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
           Row(children: [
             const Icon(Icons.circle, size: 8, color: NavayiColors.livingTeal),
             const SizedBox(width: 8),
-            Text(_isFa ? 'جهان زنده نوائی' : 'THE LIVING NAVAYI UNIVERSE',
+            Text(l10n.workspaceUniverse,
               style: const TextStyle(fontSize: 9, letterSpacing: 1.5,
                 color: NavayiColors.warmGold, fontWeight: FontWeight.w800)),
           ]),
@@ -317,7 +317,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
         ]),
       ),
       const SizedBox(height: 22),
-      Text(_isFa ? 'فضای شخصی تو' : 'YOUR PERSONAL SPACE',
+      Text(l10n.workspacePersonal,
         style: const TextStyle(fontSize: 10, letterSpacing: 1.4,
           color: NavayiColors.violet, fontWeight: FontWeight.w800)),
       const SizedBox(height: 10),
