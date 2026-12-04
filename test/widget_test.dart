@@ -61,6 +61,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Create Studio translates choice labels for Spanish locale', (tester) async {
+    tester.view.physicalSize = const Size(430, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(_createScreen(const Locale('es', 'MX')));
+    await tester.pumpAndSettle();
+    expect(find.text('¿CÓMO TE SIENTES?'), findsOneWidget);
+    expect(find.text('Ansioso'), findsOneWidget);
+    expect(find.text('ELIGE UN AMBIENTE'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Explore cards fit a narrow LTR viewport', (tester) async {
     tester.view.physicalSize = const Size(320, 900);
     tester.view.devicePixelRatio = 1.0;
