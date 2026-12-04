@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../core/backend/navayi_backend.dart';
 import '../../core/theme/navayi_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class ImmersivePlayerScreen extends StatefulWidget {
   const ImmersivePlayerScreen({super.key});
@@ -24,7 +25,6 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
   StreamSubscription<PlayerState>? _stateSubscription;
 
   bool get _fa => Localizations.localeOf(context).languageCode == 'fa';
-  String _t(String fa, String en) => _fa ? fa : en;
 
   @override
   void initState() {
@@ -69,7 +69,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
         await _player.play();
       }
     } catch (_) {
-      if (mounted) setState(() => _error = _t('پخش فایل صوتی ممکن نشد.', 'Could not play the audio file.'));
+      if (mounted) setState(() => _error = AppLocalizations.of(context)!.playerPlaybackFailed);
     }
   }
 
@@ -125,7 +125,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
         if (mounted) {
           setState(() => _sleepMinutes = null);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(_t('زمان‌سنج خواب پخش را متوقف کرد.', 'Sleep timer paused playback.'))),
+            SnackBar(content: Text(AppLocalizations.of(context)!.playerTimerPaused)),
           );
         }
       });
@@ -139,7 +139,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
     return '$hours$minutes:$seconds';
   }
 
-  String _minutesLabel() => _t('دقیقه', 'minutes');
+  String _minutesLabel() => AppLocalizations.of(context)!.minutes;
 
   @override
   void dispose() {
@@ -151,12 +151,14 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
     appBar: AppBar(
-      title: Text(_t('پخش غوطه‌ور', 'Immersive player')),
+      title: Text(l10n.playerTitle),
       actions: [
         IconButton(
-          tooltip: _t('زمان‌سنج خواب', 'Sleep timer'),
+          tooltip: l10n.playerSleepTimer,
           onPressed: _showSleepTimer,
           icon: const Icon(Icons.bedtime_outlined),
         ),
@@ -287,11 +289,11 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
             ),
           ]),
           const SizedBox(height: 27),
-          _sectionTitle(_t('کنترل‌های تجربه', 'EXPERIENCE CONTROLS')),
+          _sectionTitle(l10n.playerControls),
           const SizedBox(height: 10),
           _controlPanel(
             icon: Icons.volume_up_rounded,
-            title: _t('شدت صدا', 'Volume'),
+            title: l10n.playerVolume,
             trailing: '${(_volume * 100).round()}%',
             child: Slider(
               value: _volume,
@@ -311,14 +313,14 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
             activeColor: NavayiColors.livingTeal,
             onChanged: (v) => setState(() => _lightEnabled = v),
             secondary: const Icon(Icons.wb_twilight_rounded, color: NavayiColors.violet),
-            title: Text(_t('نور زنده', 'Living Light')),
-            subtitle: Text(_t('جلوه محیطی را روشن یا خاموش کن', 'Toggle the ambient visual atmosphere'), style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+            title: Text(l10n.livingLight),
+            subtitle: Text(l10n.playerLightSubtitle, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
           ),
           if (_sleepMinutes != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                _t('زمان‌سنج فعال: $_sleepMinutes دقیقه', 'Sleep timer: $_sleepMinutes minutes'),
+                l10n.playerTimerActive(_sleepMinutes!),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: NavayiColors.livingTeal, fontSize: 12),
               ),
@@ -327,6 +329,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
       ),
     ),
   );
+  }
 
   Widget _orb(double size, Color color) => Container(
     width: size,
@@ -365,7 +368,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
             const SizedBox(height: 14),
             ...options.map((v) => ListTile(
               leading: Icon(v == null ? Icons.timer_off_outlined : Icons.timer_outlined, color: NavayiColors.violet),
-              title: Text(v == null ? _t('بدون زمان‌سنج', 'No timer') : '$v ${_minutesLabel()}'),
+              title: Text(v == null ? AppLocalizations.of(context)!.playerNoTimer : '$v ${_minutesLabel()}'),
               onTap: () => Navigator.pop(context, v ?? -1),
             )),
           ]),
