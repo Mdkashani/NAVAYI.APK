@@ -167,5 +167,6 @@
   "generationFailed": "生成失败",
   "playerRestart": "重新开始播放",
   "retry": "重试",
-  "librarySubtitle": "你保存的体验和音频。"
+  "librarySubtitle": "你保存的体验和音频。",
+  "playerNoSavedAudio": "尚未保存可播放的音频。请先在创作工作室中创建一项体验。"
 }
