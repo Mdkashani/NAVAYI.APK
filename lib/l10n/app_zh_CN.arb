@@ -69,5 +69,21 @@
   "peaceful": "平和",
   "reflective": "沉思",
   "tender": "温柔",
-  "grateful": "感恩"
+  "grateful": "感恩",
+  "authContinueGoogle": "Googleで続行",
+  "authOrEmail": "またはメールで続行",
+  "authSignUp": "新規登録",
+  "authEmailHint": "有効なメールアドレスを入力してください。",
+  "authPasswordHint": "6文字以上",
+  "authForgotPassword": "パスワードをお忘れですか？",
+  "authCreateAccount": "アカウントを作成",
+  "authSubmitSignIn": "ログイン",
+  "authTerms": "続行すると、NAVAYIの利用規約とプライバシーポリシーに同意したことになります。",
+  "authAccountCreated": "アカウントを作成しました。メールで届いた確認リンクを開いてからログインしてください。",
+  "authResetSent": "パスワード再設定リンクをメールで送信しました。",
+  "authEnterEmailFirst": "最初に有効なメールアドレスを入力してください。",
+  "authInvalidCredentials": "メールアドレスまたはパスワードが正しくありません。",
+  "authAlreadyRegistered": "このメールアドレスは既に登録されています。ログインしてください。",
+  "authPasswordMin": "パスワードは6文字以上である必要があります。",
+  "authGoogleDisabled": "サーバー設定でGoogleログインがまだ有効になっていません。"
 }
