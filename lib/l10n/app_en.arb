@@ -157,5 +157,12 @@
   "playerAmbientLightOff": "Ambient light is off.",
   "workspaceIntro": "Shape your inner space for this moment",
   "workspaceUniverse": "THE LIVING NAVAYI UNIVERSE",
-  "workspacePersonal": "YOUR PERSONAL SPACE"
+  "workspacePersonal": "YOUR PERSONAL SPACE",
+  "ambientSoundscapeSubtitle": "Ambient soundscape",
+  "lightFollowsMood": "Light follows your atmosphere",
+  "ambientLightOff": "Ambient light is off.",
+  "generatedExperience": "Generated experience",
+  "audioProviderNote": "Text is saved in your Library. Audio generation requires configured provider credentials and voice IDs.",
+  "experienceSuffix": "experience",
+  "generationFailed": "Generation failed"
 }

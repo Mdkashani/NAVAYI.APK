@@ -157,5 +157,12 @@
   "playerAmbientLightOff": "الإضاءة المحيطية متوقفة.",
   "workspaceIntro": "شكّل مساحتك الداخلية لهذه اللحظة",
   "workspaceUniverse": "عالم NAVAYI الحي",
-  "workspacePersonal": "مساحتك الشخصية"
+  "workspacePersonal": "مساحتك الشخصية",
+  "ambientSoundscapeSubtitle": "مشهد صوتي محيطي",
+  "lightFollowsMood": "يتبع الضوء أجواءك",
+  "ambientLightOff": "الإضاءة المحيطية متوقفة.",
+  "generatedExperience": "تجربة مُنشأة",
+  "audioProviderNote": "تم حفظ النص في مكتبتك. يتطلب إنشاء الصوت إعداد مفاتيح المزوّد ومعرّفات صوت صالحة.",
+  "experienceSuffix": "تجربة",
+  "generationFailed": "فشل إنشاء التجربة"
 }

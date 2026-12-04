@@ -157,5 +157,12 @@
   "playerAmbientLightOff": "نور محیطی خاموش است.",
   "workspaceIntro": "فضای درونی‌ات را برای همین لحظه بساز",
   "workspaceUniverse": "جهان زنده نوائی",
-  "workspacePersonal": "فضای شخصی تو"
+  "workspacePersonal": "فضای شخصی تو",
+  "ambientSoundscapeSubtitle": "فضای صوتی آرام",
+  "lightFollowsMood": "نور هماهنگ با حال‌وهوا",
+  "ambientLightOff": "نور محیطی خاموش است.",
+  "generatedExperience": "تجربه تولیدشده",
+  "audioProviderNote": "متن در کتابخانه ذخیره شد. تولید صدا به کلید سرویس و شناسه صدای معتبر نیاز دارد.",
+  "experienceSuffix": "تجربه",
+  "generationFailed": "ساخت تجربه انجام نشد"
 }

@@ -157,5 +157,12 @@
   "playerAmbientLightOff": "La lumière ambiante est éteinte.",
   "workspaceIntro": "Façonnez votre espace intérieur pour cet instant",
   "workspaceUniverse": "L’UNIVERS NAVAYI VIVANT",
-  "workspacePersonal": "VOTRE ESPACE PERSONNEL"
+  "workspacePersonal": "VOTRE ESPACE PERSONNEL",
+  "ambientSoundscapeSubtitle": "Paysage sonore apaisant",
+  "lightFollowsMood": "La lumière suit votre ambiance",
+  "ambientLightOff": "La lumière ambiante est éteinte.",
+  "generatedExperience": "Expérience générée",
+  "audioProviderNote": "Le texte est enregistré dans votre bibliothèque. La génération audio nécessite des identifiants de fournisseur et de voix configurés.",
+  "experienceSuffix": "expérience",
+  "generationFailed": "Échec de la génération"
 }
