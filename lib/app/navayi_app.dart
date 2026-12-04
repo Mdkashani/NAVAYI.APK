@@ -27,10 +27,13 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
   bool _splashComplete = false;
   bool _loadingPrefs = true;
   String? _savedUser;
+  String? _rememberingUser;
+  late final Future<SharedPreferences> _preferencesFuture;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _preferencesFuture = SharedPreferences.getInstance();
     _audioAdapter = AudioplayersNavayiAdapter();
     _audio = NavayiIntroAudioController(_audioAdapter, completionEvents: _audioAdapter.onPlaybackComplete);
     unawaited(_audio.startIntroSequence());
@@ -52,7 +55,7 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
     super.dispose();
   }
   Future<void> _loadPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _preferencesFuture;
     String? remoteTag;
     try {
       final remotePreferences = await NavayiBackend.loadLanguagePreferences();
@@ -103,8 +106,9 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
   Future<void> _rememberUser(User? user) async {
     if (user == null) return;
     final value = user.email?.isNotEmpty == true ? user.email! : user.id;
-    if (_savedUser == value) return;
-    final prefs = await SharedPreferences.getInstance();
+    if (_savedUser == value || _rememberingUser == value) return;
+    _rememberingUser = value;
+    final prefs = await _preferencesFuture;
     await prefs.setString('navayi_logged_in_user', value);
     try {
       final db = NavayiBackend.client;
@@ -131,6 +135,7 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
     } catch (error) {
       debugPrint('NAVAYI profile sync failed: $error');
     }
+    _rememberingUser = null;
     if (mounted) setState(() => _savedUser = value);
   }
   @override
@@ -160,7 +165,7 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
           if (!_splashComplete) return NavayiSplashScreen(onReady: () { if (mounted) setState(() => _splashComplete = true); });
           if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) return AuthScreen(locale: locale, onLocaleChanged: _selectLocale);
           return FutureBuilder<SharedPreferences>(
-            future: SharedPreferences.getInstance(),
+            future: _preferencesFuture,
             builder: (context, prefSnap) {
               if (!prefSnap.hasData) return const Scaffold(body: Center(child: CircularProgressIndicator()));
               final prefs = prefSnap.data!;
