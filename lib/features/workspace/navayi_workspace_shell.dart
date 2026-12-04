@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../../core/content/navayi_content_service.dart';
 import '../../core/audio/navayi_intro_audio_controller.dart';
 import '../create/create_studio_screen.dart';
 import '../library/navayi_library_screen.dart';
@@ -36,6 +39,9 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   String _voiceTone = 'Calm';
   String _templatePrompt = '';
   int _templateRevision = 0;
+  AudioPlayer? _previewPlayer;
+  bool _previewLoading = false;
+  String? _previewError;
 
   bool get _isFa => Localizations.localeOf(context).languageCode == 'fa';
   Widget _studioIntro() => Container(
@@ -56,7 +62,39 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
 
   @override
   void dispose() {
+    final player = _previewPlayer;
+    if (player != null) unawaited(player.dispose());
     super.dispose();
+  }
+
+  Future<void> _playVoicePreview() async {
+    if (_previewLoading) return;
+    setState(() { _previewLoading = true; _previewError = null; });
+    try {
+      final narratorId = switch (_narrator) {
+        'زن میانسال' => 'female_middle',
+        'مرد میانسال' => 'male_middle',
+        'دختر جوان' => 'young_female',
+        _ => 'young_male',
+      };
+      final isPersian = _voiceLanguageTag.toLowerCase().startsWith('fa');
+      final sample = isPersian
+          ? 'سلام. این یک نمونه کوتاه از صدای راوی نوائی است. چند لحظه مکث کن و به آرامش این لحظه توجه کن.'
+          : 'Welcome to NAVAYI. Take a slow breath, settle into this moment, and let the day become quieter.';
+      final bytes = await NavayiContentService.previewNarration(
+        text: sample,
+        locale: _voiceLanguageTag,
+        narrator: narratorId,
+        tone: _voiceTone,
+      );
+      final player = _previewPlayer ??= AudioPlayer();
+      await player.stop();
+      await player.play(BytesSource(bytes));
+    } catch (error) {
+      if (mounted) setState(() => _previewError = error.toString());
+    } finally {
+      if (mounted) setState(() => _previewLoading = false);
+    }
   }
 
   @override
@@ -207,14 +245,22 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text(_isFa
-                        ? 'نمونه صدای واقعی و موتور تغییر لحن هنوز متصل نشده‌اند؛ این انتخاب‌ها فعلاً تنظیمات رابط هستند.'
-                        : 'Real voice samples and tone synthesis are not connected yet. These are interface selections only.'),
+                        ? 'نمونه صوتی از سرویس امن نوائی ساخته می‌شود؛ نتیجه به راوی، زبان و لحن انتخاب‌شده وابسته است.'
+                        : 'A real sample is generated through NAVAYI secure audio service using the selected narrator, language and tone.'),
                     const SizedBox(height: 12),
                     FilledButton.icon(
-                      onPressed: null,
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: Text(_isFa ? 'نمونه صدا · در انتظار اتصال' : 'Play sample · service pending'),
+                      onPressed: _previewLoading ? null : _playVoicePreview,
+                      icon: _previewLoading
+                          ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.play_arrow_rounded),
+                      label: Text(_previewLoading
+                          ? (_isFa ? 'در حال ساخت نمونه…' : 'Generating preview…')
+                          : (_isFa ? 'پخش نمونه صدای راوی' : 'Play narrator preview')),
                     ),
+                    if (_previewError != null) ...[
+                      const SizedBox(height: 8),
+                      Text(_previewError!, style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+                    ],
                   ],
                 ),
               ),

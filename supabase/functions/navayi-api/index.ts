@@ -168,6 +168,7 @@ export default {
     if (action === "tts_generate") {
       const text = String(body.text ?? "").trim();
       const locale = String(body.locale ?? "en").toLowerCase();
+      const requestedTone = String(body.tone ?? "calm").toLowerCase();
       const contentId = String(body.content_id ?? "").trim();
       if (!text || text.length > 3000) return json({ error: "INVALID_TTS_TEXT" }, 400);
 
@@ -241,7 +242,12 @@ export default {
             body: JSON.stringify({
               text,
               model_id: Deno.env.get("ELEVENLABS_TTS_MODEL") ?? "eleven_multilingual_v2",
-              voice_settings: { stability: 0.62, similarity_boost: 0.78, style: 0.2, use_speaker_boost: true },
+              voice_settings: {
+                stability: requestedTone === "clear" ? 0.78 : requestedTone === "reflective" ? 0.72 : requestedTone === "warm" ? 0.48 : 0.62,
+                similarity_boost: 0.78,
+                style: requestedTone === "warm" ? 0.38 : requestedTone === "reflective" ? 0.28 : 0.2,
+                use_speaker_boost: true,
+              },
             }),
             signal: AbortSignal.timeout(45000),
           },

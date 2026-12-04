@@ -20,6 +20,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   double duration = 15;
   bool livingLightEnabled = true;
   AudioPlayer? _player;
+  Timer? _ambientTimer;
   bool _generating = false;
   Map<String, dynamic>? _generated;
   String? _audioPath;
@@ -73,6 +74,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   @override
   void dispose() {
     _promptController.dispose();
+    _ambientTimer?.cancel();
     final player = _player;
     if (player != null) unawaited(player.dispose());
     super.dispose();
@@ -248,8 +250,8 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
                 SizedBox(width: 34, child: Text('${(volume * 100).round()}%', textAlign: TextAlign.end, style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary))),
               ]);
             }),
-            Text(t('کنترل میکس در این نسخه تعاملی است؛ فایل‌های لایه‌ای هنوز متصل نشده‌اند.',
-              'Mix controls are interactive; individual sound files are not connected yet.'),
+            Text(t('لایه‌ها در درخواست ساخت لحاظ می‌شوند؛ صدای محیط تولیدشده به‌صورت حلقه پیوسته تا پایان مدت انتخابی پخش می‌شود.',
+              'Selected layers shape the generated ambience; its seamless loop continues for the full selected session duration.'),
               style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary)),
           ]),
         ),
@@ -325,8 +327,8 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
             ),
             const SizedBox(height: 8),
             Text(t(
-              'نور به‌صورت خودکار از حال‌وهوا و پیشرفت جلسه پیروی می‌کند؛ هنگام آرام‌شدن صدا، شدت آن نیز به‌آرامی کاهش می‌یابد. این پیش‌نمایش بصری است و هنوز به تحلیل زنده صوت متصل نیست.',
-              'Light is designed to adapt to the selected mood and session progress, then fade as audio settles. This is a visual preview; live audio analysis is not connected yet.',
+              'نور با حال‌وهوای انتخابی و وضعیت پخش هماهنگ می‌شود. تحلیل زنده طیف صوت و همگام‌سازی دقیق با زیر و بمی صدا هنوز در این نسخه فعال نیست.',
+              'Light responds to the selected atmosphere and playback state. Live audio-spectrum analysis and precise pitch synchronization are not enabled in this build yet.',
             ), style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary, height: 1.45)),
           ] else
             Text(t('نور محیطی خاموش است.', 'Ambient light is off.'),
@@ -446,8 +448,15 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
     try {
       final url = await NavayiContentService.signedAudioUrl(path);
       final player = _player ??= AudioPlayer();
+      _ambientTimer?.cancel();
+      await player.stop();
       await player.setReleaseMode(videoMode ? ReleaseMode.stop : ReleaseMode.loop);
       await player.play(UrlSource(url));
+      if (!videoMode) {
+        _ambientTimer = Timer(Duration(minutes: duration.round()), () {
+          unawaited(player.stop());
+        });
+      }
     } catch (error) {
       if (mounted) setState(() => _generationError = error.toString());
     }

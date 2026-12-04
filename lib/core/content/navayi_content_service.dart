@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../backend/navayi_backend.dart';
 
@@ -40,6 +41,31 @@ class NavayiContentService {
     final content = result['content'];
     if (content is! Map) throw const FormatException('Invalid generated content response.');
     return Map<String, dynamic>.from(content);
+  }
+
+  static Future<Uint8List> previewNarration({
+    required String text,
+    required String locale,
+    required String narrator,
+    required String tone,
+  }) async {
+    final db = _client;
+    final response = await db.functions.invoke('navayi-api', body: {
+      'action': 'tts_generate',
+      'text': text,
+      'locale': locale,
+      'narrator': narrator,
+      'tone': tone,
+    });
+    if (response.status < 200 || response.status >= 300) {
+      final data = response.data;
+      final message = data is Map ? data['error']?.toString() : null;
+      throw Exception(message ?? 'Voice preview failed.');
+    }
+    final data = response.data;
+    if (data is Uint8List) return data;
+    if (data is List<int>) return Uint8List.fromList(data);
+    throw const FormatException('The voice provider returned an invalid audio response.');
   }
 
   static Future<String> generateNarration({

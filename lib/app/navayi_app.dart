@@ -53,7 +53,15 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
   }
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedTag = prefs.getString('navayi_selected_language');
+    String? remoteTag;
+    try {
+      final remotePreferences = await NavayiBackend.loadLanguagePreferences();
+      final candidate = remotePreferences?['ui_locale']?.toString();
+      if (candidate != null && candidate.isNotEmpty) remoteTag = candidate;
+    } catch (error) {
+      debugPrint('NAVAYI remote language restore failed: $error');
+    }
+    final savedTag = remoteTag ?? prefs.getString('navayi_selected_language');
     final normalizedTag = switch (savedTag) {
       'es' => 'es-MX',
       'zh' => 'zh-CN',
