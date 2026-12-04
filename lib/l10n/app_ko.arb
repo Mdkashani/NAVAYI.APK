@@ -154,5 +154,8 @@
   "playerTimerActive": "Timer sonno attivo",
   "playerNoTimer": "Nessun timer",
   "playerSleepTimer": "Timer sonno",
-  "playerAmbientLightOff": "La luce ambientale è spenta."
+  "playerAmbientLightOff": "La luce ambientale è spenta.",
+  "workspaceIntro": "Dai forma al tuo spazio interiore per questo momento.",
+  "workspaceUniverse": "L'UNIVERSO VIVO DI NAVAYI",
+  "workspacePersonal": "IL TUO SPAZIO PERSONALE"
 }

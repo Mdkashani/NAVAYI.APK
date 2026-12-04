@@ -154,5 +154,8 @@
   "playerTimerActive": "Uyku zamanlayıcısı etkin",
   "playerNoTimer": "Zamanlayıcı yok",
   "playerSleepTimer": "Uyku zamanlayıcısı",
-  "playerAmbientLightOff": "Ortam ışığı kapalı."
+  "playerAmbientLightOff": "Ortam ışığı kapalı.",
+  "workspaceIntro": "Bu an için iç dünyanı şekillendir.",
+  "workspaceUniverse": "NAVAYI CANLI EVRENİ",
+  "workspacePersonal": "KİŞİSEL ALANIN"
 }

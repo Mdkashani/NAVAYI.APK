@@ -154,5 +154,8 @@
   "playerTimerActive": "स्लीप टाइमर सक्रिय",
   "playerNoTimer": "कोई टाइमर नहीं",
   "playerSleepTimer": "स्लीप टाइमर",
-  "playerAmbientLightOff": "परिवेशी रोशनी बंद है।"
+  "playerAmbientLightOff": "परिवेशी रोशनी बंद है।",
+  "workspaceIntro": "इस पल के लिए अपना आंतरिक स्थान बनाएँ।",
+  "workspaceUniverse": "NAVAYI का जीवंत ब्रह्मांड",
+  "workspacePersonal": "आपका निजी स्थान"
 }

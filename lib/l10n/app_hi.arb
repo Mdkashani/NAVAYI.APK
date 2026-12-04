@@ -154,5 +154,8 @@
   "playerTimerActive": "수면 타이머 활성화",
   "playerNoTimer": "타이머 없음",
   "playerSleepTimer": "수면 타이머",
-  "playerAmbientLightOff": "주변 조명이 꺼져 있습니다."
+  "playerAmbientLightOff": "주변 조명이 꺼져 있습니다.",
+  "workspaceIntro": "지금 이 순간을 위한 나만의 내면 공간을 만들어 보세요.",
+  "workspaceUniverse": "살아있는 NAVAYI 유니버스",
+  "workspacePersonal": "나만의 공간"
 }
