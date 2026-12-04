@@ -99,5 +99,12 @@
   "mixerDisclaimer": "Bu kaydırıcılar üretim istemindeki katman ağırlığını belirler; ayrı ses parçalarını canlı mikslemez.",
   "ambientLoopDisclaimer": "Sağlayıcı şu anda 30 saniyelik ortam sesi üretir; NAVAYI zamanlayıcı bitene kadar tekrarlar.",
   "livingLightPlayback": "Işık, oynatmayı ve seçilen atmosferi takip eder.",
-  "livingLightPitchNotice": "Canlı perde ve spektrum analizi bu sürümde yok; efekt oynatma ve atmosfere tepki verir."
+  "livingLightPitchNotice": "Canlı perde ve spektrum analizi bu sürümde yok; efekt oynatma ve atmosfere tepki verir.",
+  "voiceNarratorIdentity": "Anlatıcı kimliği",
+  "voiceNarrationStyle": "Anlatım tarzı",
+  "voicePreviewTitle": "Ses önizlemesi",
+  "voicePreviewDesc": "Seçilen anlatıcı, dil ve tonla gerçek bir örnek oluştur.",
+  "voicePreviewButton": "Ses örneğini oynat",
+  "voicePreviewLoading": "Önizleme oluşturuluyor…",
+  "voicePreviewFailed": "Ses önizlemesi oluşturulamadı."
 }

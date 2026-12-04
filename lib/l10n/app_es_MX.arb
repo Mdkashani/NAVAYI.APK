@@ -99,5 +99,12 @@
   "mixerDisclaimer": "Estos controles definen el peso de las capas en el prompt; no mezclan pistas separadas en directo.",
   "ambientLoopDisclaimer": "El proveedor genera actualmente 30 segundos de ambiente; NAVAYI los repite hasta que termina el temporizador.",
   "livingLightPlayback": "La luz sigue la reproducción y el ambiente elegido.",
-  "livingLightPitchNotice": "El análisis en vivo del tono y del espectro no está disponible; el efecto responde a la reproducción y al ambiente."
+  "livingLightPitchNotice": "El análisis en vivo del tono y del espectro no está disponible; el efecto responde a la reproducción y al ambiente.",
+  "voiceNarratorIdentity": "Identidad de la voz",
+  "voiceNarrationStyle": "Estilo de narración",
+  "voicePreviewTitle": "Vista previa de voz",
+  "voicePreviewDesc": "Genera una muestra real con la voz, el idioma y el tono seleccionados.",
+  "voicePreviewButton": "Reproducir muestra de voz",
+  "voicePreviewLoading": "Generando vista previa…",
+  "voicePreviewFailed": "No se pudo generar la vista previa de voz."
 }
