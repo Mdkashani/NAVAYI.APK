@@ -85,5 +85,19 @@
   "authInvalidCredentials": "El correo electrónico o la contraseña no son correctos.",
   "authAlreadyRegistered": "Este correo ya está registrado. Inicia sesión.",
   "authPasswordMin": "La contraseña debe tener al menos 6 caracteres.",
-  "authGoogleDisabled": "El inicio de sesión con Google aún no está habilitado en el servidor."
+  "authGoogleDisabled": "El inicio de sesión con Google aún no está habilitado en el servidor.",
+  "exploreEyebrow": "DESCUBRIR EXPERIENCIAS",
+  "exploreHeadline": "Empieza con una emoción",
+  "exploreIntro": "Elige un punto de partida y personalízalo en el estudio creativo.",
+  "exploreUseTemplate": "Usar plantilla",
+  "libraryLoadError": "No se pudo cargar tu biblioteca.",
+  "libraryEmpty": "Tu biblioteca está vacía. Genera una experiencia para guardarla aquí.",
+  "librarySavedContent": "Contenido guardado",
+  "libraryPlay": "Reproducir",
+  "libraryRemove": "Quitar de la biblioteca",
+  "mixerLabel": "ÉNFASIS DE CAPAS GENERADAS",
+  "mixerDisclaimer": "Estos controles definen el peso de las capas en el prompt; no mezclan pistas separadas en directo.",
+  "ambientLoopDisclaimer": "El proveedor genera actualmente 30 segundos de ambiente; NAVAYI los repite hasta que termina el temporizador.",
+  "livingLightPlayback": "La luz sigue la reproducción y el ambiente elegido.",
+  "livingLightPitchNotice": "El análisis en vivo del tono y del espectro no está disponible; el efecto responde a la reproducción y al ambiente."
 }

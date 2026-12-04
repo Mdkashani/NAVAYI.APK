@@ -85,5 +85,19 @@
   "authInvalidCredentials": "E-posta veya şifre yanlış.",
   "authAlreadyRegistered": "Bu e-posta zaten kayıtlı. Giriş yap.",
   "authPasswordMin": "Şifre en az 6 karakter olmalıdır.",
-  "authGoogleDisabled": "Google ile giriş sunucu ayarlarında henüz etkinleştirilmedi."
+  "authGoogleDisabled": "Google ile giriş sunucu ayarlarında henüz etkinleştirilmedi.",
+  "exploreEyebrow": "DESCOBRIR EXPERIÊNCIAS",
+  "exploreHeadline": "Comece com uma sensação",
+  "exploreIntro": "Escolha um ponto de partida e personalize-o no estúdio criativo.",
+  "exploreUseTemplate": "Usar modelo",
+  "libraryLoadError": "Não foi possível carregar sua biblioteca.",
+  "libraryEmpty": "Sua biblioteca está vazia. Crie uma experiência para salvá-la aqui.",
+  "librarySavedContent": "Conteúdo salvo",
+  "libraryPlay": "Reproduzir",
+  "libraryRemove": "Remover da biblioteca",
+  "mixerLabel": "ÊNFASE DAS CAMADAS GERADAS",
+  "mixerDisclaimer": "Esses controles definem o peso das camadas no prompt; não mixam faixas separadas ao vivo.",
+  "ambientLoopDisclaimer": "O provedor gera atualmente 30 segundos de ambiente; o NAVAYI repete até o fim do temporizador.",
+  "livingLightPlayback": "A luz acompanha a reprodução e a atmosfera escolhida.",
+  "livingLightPitchNotice": "A análise ao vivo de altura e espectro não está disponível; o efeito reage à reprodução e ao ambiente."
 }

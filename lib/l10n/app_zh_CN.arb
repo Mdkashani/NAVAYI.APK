@@ -85,5 +85,19 @@
   "authInvalidCredentials": "メールアドレスまたはパスワードが正しくありません。",
   "authAlreadyRegistered": "このメールアドレスは既に登録されています。ログインしてください。",
   "authPasswordMin": "パスワードは6文字以上である必要があります。",
-  "authGoogleDisabled": "サーバー設定でGoogleログインがまだ有効になっていません。"
+  "authGoogleDisabled": "サーバー設定でGoogleログインがまだ有効になっていません。",
+  "exploreEyebrow": "अनुभव खोजें",
+  "exploreHeadline": "एक एहसास से शुरू करें",
+  "exploreIntro": "शुरुआत चुनें और क्रिएटिव स्टूडियो में अनुकूलित करें।",
+  "exploreUseTemplate": "टेम्पलेट इस्तेमाल करें",
+  "libraryLoadError": "लाइब्रेरी लोड नहीं हो सकी।",
+  "libraryEmpty": "आपकी लाइब्रेरी खाली है। यहाँ सहेजने के लिए अनुभव बनाएँ।",
+  "librarySavedContent": "सहेजी गई सामग्री",
+  "libraryPlay": "चलाएँ",
+  "libraryRemove": "लाइब्रेरी से हटाएँ",
+  "mixerLabel": "जनरेशन लेयर प्राथमिकता",
+  "mixerDisclaimer": "ये स्लाइडर प्रॉम्प्ट में परतों का भार तय करते हैं; अलग ट्रैक को लाइव मिक्स नहीं करते।",
+  "ambientLoopDisclaimer": "प्रदाता अभी 30 सेकंड की एम्बिएंट ध्वनि बनाता है; NAVAYI टाइमर समाप्त होने तक इसे दोहराता है।",
+  "livingLightPlayback": "रोशनी प्लेबैक और चुने हुए माहौल के अनुसार बदलती है।",
+  "livingLightPitchNotice": "इस बिल्ड में लाइव पिच और स्पेक्ट्रम विश्लेषण उपलब्ध नहीं है; प्रभाव प्लेबैक और माहौल पर प्रतिक्रिया देता है।"
 }

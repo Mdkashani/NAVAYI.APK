@@ -85,5 +85,19 @@
   "authInvalidCredentials": "E-mail o password non corretti.",
   "authAlreadyRegistered": "Questa e-mail è già registrata. Accedi invece.",
   "authPasswordMin": "La password deve contenere almeno 6 caratteri.",
-  "authGoogleDisabled": "L'accesso con Google non è ancora abilitato nelle impostazioni del server."
+  "authGoogleDisabled": "L'accesso con Google non è ancora abilitato nelle impostazioni del server.",
+  "exploreEyebrow": "DENEYİMLERİ KEŞFET",
+  "exploreHeadline": "Bir hisle başla",
+  "exploreIntro": "Bir başlangıç seç ve Yaratıcı Stüdyo'da düzenle.",
+  "exploreUseTemplate": "Şablonu kullan",
+  "libraryLoadError": "Kitaplık yüklenemedi.",
+  "libraryEmpty": "Kitaplığın boş. Buraya kaydetmek için deneyim oluştur.",
+  "librarySavedContent": "Kaydedilen içerik",
+  "libraryPlay": "Oynat",
+  "libraryRemove": "Kitaplıktan kaldır",
+  "mixerLabel": "ÜRETİM KATMANI VURGUSU",
+  "mixerDisclaimer": "Bu kaydırıcılar üretim istemindeki katman ağırlığını belirler; ayrı ses parçalarını canlı mikslemez.",
+  "ambientLoopDisclaimer": "Sağlayıcı şu anda 30 saniyelik ortam sesi üretir; NAVAYI zamanlayıcı bitene kadar tekrarlar.",
+  "livingLightPlayback": "Işık, oynatmayı ve seçilen atmosferi takip eder.",
+  "livingLightPitchNotice": "Canlı perde ve spektrum analizi bu sürümde yok; efekt oynatma ve atmosfere tepki verir."
 }
