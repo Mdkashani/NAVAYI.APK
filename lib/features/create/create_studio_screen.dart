@@ -20,7 +20,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   double duration = 15;
   bool livingLightEnabled = true;
   AudioPlayer? _player;
+  StreamSubscription<PlayerState>? _playerStateSubscription;
   Timer? _ambientTimer;
+  bool _audioPlaying = false;
   bool _generating = false;
   Map<String, dynamic>? _generated;
   String? _audioPath;
@@ -75,6 +77,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   void dispose() {
     _promptController.dispose();
     _ambientTimer?.cancel();
+    _playerStateSubscription?.cancel();
     final player = _player;
     if (player != null) unawaited(player.dispose());
     super.dispose();
@@ -300,11 +303,11 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: moods[mood].colors.map((color) => color.withValues(alpha: .72)).toList(),
+                  colors: moods[mood].colors.map((color) => color.withValues(alpha: _audioPlaying ? .94 : .58)).toList(),
                 ),
                 border: Border.all(color: Colors.white.withValues(alpha: .13)),
                 boxShadow: [
-                  BoxShadow(color: moods[mood].colors.first.withValues(alpha: .28), blurRadius: 22, spreadRadius: 1),
+                  BoxShadow(color: moods[mood].colors.first.withValues(alpha: _audioPlaying ? .46 : .18), blurRadius: _audioPlaying ? 30 : 14, spreadRadius: _audioPlaying ? 4 : 1),
                 ],
               ),
               child: Stack(children: [
@@ -448,6 +451,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
     try {
       final url = await NavayiContentService.signedAudioUrl(path);
       final player = _player ??= AudioPlayer();
+      _playerStateSubscription ??= player.onPlayerStateChanged.listen((state) {
+        if (mounted) setState(() => _audioPlaying = state == PlayerState.playing);
+      });
       _ambientTimer?.cancel();
       await player.stop();
       await player.setReleaseMode(videoMode ? ReleaseMode.stop : ReleaseMode.loop);
@@ -455,6 +461,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       if (!videoMode) {
         _ambientTimer = Timer(Duration(minutes: duration.round()), () {
           unawaited(player.stop());
+          if (mounted) setState(() => _audioPlaying = false);
         });
       }
     } catch (error) {

@@ -114,12 +114,20 @@ class _NavayiAppState extends State<NavayiApp> with WidgetsBindingObserver {
           'display_name': user.email?.split('@').first ?? 'NAVAYI user',
         });
       }
-      final tag = _locale?.toLanguageTag() ?? 'en';
-      await NavayiBackend.saveLanguagePreferences(
-        uiLocale: tag,
-        narratorLocale: tag,
-        conversationLocale: tag,
-      );
+      final remotePreferences = await NavayiBackend.loadLanguagePreferences();
+      if (remotePreferences == null) {
+        final tag = _locale?.toLanguageTag() ?? 'en';
+        await NavayiBackend.saveLanguagePreferences(
+          uiLocale: tag,
+          narratorLocale: tag,
+          conversationLocale: tag,
+        );
+      } else {
+        final remoteTag = remotePreferences['ui_locale']?.toString();
+        if (remoteTag != null && remoteTag.isNotEmpty) {
+          await prefs.setString('navayi_selected_language', remoteTag);
+        }
+      }
     } catch (error) {
       debugPrint('NAVAYI profile sync failed: $error');
     }
