@@ -376,7 +376,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
       _homeFeature(
         icon: Icons.library_music_outlined,
         title: l10n.library,
-        subtitle: l10n.noSavedAudio,
+        subtitle: l10n.librarySubtitle,
         accent: NavayiColors.livingTeal,
         onTap: () => setState(() => _tab = 3),
       ),
