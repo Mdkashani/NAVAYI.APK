@@ -186,9 +186,6 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
               children: ['زن میانسال','مرد میانسال','دختر جوان','پسر جوان']
                   .map((v) => ChoiceChip(
                         label: Text(_localizedNarrator(v, Localizations.localeOf(context).languageCode)),
-                          'زن میانسال':'Middle-aged woman',
-                          'مرد میانسال':'Middle-aged man',
-                          'دختر جوان':'Young woman',
                         selected: _narrator == v,
                         onSelected: (_) => setState(() => _narrator = v),
                       ))

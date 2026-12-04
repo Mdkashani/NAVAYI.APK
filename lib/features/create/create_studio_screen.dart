@@ -253,6 +253,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
                 SizedBox(width: 66, child: Text(t(sound.fa, sound.en), style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary))),
                 Expanded(child: Slider(
                   value: volume,
+                  semanticFormatterCallback: (v) => '${(v * 100).round()}%',
                   onChanged: (v) => setState(() => soundVolumes[i] = v),
                   activeColor: NavayiColors.livingTeal,
                 )),
@@ -294,7 +295,11 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
             Switch.adaptive(
               value: livingLightEnabled,
               activeColor: NavayiColors.livingTeal,
-              onChanged: (v) => setState(() => livingLightEnabled = v),
+              onChanged: (v) {
+                setState(() => livingLightEnabled = v);
+                if (!v) { _lightPulse.stop(); _lightPulse.value = 0; }
+                else if (_audioPlaying) { _lightPulse.repeat(reverse: true); }
+              },
             ),
           ]),
           if (livingLightEnabled) ...[
