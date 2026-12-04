@@ -69,5 +69,21 @@
   "peaceful": "Ruhig",
   "reflective": "Nachdenklich",
   "tender": "Sanft",
-  "grateful": "Dankbar"
+  "grateful": "Dankbar",
+  "authContinueGoogle": "Mit Google fortfahren",
+  "authOrEmail": "ODER MIT E-MAIL FORTFAHREN",
+  "authSignUp": "Registrieren",
+  "authEmailHint": "Gib eine gültige E-Mail-Adresse ein.",
+  "authPasswordHint": "Mindestens 6 Zeichen",
+  "authForgotPassword": "Passwort vergessen?",
+  "authCreateAccount": "Konto erstellen",
+  "authSubmitSignIn": "Anmelden",
+  "authTerms": "Wenn du fortfährst, stimmst du den Nutzungsbedingungen und der Datenschutzrichtlinie von NAVAYI zu.",
+  "authAccountCreated": "Konto erstellt. Öffne den Bestätigungslink in deiner E-Mail und melde dich anschließend an.",
+  "authResetSent": "Der Link zum Zurücksetzen des Passworts wurde per E-Mail gesendet.",
+  "authEnterEmailFirst": "Gib zuerst eine gültige E-Mail-Adresse ein.",
+  "authInvalidCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
+  "authAlreadyRegistered": "Diese E-Mail ist bereits registriert. Melde dich stattdessen an.",
+  "authPasswordMin": "Das Passwort muss mindestens 6 Zeichen lang sein.",
+  "authGoogleDisabled": "Google-Anmeldung ist in den Servereinstellungen noch nicht aktiviert."
 }

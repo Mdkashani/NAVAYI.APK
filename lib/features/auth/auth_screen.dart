@@ -23,6 +23,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   bool get _isPersian => Localizations.localeOf(context).languageCode == 'fa';
 
+  AppLocalizations get _l10n => AppLocalizations.of(context)!;
   String _t(String fa, String en) => _isPersian ? fa : en;
 
   @override
@@ -50,8 +51,7 @@ class _AuthScreenState extends State<AuthScreen> {
         );
         if (NavayiBackend.currentUser == null) {
           _message(_t(
-            'حساب ایجاد شد. لینک تأیید را از ایمیل خود باز کنید و سپس وارد شوید.',
-            'Account created. Open the verification link sent to your email, then sign in.',
+            _l10n.authAccountCreated
           ));
         }
       } else {
@@ -70,13 +70,13 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _resetPassword() async {
     final email = _emailController.text.trim();
     if (!email.contains('@') || !email.contains('.')) {
-      _message(_t('ابتدا ایمیل معتبر خود را وارد کنید.', 'Enter a valid email address first.'));
+      _message(_l10n.authEnterEmailFirst);
       return;
     }
     setState(() => _busy = true);
     try {
       await NavayiBackend.sendPasswordResetEmail(email);
-      _message(_t('لینک بازیابی رمز عبور به ایمیل شما ارسال شد.', 'Password reset link sent to your email.'));
+      _message(_l10n.authResetSent);
     } catch (error) {
       _message(_friendlyError(error));
     } finally {
@@ -99,16 +99,16 @@ class _AuthScreenState extends State<AuthScreen> {
   String _friendlyError(Object error) {
     final raw = error.toString();
     if (raw.contains('Invalid login credentials')) {
-      return _t('ایمیل یا رمز عبور صحیح نیست.', 'Email or password is incorrect.');
+      return _l10n.authInvalidCredentials;
     }
     if (raw.contains('User already registered')) {
-      return _t('این ایمیل قبلاً ثبت شده است؛ وارد شوید.', 'This email is already registered. Sign in instead.');
+      return _l10n.authAlreadyRegistered;
     }
     if (raw.contains('Password should be at least')) {
-      return _t('رمز عبور باید حداقل ۶ کاراکتر باشد.', 'Password must be at least 6 characters.');
+      return _l10n.authPasswordMin;
     }
     if (raw.contains('provider is not enabled') || raw.contains('Unsupported provider')) {
-      return _t('ورود گوگل هنوز در تنظیمات سرور فعال نشده است.', 'Google sign-in has not been enabled in the server settings yet.');
+      return _l10n.authGoogleDisabled;
     }
     return raw.replaceFirst('Exception: ', '');
   }
@@ -189,7 +189,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       children: [
                         const Text('G', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: Color(0xFF4285F4))),
                         const SizedBox(width: 12),
-                        Text(_t('ادامه با گوگل', 'Continue with Google')),
+                        Text(_l10n.authContinueGoogle),
                       ],
                     ),
                   ),
@@ -198,7 +198,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     Expanded(child: Divider(color: Colors.white.withValues(alpha: .15))),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(_t('یا با ایمیل ادامه دهید', 'OR CONTINUE WITH EMAIL'),
+                      child: Text(_l10n.authOrEmail,
                         style: const TextStyle(fontSize: 10, letterSpacing: 1.1, color: NavayiColors.textSecondary)),
                     ),
                     Expanded(child: Divider(color: Colors.white.withValues(alpha: .15))),
@@ -215,7 +215,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _modeButton(
-                        label: _t('ثبت‌نام', 'Sign up'),
+                        label: _l10n.authSignUp,
                         selected: _isSignUp,
                         onTap: () => setState(() => _isSignUp = true),
                       ),
@@ -238,7 +238,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           validator: (value) {
                             final email = value?.trim() ?? '';
                             if (!email.contains('@') || !email.contains('.')) {
-                              return _t('ایمیل معتبر وارد کنید.', 'Enter a valid email address.');
+                              return _l10n.authEmailHint;
                             }
                             return null;
                           },
@@ -254,7 +254,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           textDirection: TextDirection.ltr,
                           textAlign: TextAlign.left,
                           decoration: _decoration(
-                            _t('حداقل ۶ کاراکتر', 'At least 6 characters'),
+                            _l10n.authPasswordHint,
                             Icons.lock_outline_rounded,
                           ).copyWith(
                             suffixIcon: IconButton(
@@ -274,7 +274,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             alignment: isFa ? Alignment.centerLeft : Alignment.centerRight,
                             child: TextButton(
                               onPressed: _busy ? null : _resetPassword,
-                              child: Text(_t('فراموشی رمز عبور؟', 'Forgot password?')),
+                              child: Text(_l10n.authForgotPassword),
                             ),
                           ),
                         const SizedBox(height: 10),
@@ -289,8 +289,8 @@ class _AuthScreenState extends State<AuthScreen> {
                           child: _busy
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                               : Text(_isSignUp
-                                  ? _t('ایجاد حساب', 'Create account')
-                                  : _t('ورود به حساب', 'Sign in')),
+                                  ? _l10n.authCreateAccount
+                                  : _l10n.authSubmitSignIn),
                         ),
                       ],
                     ),
@@ -298,8 +298,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const SizedBox(height: 22),
                   Center(
                     child: Text(
-                      _t('با ادامه، شرایط استفاده و حریم خصوصی NAVAYI را می‌پذیرید.',
-                          'By continuing, you agree to NAVAYI Terms and Privacy Policy.'),
+                      _l10n.authTerms,
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary, height: 1.5),
                     ),

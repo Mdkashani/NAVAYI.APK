@@ -69,5 +69,21 @@
   "peaceful": "Peaceful",
   "reflective": "Reflective",
   "tender": "Tender",
-  "grateful": "Grateful"
+  "grateful": "Grateful",
+  "authContinueGoogle": "Continue with Google",
+  "authOrEmail": "OR CONTINUE WITH EMAIL",
+  "authSignUp": "Sign up",
+  "authEmailHint": "Enter a valid email address.",
+  "authPasswordHint": "At least 6 characters",
+  "authForgotPassword": "Forgot password?",
+  "authCreateAccount": "Create account",
+  "authSubmitSignIn": "Sign in",
+  "authTerms": "By continuing, you agree to NAVAYI Terms and Privacy Policy.",
+  "authAccountCreated": "Account created. Open the verification link sent to your email, then sign in.",
+  "authResetSent": "Password reset link sent to your email.",
+  "authEnterEmailFirst": "Enter a valid email address first.",
+  "authInvalidCredentials": "Email or password is incorrect.",
+  "authAlreadyRegistered": "This email is already registered. Sign in instead.",
+  "authPasswordMin": "Password must be at least 6 characters.",
+  "authGoogleDisabled": "Google sign-in is not enabled in the server settings yet."
 }
