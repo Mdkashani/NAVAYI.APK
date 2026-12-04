@@ -92,3 +92,9 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - [x] Cancel superseded CI runs to reduce duplicate builds and notification noise.
 
 - [x] Add an automated localization integrity regression test for all 12 active locales: locale marker, complete key parity, and obvious foreign-script contamination.
+
+## Release build validation
+- [x] Run the Release APK compilation workflow on the isolated rebuild branch.
+- [x] Skip artifact upload on the rebuild branch so validation does not consume the already-exhausted Actions artifact quota.
+- [ ] Verify the Release APK build job succeeds on the current rebuild head.
+- [ ] Preserve artifact upload for main only, after the old artifact quota is resolved.
