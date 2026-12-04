@@ -63,3 +63,9 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - 2026-12-04: Deleted the unreferenced duplicate NavayiAudioService source file after repository-wide code search; retained just_audio because the immersive player uses it.
 
 - 2026-12-04: Measured 100 listed Actions artifacts at approximately 5.28 GiB; deletion remains pending because no delete operation is exposed by the active GitHub connection.
+
+
+## Latest verified CI result
+- [x] Workflow run `47384564982` on the rebuild branch completed successfully.
+- [x] Flutter setup, dependency installation, localization generation, static analysis, and automated tests all completed with success.
+- [x] This confirms the tested commit passed CI; it does not certify live Supabase/TTS credentials, physical-device behavior, payment activation, or final release readiness.
