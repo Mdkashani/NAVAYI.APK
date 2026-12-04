@@ -123,7 +123,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
       Row(children: [
         Expanded(child: _ModeCard(selected: videoMode, icon: Icons.video_camera_back, title: l10n.videoNarration, subtitle: l10n.visualStorytelling, onTap: () => setState(() => videoMode = true))),
         const SizedBox(width: 10),
-        Expanded(child: _ModeCard(selected: !videoMode, icon: Icons.music_note, title: l10n.musicNature, subtitle: t('فضای صوتی آرام', 'Ambient soundscape'), onTap: () => setState(() => videoMode = false))),
+        Expanded(child: _ModeCard(selected: !videoMode, icon: Icons.music_note, title: l10n.musicNature, subtitle: l10n.ambientSoundscapeSubtitle, onTap: () => setState(() => videoMode = false))),
       ]),
       if (videoMode) ...[
         const SizedBox(height: 24),
@@ -342,7 +342,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
                   ),
                 ),
                 Center(child: Text(
-                  t('نور هماهنگ با حال‌وهوا', 'Light follows your atmosphere'),
+                  l10n.lightFollowsMood,
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
                 )),
               ]),
@@ -351,7 +351,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
             const SizedBox(height: 8),
             Text('${l10n.livingLightPlayback}\n${l10n.livingLightPitchNotice}', style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary, height: 1.45)),
           ] else
-            Text(t('نور محیطی خاموش است.', 'Ambient light is off.'),
+            Text(l10n.ambientLightOff,
               style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
         ]),
       ),
@@ -380,7 +380,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
       _heading(l10n.sessionDuration),
       Row(children: [
         Expanded(child: Slider(value: duration, min: 5, max: 30, divisions: 5, activeColor: NavayiColors.violet, onChanged: (v) => setState(() => duration = v))),
-        SizedBox(width: 58, child: Text('${duration.round()} ${t('دقیقه', 'min')}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary))),
+        SizedBox(width: 58, child: Text('${duration.round()} ${l10n.minutes}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary))),
       ]),
       const SizedBox(height: 16),
       SizedBox(height: 54, child: FilledButton.icon(
@@ -392,7 +392,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
       const SizedBox(height: 10),
       if (_generationError != null) Padding(
         padding: const EdgeInsets.only(top: 8),
-        child: Text(_generationError!, style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+        child: Text('${l10n.generationFailed}: $_generationError', style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
       ),
       if (_generated != null) ...[
         const SizedBox(height: 14),
@@ -400,7 +400,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: NavayiColors.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: NavayiColors.violet.withValues(alpha: .25))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_generated!['title']?.toString() ?? t('تجربه تولیدشده', 'Generated experience'), style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(_generated!['title']?.toString() ?? l10n.generatedExperience, style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(_generated!['content_text']?.toString() ?? '', maxLines: 12, overflow: TextOverflow.ellipsis, style: const TextStyle(height: 1.55, color: NavayiColors.textSecondary)),
             const SizedBox(height: 10),
@@ -408,7 +408,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
               onPressed: _playGenerated,
               icon: const Icon(Icons.play_arrow_rounded),
               label: Text(l10n.playGeneratedAudio),
-            ) else Text(t('متن در کتابخانه ذخیره شد؛ سرویس صوتی ممکن است به کلید یا شناسه صدای معتبر نیاز داشته باشد.', 'Text is saved in your Library. Audio may require configured provider credentials and voice IDs.'), style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
+            ) else Text(l10n.audioProviderNote, style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
           ]),
         ),
       ],
