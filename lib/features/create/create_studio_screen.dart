@@ -103,24 +103,24 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('NAVAYI CREATIVE STUDIO', style: TextStyle(fontSize: 10, letterSpacing: 1.8, color: NavayiColors.violet, fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
-          Text(t('جهان صوتی خودت را بساز', 'Create your own sound world'), style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700, height: 1.3)),
+          Text(l10n.createStudioTitle, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700, height: 1.3)),
           const SizedBox(height: 7),
-          Text(t('راوی، حال‌وهوا و صداهای طبیعت را انتخاب کن.', 'Choose a narrator, a mood and nature sounds.'), style: const TextStyle(color: NavayiColors.textSecondary, height: 1.5)),
+          Text(l10n.createStudioSubtitle, style: const TextStyle(color: NavayiColors.textSecondary, height: 1.5)),
         ]),
       ),
       const SizedBox(height: 24),
-      _heading(t('نوع تجربه', 'EXPERIENCE TYPE')),
+      _heading(l10n.experienceType),
       const SizedBox(height: 10),
       Row(children: [
-        Expanded(child: _ModeCard(selected: videoMode, icon: Icons.video_camera_back, title: t('کلیپ و روایت', 'Video & narration'), subtitle: t('تصویر همراه صدا', 'Visual storytelling'), onTap: () => setState(() => videoMode = true))),
+        Expanded(child: _ModeCard(selected: videoMode, icon: Icons.video_camera_back, title: l10n.videoNarration, subtitle: l10n.visualStorytelling, onTap: () => setState(() => videoMode = true))),
         const SizedBox(width: 10),
-        Expanded(child: _ModeCard(selected: !videoMode, icon: Icons.music_note, title: t('موسیقی و طبیعت', 'Music & nature'), subtitle: t('فضای صوتی آرام', 'Ambient soundscape'), onTap: () => setState(() => videoMode = false))),
+        Expanded(child: _ModeCard(selected: !videoMode, icon: Icons.music_note, title: l10n.musicNature, subtitle: t('فضای صوتی آرام', 'Ambient soundscape'), onTap: () => setState(() => videoMode = false))),
       ]),
       if (videoMode) ...[
         const SizedBox(height: 24),
-        _heading(t('انتخاب راوی', 'CHOOSE A NARRATOR')),
+        _heading(l10n.chooseNarrator),
         const SizedBox(height: 5),
-        Text(t('صدایی را انتخاب کن که با فضای داستان هماهنگ باشد.', 'Choose a voice that fits your story.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+        Text(l10n.chooseNarratorHint, style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
         const SizedBox(height: 12),
         SizedBox(height: 126, child: ListView.separated(
           scrollDirection: Axis.horizontal, itemCount: voices.length,
@@ -165,9 +165,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
         )),
       ],
       const SizedBox(height: 24),
-      _heading(t('امشب چه احساسی داری؟', 'HOW ARE YOU FEELING TONIGHT?')),
+      _heading(l10n.emotionQuestion),
       const SizedBox(height: 5),
-      Text(t('این انتخاب به تنظیم محتوای آرام‌سازی کمک می‌کند؛ تشخیص پزشکی نیست.', 'This helps shape a calming session; it is not a medical assessment.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+      Text(l10n.emotionDisclaimer, style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
       const SizedBox(height: 12),
       Wrap(spacing: 8, runSpacing: 8, children: List.generate(emotions.length, (i) {
         final item = emotions[i];
@@ -177,7 +177,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
           side: BorderSide(color: emotion == i ? NavayiColors.violet : Colors.white12));
       })),
       const SizedBox(height: 24),
-      _heading(t('لحن راوی', 'NARRATOR TONE')),
+      _heading(l10n.narratorTone),
       const SizedBox(height: 10),
       Wrap(spacing: 8, runSpacing: 8, children: List.generate(tones.length, (i) {
         final item = tones[i];
@@ -187,9 +187,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
           side: BorderSide(color: tone == i ? NavayiColors.violet : Colors.white12));
       })),
       const SizedBox(height: 24),
-      _heading(t('انتخاب حال‌وهوا', 'CHOOSE A MOOD')),
+      _heading(l10n.chooseMood),
       const SizedBox(height: 5),
-      Text(t('فضای بصری و صوتی تجربه‌ات را مشخص کن.', 'Set the visual and audio atmosphere.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+      Text(l10n.chooseMoodHint, style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
       const SizedBox(height: 12),
       GridView.builder(
         shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: moods.length,
@@ -218,9 +218,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
         },
       ),
       const SizedBox(height: 24),
-      _heading(t('صداهای پس‌زمینه طبیعت', 'NATURE BACKGROUND SOUNDS')),
+      _heading(l10n.natureSounds),
       const SizedBox(height: 5),
-      Text(t('چند صدای مکمل را هم‌زمان انتخاب کن.', 'Layer multiple ambient sounds.'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
+      Text(l10n.natureSoundsHint, style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 12)),
       const SizedBox(height: 12),
       Wrap(spacing: 8, runSpacing: 8, children: List.generate(soundOptions.length, (i) {
         final s = soundOptions[i]; final selected = sounds.contains(i);
@@ -266,7 +266,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
         ),
       ],
       const SizedBox(height: 24),
-      _heading(t('نور زنده', 'LIVING LIGHT')),
+      _heading(l10n.livingLightTitle),
       const SizedBox(height: 8),
       Container(
         padding: const EdgeInsets.all(15),
@@ -288,9 +288,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
             ),
             const SizedBox(width: 11),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t('هماهنگی نور با تجربه', 'Light follows the experience'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+              Text(l10n.livingLightTitle, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
               const SizedBox(height: 3),
-              Text(t('هماهنگی خودکار نور با حال‌وهوا و جلسه', 'Light adapts automatically to mood and session'), style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 10)),
+              Text(l10n.livingLightSubtitle, style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 10)),
             ])),
             Switch.adaptive(
               value: livingLightEnabled,
@@ -347,7 +347,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
         ]),
       ),
       const SizedBox(height: 24),
-      _heading(t('متن و راهنمای ساخت', 'STORY & PROMPT')),
+      _heading(l10n.promptTitle),
       const SizedBox(height: 8),
       TextField(
         controller: _promptController,
@@ -358,8 +358,8 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
         textAlign: fa ? TextAlign.right : TextAlign.left,
         decoration: InputDecoration(
           hintText: videoMode
-              ? t('فضای داستان، شخصیت‌ها، لحن روایت و اتفاق اصلی را توصیف کن...', 'Describe the story world, characters, narration tone and key event...')
-              : t('فضای صوتی دلخواهت را توصیف کن؛ آرام، عمیق، بارانی یا فضایی...', 'Describe your soundscape: calm, deep, rainy or cosmic...'),
+              ? l10n.storyPromptHint
+              : l10n.ambientPromptHint,
           alignLabelWithHint: true,
           filled: true,
           fillColor: NavayiColors.surface,
@@ -368,7 +368,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
         ),
       ),
       const SizedBox(height: 24),
-      _heading(t('مدت جلسه آرام‌سازی', 'SESSION DURATION')),
+      _heading(l10n.sessionDuration),
       Row(children: [
         Expanded(child: Slider(value: duration, min: 5, max: 30, divisions: 5, activeColor: NavayiColors.violet, onChanged: (v) => setState(() => duration = v))),
         SizedBox(width: 58, child: Text('${duration.round()} ${t('دقیقه', 'min')}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary))),
@@ -377,7 +377,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
       SizedBox(height: 54, child: FilledButton.icon(
         onPressed: _generating ? null : _generateExperience,
         icon: _generating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome),
-        label: Text(_generating ? t('در حال ساخت روی سرور امن…', 'Generating securely…') : t('تولید تجربه واقعی', 'Generate experience'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        label: Text(_generating ? l10n.generatingSecurely : l10n.generateExperience, style: const TextStyle(fontWeight: FontWeight.w700)),
         style: FilledButton.styleFrom(backgroundColor: NavayiColors.indigo, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
       )),
       const SizedBox(height: 10),
@@ -398,7 +398,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
             if (_audioPath != null) FilledButton.tonalIcon(
               onPressed: _playGenerated,
               icon: const Icon(Icons.play_arrow_rounded),
-              label: Text(t('پخش صدای تولیدشده', 'Play generated audio')),
+              label: Text(l10n.playGeneratedAudio),
             ) else Text(t('متن در کتابخانه ذخیره شد؛ سرویس صوتی ممکن است به کلید یا شناسه صدای معتبر نیاز داشته باشد.', 'Text is saved in your Library. Audio may require configured provider credentials and voice IDs.'), style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
           ]),
         ),
