@@ -151,7 +151,7 @@
   "playerControls": "COMMANDES DE L’EXPÉRIENCE",
   "playerVolume": "Volume",
   "playerLightSubtitle": "Activer ou désactiver l’ambiance visuelle",
-  "playerTimerActive": "Minuteur : {minutes} minutes",
+  "playerTimerActive": "Minuteur activé",
   "playerNoTimer": "Pas de minuteur",
   "playerSleepTimer": "Minuteur de sommeil",
   "playerAmbientLightOff": "La lumière ambiante est éteinte."

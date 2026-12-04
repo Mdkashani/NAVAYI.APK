@@ -151,7 +151,7 @@
   "playerControls": "EXPERIENCE CONTROLS",
   "playerVolume": "Volume",
   "playerLightSubtitle": "Toggle the ambient visual atmosphere",
-  "playerTimerActive": "Sleep timer: {minutes} minutes",
+  "playerTimerActive": "Sleep timer active",
   "playerNoTimer": "No timer",
   "playerSleepTimer": "Sleep timer",
   "playerAmbientLightOff": "Ambient light is off."

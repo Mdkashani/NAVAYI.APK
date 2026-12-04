@@ -151,7 +151,7 @@
   "playerControls": "کنترل‌های تجربه",
   "playerVolume": "شدت صدا",
   "playerLightSubtitle": "جلوه محیطی را روشن یا خاموش کن",
-  "playerTimerActive": "زمان‌سنج فعال: {minutes} دقیقه",
+  "playerTimerActive": "زمان‌سنج فعال است",
   "playerNoTimer": "بدون زمان‌سنج",
   "playerSleepTimer": "زمان‌سنج خواب",
   "playerAmbientLightOff": "نور محیطی خاموش است."

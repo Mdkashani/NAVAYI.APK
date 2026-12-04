@@ -151,7 +151,7 @@
   "playerControls": "ERLEBNISSTEUERUNG",
   "playerVolume": "Lautstärke",
   "playerLightSubtitle": "Visuelle Atmosphäre ein- oder ausschalten",
-  "playerTimerActive": "Schlaf-Timer: {minutes} Minuten",
+  "playerTimerActive": "Schlaf-Timer aktiv",
   "playerNoTimer": "Kein Timer",
   "playerSleepTimer": "Schlaf-Timer",
   "playerAmbientLightOff": "Umgebungslicht ist ausgeschaltet."

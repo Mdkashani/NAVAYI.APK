@@ -151,7 +151,7 @@
   "playerControls": "CONTROLES DE LA EXPERIENCIA",
   "playerVolume": "Volumen",
   "playerLightSubtitle": "Activar o desactivar el ambiente visual",
-  "playerTimerActive": "Temporizador: {minutes} minutos",
+  "playerTimerActive": "Temporizador activo",
   "playerNoTimer": "Sin temporizador",
   "playerSleepTimer": "Temporizador de sueño",
   "playerAmbientLightOff": "La luz ambiental está apagada."

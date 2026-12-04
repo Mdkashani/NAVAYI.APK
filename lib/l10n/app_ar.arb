@@ -151,7 +151,7 @@
   "playerControls": "عناصر التحكم بالتجربة",
   "playerVolume": "مستوى الصوت",
   "playerLightSubtitle": "تشغيل أو إيقاف الأجواء المرئية",
-  "playerTimerActive": "مؤقت النوم: {minutes} دقيقة",
+  "playerTimerActive": "مؤقت النوم نشط",
   "playerNoTimer": "بلا مؤقت",
   "playerSleepTimer": "مؤقت النوم",
   "playerAmbientLightOff": "الإضاءة المحيطية متوقفة."
