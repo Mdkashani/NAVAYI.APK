@@ -145,49 +145,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
       body: IndexedStack(
         index: _tab,
         children: [
-          _page(l10n.homeTitle, l10n.homeDescription, [
-            Text(
-              '${l10n.profile}: ${widget.userLabel}',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '${l10n.language}: ${widget.activeLanguage}',
-              style: const TextStyle(color: NavayiColors.textSecondary),
-            ),
-            const SizedBox(height: 22),
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => setState(() => _tab = 2),
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF34245E), Color(0xFF12404A), Color(0xFF11152D)],
-                    ),
-                  ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.auto_awesome, color: NavayiColors.warmGold, size: 30),
-                    const SizedBox(height: 12),
-                    Text(_isFa ? 'تجربه صوتی مخصوص امروزت' : 'A sound experience for today',
-                      style: Theme.of(context).textTheme.titleLarge),
-                    const SizedBox(height: 6),
-                    Text(_isFa ? 'حال، هدف، منظره صوتی و راوی را انتخاب کن.' : 'Choose your mood, soundscape and narrator.',
-                      style: const TextStyle(color: NavayiColors.textSecondary)),
-                    const SizedBox(height: 16),
-                    FilledButton.tonal(
-                      onPressed: () => setState(() => _tab = 2),
-                      child: Text(_isFa ? 'ورود به استودیوی نور زنده' : 'Open Living Light studio'),
-                    ),
-                  ]),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-          ]),
+          _homePage(l10n),
           NavayiExploreScreen(onUseTemplate: (prompt) => setState(() { _templatePrompt = prompt; _templateRevision++; _tab = 2; })),
           CreateStudioScreen(key: ValueKey(_templateRevision), initialPrompt: _templatePrompt),
           const NavayiLibraryScreen(),
@@ -301,6 +259,122 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
       )),
     );
   }
+
+  Widget _homePage(AppLocalizations l10n) => ListView(
+    padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
+    children: [
+      Container(
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF34245E), Color(0xFF172E4B), Color(0xFF10403F)],
+          ),
+          border: Border.all(color: NavayiColors.violet.withValues(alpha: .24)),
+          boxShadow: [BoxShadow(color: NavayiColors.indigo.withValues(alpha: .16),
+            blurRadius: 28, offset: const Offset(0, 12))],
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.circle, size: 8, color: NavayiColors.livingTeal),
+            const SizedBox(width: 8),
+            Text(_isFa ? 'جهان زنده نوائی' : 'THE LIVING NAVAYI UNIVERSE',
+              style: const TextStyle(fontSize: 9, letterSpacing: 1.5,
+                color: NavayiColors.warmGold, fontWeight: FontWeight.w800)),
+          ]),
+          const SizedBox(height: 20),
+          Text(l10n.homeTitle, style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700, height: 1.25)),
+          const SizedBox(height: 9),
+          Text(l10n.homeDescription, style: const TextStyle(
+            color: NavayiColors.textSecondary, height: 1.55, fontSize: 12)),
+          const SizedBox(height: 20),
+          Wrap(spacing: 10, runSpacing: 9, children: [
+            FilledButton.icon(
+              onPressed: () => setState(() => _tab = 2),
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(l10n.startSession),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => setState(() => _tab = 1),
+              icon: const Icon(Icons.explore_outlined),
+              label: Text(l10n.exploreExperiences),
+            ),
+          ]),
+        ]),
+      ),
+      const SizedBox(height: 22),
+      Text(_isFa ? 'فضای شخصی تو' : 'YOUR PERSONAL SPACE',
+        style: const TextStyle(fontSize: 10, letterSpacing: 1.4,
+          color: NavayiColors.violet, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 10),
+      Card(child: ListTile(
+        leading: const CircleAvatar(backgroundColor: NavayiColors.cosmicPurple,
+          child: Icon(Icons.person_outline_rounded, color: NavayiColors.violet)),
+        title: Text(widget.userLabel, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text('${l10n.language}: ${widget.activeLanguage}',
+          style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 11)),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: widget.onChangeLanguage,
+      )),
+      const SizedBox(height: 22),
+      Text(l10n.exploreExperiences, style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w700)),
+      const SizedBox(height: 10),
+      _homeFeature(
+        icon: Icons.wb_twilight_rounded,
+        title: l10n.livingLight,
+        subtitle: l10n.livingLightSubtitle,
+        accent: NavayiColors.livingTeal,
+        onTap: () => setState(() => _tab = 2),
+      ),
+      _homeFeature(
+        icon: Icons.record_voice_over_rounded,
+        title: l10n.voiceStudio,
+        subtitle: l10n.voiceStudioSubtitle,
+        accent: NavayiColors.violet,
+        onTap: () => setState(() => _tab = 5),
+      ),
+      _homeFeature(
+        icon: Icons.auto_awesome_rounded,
+        title: l10n.livingMemory,
+        subtitle: l10n.livingMemorySubtitle,
+        accent: NavayiColors.warmGold,
+        onTap: () => setState(() => _tab = 4),
+      ),
+      _homeFeature(
+        icon: Icons.library_music_outlined,
+        title: l10n.library,
+        subtitle: l10n.noSavedAudio,
+        accent: NavayiColors.livingTeal,
+        onTap: () => setState(() => _tab = 3),
+      ),
+    ],
+  );
+
+  Widget _homeFeature({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color accent,
+    required VoidCallback onTap,
+  }) => Card(
+    margin: const EdgeInsets.only(bottom: 9),
+    child: ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+      leading: Container(width: 42, height: 42,
+        decoration: BoxDecoration(color: accent.withValues(alpha: .12),
+          borderRadius: BorderRadius.circular(14)),
+        child: Icon(icon, color: accent)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
+      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+    ),
+  );
 
   Widget _page(String title, String subtitle, List<Widget> children) =>
       ListView(
