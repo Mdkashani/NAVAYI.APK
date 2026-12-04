@@ -69,3 +69,12 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - [x] Workflow run `47384564982` on the rebuild branch completed successfully.
 - [x] Flutter setup, dependency installation, localization generation, static analysis, and automated tests all completed with success.
 - [x] This confirms the tested commit passed CI; it does not certify live Supabase/TTS credentials, physical-device behavior, payment activation, or final release readiness.
+
+## Additional implementation update
+- 2026-12-04: Hardened `NavayiApp._rememberUser`: the in-flight synchronization guard is now released in `finally`, local persistence and remote synchronization failures are handled separately, and the locally saved user marker is updated only after local persistence succeeds.
+- 2026-12-04: Reused the cached SharedPreferences future in locale selection to avoid creating an independent preferences lookup.
+
+- [x] Reuse the cached SharedPreferences future when changing the selected language.
+- [x] Ensure user-profile synchronization always releases its in-flight guard, including local preference failures.
+- [x] Separate local session persistence from remote profile sync failures so temporary backend errors do not block navigation.
+- [ ] Verify the latest user-persistence hardening with a fresh CI run.
