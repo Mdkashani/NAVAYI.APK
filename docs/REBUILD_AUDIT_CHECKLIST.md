@@ -111,3 +111,37 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 
 - [x] Latest rebuild-branch CI run `47391706983` completed successfully on commit `354d4514fe703bd06d67df2088b8373e2a3b7417`: Flutter setup, dependency installation, localization generation, static analysis, and all automated tests passed.
 - [ ] Release APK build run `47391492232` is still running its APK compilation step; artifact upload is intentionally skipped on the rebuild branch to avoid the exhausted Actions storage quota.
+
+
+## Ordered execution batch 1 — 2026-12-04
+
+### 1. Repository and CI baseline
+- [x] Confirmed working branch head: `2a43f077eab42f36e6f5e9209356479f5ac75edc`.
+- [x] Confirmed latest Flutter CI run `47392965437` on that exact head completed successfully: project structure, Flutter setup, dependency installation, localization generation, static analysis, and tests all passed.
+- [ ] Release APK build on this exact head and physical-device installation remain unverified.
+
+### 2. Intro music sequence source audit
+- [x] Confirmed the intro controller uses the original bundled asset and fixed volume 0.65.
+- [x] Confirmed the completion handler is designed to start exactly two plays and stop after the second natural completion.
+- [x] Confirmed automated tests cover two plays, fixed volume, lifecycle resume, in-flight stop, and repeated stop.
+- [ ] Physical-device verification of actual completion events and timing remains open.
+
+### 3. Audio lifecycle source audit
+- [x] Confirmed app lifecycle callbacks pause/resume the intro controller.
+- [x] Confirmed the Workspace stops intro audio after its first post-frame callback.
+- [ ] Verify on-device behavior across background/foreground transitions, incoming calls, screen lock, and slow startup.
+- [ ] Review completion-event races during lifecycle transitions before declaring this closed.
+
+### 4. Player and Living Light source audit
+- [x] Confirmed immersive player loads saved Library content through the content service rather than using the intro track.
+- [ ] Current Living Light remains a simple playback-driven pulse, not audio-spectrum-reactive visualization.
+- [ ] Current player UI exposes a single-player volume control; independent narrator/music/ambient channels and a real mixer are not implemented.
+- [ ] Current ambient playback is not yet a multi-layer dynamic soundscape.
+
+### 7. VoiceStudio.sh provider evaluation
+- [x] Reviewed official VoiceStudio documentation on 2026-12-04.
+- [x] Confirmed the local API is OpenAI-compatible and listens on the user's own machine (default port 3900).
+- [x] Confirmed the Cloud API is early access and the public API is not generally released; public terms state Cloud API keys and public API use are not available in the current public release.
+- [ ] Do not integrate VoiceStudio as NAVAYI's production cloud TTS provider unless a supported hosted endpoint and API credential become available, or a separately managed server is provisioned.
+- [ ] If self-hosted later, verify hardware capacity, uptime, security, model/voice licenses, and AGPL-3.0 obligations before commercial deployment.
+- Decision: retain VoiceStudio as a candidate for self-hosted voice generation and offline content production; do not make NAVAYI's Android app depend on a developer's localhost API.
