@@ -165,5 +165,6 @@
   "audioProviderNote": "Text is saved in your Library. Audio generation requires configured provider credentials and voice IDs.",
   "experienceSuffix": "experience",
   "generationFailed": "Generation failed",
-  "playerRestart": "Restart playback"
+  "playerRestart": "Restart playback",
+  "retry": "Retry"
 }
