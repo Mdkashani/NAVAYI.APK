@@ -99,5 +99,12 @@
   "mixerDisclaimer": "Ces curseurs définissent le poids des couches dans le prompt ; ils ne mixent pas des pistes séparées en direct.",
   "ambientLoopDisclaimer": "Le fournisseur génère actuellement 30 secondes d’ambiance ; NAVAYI les répète jusqu’à la fin du minuteur.",
   "livingLightPlayback": "La lumière suit la lecture et l’ambiance choisie.",
-  "livingLightPitchNotice": "L’analyse en direct de la hauteur et du spectre n’est pas disponible ; l’effet réagit à la lecture et à l’ambiance."
+  "livingLightPitchNotice": "L’analyse en direct de la hauteur et du spectre n’est pas disponible ; l’effet réagit à la lecture et à l’ambiance.",
+  "voiceNarratorIdentity": "Identité du narrateur",
+  "voiceNarrationStyle": "Style de narration",
+  "voicePreviewTitle": "Aperçu de la voix",
+  "voicePreviewDesc": "Générez un véritable échantillon avec la voix, la langue et le ton choisis.",
+  "voicePreviewButton": "Lire un aperçu de la voix",
+  "voicePreviewLoading": "Génération de l’aperçu…",
+  "voicePreviewFailed": "L’aperçu vocal n’a pas pu être généré."
 }

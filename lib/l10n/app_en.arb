@@ -99,5 +99,12 @@
   "mixerDisclaimer": "These sliders set layer emphasis in the generation prompt; they do not mix separate audio tracks live.",
   "ambientLoopDisclaimer": "The provider currently generates a 30-second ambience file. NAVAYI loops it until the selected session timer ends.",
   "livingLightPlayback": "Light follows playback and the selected atmosphere.",
-  "livingLightPitchNotice": "Live pitch and audio-spectrum analysis are not available in this build. The current effect reacts to playback state and mood."
+  "livingLightPitchNotice": "Live pitch and audio-spectrum analysis are not available in this build. The current effect reacts to playback state and mood.",
+  "voiceNarratorIdentity": "Narrator identity",
+  "voiceNarrationStyle": "Narration style",
+  "voicePreviewTitle": "Narrator voice preview",
+  "voicePreviewDesc": "Generate a real sample using the selected narrator, language and tone.",
+  "voicePreviewButton": "Play narrator preview",
+  "voicePreviewLoading": "Generating preview…",
+  "voicePreviewFailed": "Voice preview could not be generated."
 }
