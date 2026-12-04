@@ -1,0 +1,53 @@
+# NAVAYI Rebuild Audit & Checklist
+
+Baseline branch: `main`
+Baseline commit: `37cc7e1932571db8582c77afcbffabf6969cb73a`
+Working branch: `rebuild/clean-architecture`
+Backup branch: `backup/pre-rebuild-2026-12-04`
+
+## Verified working baseline
+- [x] Flutter CI completed successfully on baseline commit.
+- [x] Flutter analyze and automated tests completed successfully on baseline commit.
+- [x] Release APK build step completed successfully on baseline commit.
+- [ ] APK artifact upload: blocked by GitHub Actions artifact storage quota; this is not an APK compilation failure.
+- [x] Existing intro-audio controller and automated tests are present.
+- [x] Localization source files and generated-localization workflow are present.
+- [x] Supabase Edge Function source is present; live production configuration is not verified here.
+
+## Confirmed incomplete / requires implementation or live verification
+- [ ] Living Light: replace simple pulse behavior with real audio-reactive analysis.
+- [ ] Mixer: implement actual audio routing/mixing; current controls are prompt weights, not a sound mixer.
+- [ ] Ambient soundscape: replace short static loop with a real layered/dynamic soundscape.
+- [ ] Cinematic UI and motion: complete visual redesign and verify on-device.
+- [ ] Localization: audit every visible screen and RTL/LTR behavior across all 12 active locales.
+- [ ] Payments: verify subscription state machine and provider integration; PayPal remains disabled and crypto activation is not proven live.
+- [ ] Backend security: audit Supabase RLS, Storage policies, quotas, secrets, and Edge Function authorization.
+- [ ] TTS: configure provider secrets securely and run real end-to-end voice tests.
+- [ ] App icon / calligraphic logo: integrate the approved original artwork without altering the calligraphy.
+- [ ] Device QA: verify login, onboarding, audio lifecycle, navigation, persistence, accessibility, and release APK on a physical Android device.
+
+## Repository size audit
+- Baseline tree: 82 tracked files, approximately 1,149,110 bytes of file content.
+- Largest tracked file: original intro MP3 at approximately 579,476 bytes.
+- No build/, .dart_tool/, APK, AAB, or generated Android build output was found in the tracked tree snapshot.
+- The source repository is already small; deleting source assets or locale fallback files would save little and risks breaking functionality.
+- GitHub Actions artifacts are separate from Git repository size and are the known storage-quota pressure point.
+
+## Cleanup policy
+- [x] Add ignore rules for local build output, APK/AAB files, Android local properties, keystores, and environment files.
+- [ ] Remove only verified unused files after reference search and test confirmation.
+- [ ] Reduce duplicate workflow triggers and retain only necessary build artifacts.
+- [ ] Delete obsolete GitHub Actions artifacts after confirming the supported deletion path and preserving the latest known-good release artifact.
+- [ ] Re-run CI and Release APK build after each cleanup batch.
+
+## Files deliberately preserved
+- Original intro music asset.
+- Locale fallback files (including `app_es.arb` and `app_zh.arb`).
+- Existing audio controller and its tests.
+- Existing Supabase function and setup/security documentation.
+- Existing workflow and test coverage until replacement is verified.
+
+## Change log
+- 2026-12-04: Created isolated rebuild branch from the verified baseline.
+- 2026-12-04: Hardened `.gitignore` against generated build outputs and accidental secret/keystore commits.
+- No application source files or user assets have been deleted in this audit pass.
