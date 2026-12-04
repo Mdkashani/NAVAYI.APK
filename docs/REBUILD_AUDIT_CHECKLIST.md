@@ -108,3 +108,6 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - [ ] Verify playback against a real generated audio item and live Storage permissions.
 
 - [x] Add the localized `playerNoSavedAudio` message to all 12 active locales and both Spanish/Chinese fallback ARB files.
+
+- [x] Latest rebuild-branch CI run `47391706983` completed successfully on commit `354d4514fe703bd06d67df2088b8373e2a3b7417`: Flutter setup, dependency installation, localization generation, static analysis, and all automated tests passed.
+- [ ] Release APK build run `47391492232` is still running its APK compilation step; artifact upload is intentionally skipped on the rebuild branch to avoid the exhausted Actions storage quota.
