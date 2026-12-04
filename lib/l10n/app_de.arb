@@ -141,5 +141,18 @@
   "exploreReflection": "Reflexion",
   "exploreReflectionDesc": "Sanfte Impulse zur persönlichen Reflexion.",
   "exploreMidnightCoast": "Mitternachtsküste",
-  "exploreMidnightCoastDesc": "Langsame Wellen und eine stille Küste bei Nacht."
+  "exploreMidnightCoastDesc": "Langsame Wellen und eine stille Küste bei Nacht.",
+  "playerTitle": "Immersiver Player",
+  "playerAssetMissing": "Die ausgewählte Audiodatei ist in dieser App-Version nicht enthalten.",
+  "playerPlaybackFailed": "Die Audiodatei konnte nicht abgespielt werden.",
+  "playerTimerPaused": "Der Schlaf-Timer hat die Wiedergabe pausiert.",
+  "playerSoundscape": "NAVAYI-Klangwelt",
+  "playerPersonalSpace": "Dein persönlicher Klangraum",
+  "playerControls": "ERLEBNISSTEUERUNG",
+  "playerVolume": "Lautstärke",
+  "playerLightSubtitle": "Visuelle Atmosphäre ein- oder ausschalten",
+  "playerTimerActive": "Schlaf-Timer: {minutes} Minuten",
+  "playerNoTimer": "Kein Timer",
+  "playerSleepTimer": "Schlaf-Timer",
+  "playerAmbientLightOff": "Umgebungslicht ist ausgeschaltet."
 }

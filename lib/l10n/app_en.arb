@@ -141,5 +141,18 @@
   "exploreReflection": "Reflection",
   "exploreReflectionDesc": "Gentle prompts for personal reflection.",
   "exploreMidnightCoast": "Midnight coast",
-  "exploreMidnightCoastDesc": "Slow waves and a quiet midnight shoreline."
+  "exploreMidnightCoastDesc": "Slow waves and a quiet midnight shoreline.",
+  "playerTitle": "Immersive player",
+  "playerAssetMissing": "The selected audio file is not bundled in this app build.",
+  "playerPlaybackFailed": "Could not play the audio file.",
+  "playerTimerPaused": "Sleep timer paused playback.",
+  "playerSoundscape": "NAVAYI soundscape",
+  "playerPersonalSpace": "Your personal sound space",
+  "playerControls": "EXPERIENCE CONTROLS",
+  "playerVolume": "Volume",
+  "playerLightSubtitle": "Toggle the ambient visual atmosphere",
+  "playerTimerActive": "Sleep timer: {minutes} minutes",
+  "playerNoTimer": "No timer",
+  "playerSleepTimer": "Sleep timer",
+  "playerAmbientLightOff": "Ambient light is off."
 }

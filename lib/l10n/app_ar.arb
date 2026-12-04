@@ -141,5 +141,18 @@
   "exploreReflection": "التأمل",
   "exploreReflectionDesc": "أسئلة هادئة للتأمل في تجارب اليوم.",
   "exploreMidnightCoast": "ساحل منتصف الليل",
-  "exploreMidnightCoastDesc": "أمواج بطيئة ونسيم على شاطئ هادئ ليلاً."
+  "exploreMidnightCoastDesc": "أمواج بطيئة ونسيم على شاطئ هادئ ليلاً.",
+  "playerTitle": "المشغل الغامر",
+  "playerAssetMissing": "ملف الصوت المحدد غير مضمن في هذا الإصدار من التطبيق.",
+  "playerPlaybackFailed": "تعذر تشغيل الملف الصوتي.",
+  "playerTimerPaused": "أوقف مؤقت النوم التشغيل.",
+  "playerSoundscape": "المشهد الصوتي من NAVAYI",
+  "playerPersonalSpace": "مساحتك الصوتية الشخصية",
+  "playerControls": "عناصر التحكم بالتجربة",
+  "playerVolume": "مستوى الصوت",
+  "playerLightSubtitle": "تشغيل أو إيقاف الأجواء المرئية",
+  "playerTimerActive": "مؤقت النوم: {minutes} دقيقة",
+  "playerNoTimer": "بلا مؤقت",
+  "playerSleepTimer": "مؤقت النوم",
+  "playerAmbientLightOff": "الإضاءة المحيطية متوقفة."
 }

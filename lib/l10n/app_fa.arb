@@ -141,5 +141,18 @@
   "exploreReflection": "تأمل و خودشناسی",
   "exploreReflectionDesc": "پرسش‌های آرام برای مرور تجربه‌های روز.",
   "exploreMidnightCoast": "ساحل نیمه‌شب",
-  "exploreMidnightCoastDesc": "موج‌های آهسته، نسیم و فضای ساحلی شبانه."
+  "exploreMidnightCoastDesc": "موج‌های آهسته، نسیم و فضای ساحلی شبانه.",
+  "playerTitle": "پخش غوطه‌ور",
+  "playerAssetMissing": "فایل صوتی انتخاب‌شده در این نسخه برنامه قرار نگرفته است.",
+  "playerPlaybackFailed": "پخش فایل صوتی ممکن نشد.",
+  "playerTimerPaused": "زمان‌سنج خواب پخش را متوقف کرد.",
+  "playerSoundscape": "آهنگ نوائی",
+  "playerPersonalSpace": "فضای صوتی شخصی تو",
+  "playerControls": "کنترل‌های تجربه",
+  "playerVolume": "شدت صدا",
+  "playerLightSubtitle": "جلوه محیطی را روشن یا خاموش کن",
+  "playerTimerActive": "زمان‌سنج فعال: {minutes} دقیقه",
+  "playerNoTimer": "بدون زمان‌سنج",
+  "playerSleepTimer": "زمان‌سنج خواب",
+  "playerAmbientLightOff": "نور محیطی خاموش است."
 }

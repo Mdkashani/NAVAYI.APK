@@ -141,5 +141,18 @@
   "exploreReflection": "Réflexion",
   "exploreReflectionDesc": "Des pistes douces pour réfléchir à ses expériences.",
   "exploreMidnightCoast": "Côte à minuit",
-  "exploreMidnightCoastDesc": "Des vagues lentes et un rivage paisible à minuit."
+  "exploreMidnightCoastDesc": "Des vagues lentes et un rivage paisible à minuit.",
+  "playerTitle": "Lecteur immersif",
+  "playerAssetMissing": "Le fichier audio sélectionné n’est pas inclus dans cette version de l’application.",
+  "playerPlaybackFailed": "Impossible de lire le fichier audio.",
+  "playerTimerPaused": "Le minuteur de sommeil a mis la lecture en pause.",
+  "playerSoundscape": "Paysage sonore NAVAYI",
+  "playerPersonalSpace": "Votre espace sonore personnel",
+  "playerControls": "COMMANDES DE L’EXPÉRIENCE",
+  "playerVolume": "Volume",
+  "playerLightSubtitle": "Activer ou désactiver l’ambiance visuelle",
+  "playerTimerActive": "Minuteur : {minutes} minutes",
+  "playerNoTimer": "Pas de minuteur",
+  "playerSleepTimer": "Minuteur de sommeil",
+  "playerAmbientLightOff": "La lumière ambiante est éteinte."
 }
