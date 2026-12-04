@@ -165,5 +165,6 @@
   "audioProviderNote": "텍스트가 라이브러리에 저장되었습니다. 오디오 생성에는 제공업체 자격 증명과 음성 ID 설정이 필요합니다.",
   "experienceSuffix": "경험",
   "generationFailed": "생성 실패",
-  "playerRestart": "재생 다시 시작"
+  "playerRestart": "재생 다시 시작",
+  "retry": "다시 시도"
 }

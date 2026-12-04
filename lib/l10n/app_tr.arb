@@ -165,5 +165,6 @@
   "audioProviderNote": "O texto está salvo na sua biblioteca. A geração de áudio exige credenciais do provedor e IDs de voz configurados.",
   "experienceSuffix": "experiência",
   "generationFailed": "Falha na geração",
-  "playerRestart": "Reiniciar reprodução"
+  "playerRestart": "Reiniciar reprodução",
+  "retry": "Tentar novamente"
 }

@@ -165,5 +165,6 @@
   "audioProviderNote": "El texto está guardado en tu biblioteca. Para generar audio se requieren credenciales del proveedor e identificadores de voz configurados.",
   "experienceSuffix": "experiencia",
   "generationFailed": "Error al generar",
-  "playerRestart": "Reiniciar reproducción"
+  "playerRestart": "Reiniciar reproducción",
+  "retry": "Reintentar"
 }
