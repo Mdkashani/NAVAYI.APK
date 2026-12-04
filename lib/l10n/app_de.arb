@@ -85,5 +85,19 @@
   "authInvalidCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
   "authAlreadyRegistered": "Diese E-Mail ist bereits registriert. Melde dich stattdessen an.",
   "authPasswordMin": "Das Passwort muss mindestens 6 Zeichen lang sein.",
-  "authGoogleDisabled": "Google-Anmeldung ist in den Servereinstellungen noch nicht aktiviert."
+  "authGoogleDisabled": "Google-Anmeldung ist in den Servereinstellungen noch nicht aktiviert.",
+  "exploreEyebrow": "ERLEBNISSE ENTDECKEN",
+  "exploreHeadline": "Beginne mit einem Gefühl",
+  "exploreIntro": "Wähle einen Ausgangspunkt und passe ihn im Kreativstudio an.",
+  "exploreUseTemplate": "Vorlage verwenden",
+  "libraryLoadError": "Bibliothek konnte nicht geladen werden.",
+  "libraryEmpty": "Deine Bibliothek ist leer. Erstelle ein Erlebnis, um es hier zu speichern.",
+  "librarySavedContent": "Gespeicherte Inhalte",
+  "libraryPlay": "Abspielen",
+  "libraryRemove": "Aus Bibliothek entfernen",
+  "mixerLabel": "GEWICHTUNG DER GENERIERUNGSEBENEN",
+  "mixerDisclaimer": "Diese Regler gewichten nur Ebenen im Generierungs-Prompt; sie mischen keine separaten Audiospuren live.",
+  "ambientLoopDisclaimer": "Der Anbieter erzeugt derzeit 30 Sekunden Atmosphäre; NAVAYI wiederholt sie bis zum Ende des Sitzungstimers.",
+  "livingLightPlayback": "Das Licht folgt der Wiedergabe und der gewählten Atmosphäre.",
+  "livingLightPitchNotice": "Live-Tonhöhen- und Spektrumanalyse sind nicht verfügbar; der Effekt reagiert auf Wiedergabe und Stimmung."
 }

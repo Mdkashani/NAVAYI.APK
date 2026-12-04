@@ -85,5 +85,19 @@
   "authInvalidCredentials": "Email or password is incorrect.",
   "authAlreadyRegistered": "This email is already registered. Sign in instead.",
   "authPasswordMin": "Password must be at least 6 characters.",
-  "authGoogleDisabled": "Google sign-in is not enabled in the server settings yet."
+  "authGoogleDisabled": "Google sign-in is not enabled in the server settings yet.",
+  "exploreEyebrow": "EXPERIENCE DISCOVERY",
+  "exploreHeadline": "Start with a feeling",
+  "exploreIntro": "Choose a starting point, then shape it in the Creative Studio.",
+  "exploreUseTemplate": "Use template",
+  "libraryLoadError": "Could not load your library.",
+  "libraryEmpty": "Your library is empty. Generate an experience to save it here.",
+  "librarySavedContent": "Saved content",
+  "libraryPlay": "Play",
+  "libraryRemove": "Remove from library",
+  "mixerLabel": "GENERATION LAYER EMPHASIS",
+  "mixerDisclaimer": "These sliders set layer emphasis in the generation prompt; they do not mix separate audio tracks live.",
+  "ambientLoopDisclaimer": "The provider currently generates a 30-second ambience file. NAVAYI loops it until the selected session timer ends.",
+  "livingLightPlayback": "Light follows playback and the selected atmosphere.",
+  "livingLightPitchNotice": "Live pitch and audio-spectrum analysis are not available in this build. The current effect reacts to playback state and mood."
 }
