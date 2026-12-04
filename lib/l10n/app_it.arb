@@ -129,5 +129,17 @@
   "sessionDuration": "OTURUM SÜRESİ",
   "generateExperience": "Deneyim oluştur",
   "generatingSecurely": "Güvenli şekilde oluşturuluyor…",
-  "playGeneratedAudio": "Oluşturulan sesi oynat"
+  "playGeneratedAudio": "Oluşturulan sesi oynat",
+  "exploreDeepSleep": "Derin uyku",
+  "exploreDeepSleepDesc": "Uyku öncesi yavaş ve sakin bir rahatlama.",
+  "exploreClearFocus": "Net odak",
+  "exploreClearFocusDesc": "Odaklanmış çalışma için sade bir ses ortamı.",
+  "exploreAutumnRain": "Sonbahar yağmuru",
+  "exploreAutumnRainDesc": "Pencereye vuran yumuşak yağmur, sıcak ve sakin.",
+  "exploreReleaseDay": "Günün yükünü bırak",
+  "exploreReleaseDayDesc": "Yoğun bir günün ardından sakin bir geçiş.",
+  "exploreReflection": "Derin düşünme",
+  "exploreReflectionDesc": "Günü değerlendirmek için sakin sorular.",
+  "exploreMidnightCoast": "Gece yarısı kıyısı",
+  "exploreMidnightCoastDesc": "Yavaş dalgalar ve gece yarısı sessiz bir kıyı."
 }

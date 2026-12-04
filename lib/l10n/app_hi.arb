@@ -129,5 +129,17 @@
   "sessionDuration": "세션 시간",
   "generateExperience": "경험 생성",
   "generatingSecurely": "안전하게 생성 중…",
-  "playGeneratedAudio": "생성된 오디오 재생"
+  "playGeneratedAudio": "생성된 오디오 재생",
+  "exploreDeepSleep": "깊은 수면",
+  "exploreDeepSleepDesc": "잠들기 전 차분하게 긴장을 푸는 시간입니다.",
+  "exploreClearFocus": "명확한 집중",
+  "exploreClearFocusDesc": "집중 작업을 위한 미니멀한 사운드스케이프입니다.",
+  "exploreAutumnRain": "가을비",
+  "exploreAutumnRainDesc": "창문에 부드럽게 내리는 비가 아늑하고 차분한 분위기를 만듭니다.",
+  "exploreReleaseDay": "하루 내려놓기",
+  "exploreReleaseDayDesc": "바쁜 하루를 차분하게 마무리하는 전환입니다.",
+  "exploreReflection": "성찰",
+  "exploreReflectionDesc": "하루의 경험을 돌아보는 부드러운 질문입니다.",
+  "exploreMidnightCoast": "한밤의 해안",
+  "exploreMidnightCoastDesc": "느린 파도와 고요한 한밤의 해변입니다."
 }

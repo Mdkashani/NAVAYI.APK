@@ -129,5 +129,17 @@
   "sessionDuration": "सत्र की अवधि",
   "generateExperience": "अनुभव बनाएँ",
   "generatingSecurely": "सुरक्षित रूप से बनाया जा रहा है…",
-  "playGeneratedAudio": "जनरेट किया गया ऑडियो चलाएँ"
+  "playGeneratedAudio": "जनरेट किया गया ऑडियो चलाएँ",
+  "exploreDeepSleep": "गहरी नींद",
+  "exploreDeepSleepDesc": "सोने से पहले शांत और धीमी विश्रांति।",
+  "exploreClearFocus": "स्पष्ट एकाग्रता",
+  "exploreClearFocusDesc": "एकाग्रता से काम करने के लिए न्यूनतम ध्वनि वातावरण।",
+  "exploreAutumnRain": "पतझड़ की बारिश",
+  "exploreAutumnRainDesc": "खिड़की पर हल्की बारिश, आत्मीय और शांत वातावरण।",
+  "exploreReleaseDay": "दिन का बोझ छोड़ें",
+  "exploreReleaseDayDesc": "कठिन दिन के बाद शांत मन से आगे बढ़ने का समय।",
+  "exploreReflection": "मनन",
+  "exploreReflectionDesc": "दिन के अनुभवों पर विचार करने के लिए सहज प्रश्न।",
+  "exploreMidnightCoast": "आधी रात का समुद्र तट",
+  "exploreMidnightCoastDesc": "धीमी लहरें और आधी रात का शांत समुद्र तट।"
 }
