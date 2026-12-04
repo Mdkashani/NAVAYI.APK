@@ -202,7 +202,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
       const SizedBox(height: 12),
       GridView.builder(
         shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: moods.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: MediaQuery.sizeOf(context).width >= 700 ? 3 : MediaQuery.sizeOf(context).width < 380 ? 1 : 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.22),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: MediaQuery.sizeOf(context).width >= 700 ? 3 : MediaQuery.sizeOf(context).width < 380 ? 1 : 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.22),
         itemBuilder: (context, i) {
           final m = moods[i]; final selected = mood == i;
           return InkWell(
