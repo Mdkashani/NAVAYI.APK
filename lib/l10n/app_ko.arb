@@ -141,5 +141,18 @@
   "exploreReflection": "Riflessione",
   "exploreReflectionDesc": "Spunti delicati per riflettere sulla giornata.",
   "exploreMidnightCoast": "Costa di mezzanotte",
-  "exploreMidnightCoastDesc": "Onde lente e una costa silenziosa a mezzanotte."
+  "exploreMidnightCoastDesc": "Onde lente e una costa silenziosa a mezzanotte.",
+  "playerTitle": "Lettore immersivo",
+  "playerAssetMissing": "Il file audio selezionato non è incluso in questa versione dell'app.",
+  "playerPlaybackFailed": "Impossibile riprodurre il file audio.",
+  "playerTimerPaused": "Il timer sonno ha messo in pausa la riproduzione.",
+  "playerSoundscape": "Paesaggio sonoro NAVAYI",
+  "playerPersonalSpace": "Il tuo spazio sonoro personale",
+  "playerControls": "CONTROLLI DELL'ESPERIENZA",
+  "playerVolume": "Volume",
+  "playerLightSubtitle": "Attiva o disattiva l'atmosfera visiva",
+  "playerTimerActive": "Timer sonno: {minutes} minuti",
+  "playerNoTimer": "Nessun timer",
+  "playerSleepTimer": "Timer sonno",
+  "playerAmbientLightOff": "La luce ambientale è spenta."
 }

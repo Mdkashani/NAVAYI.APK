@@ -141,5 +141,18 @@
   "exploreReflection": "मनन",
   "exploreReflectionDesc": "दिन के अनुभवों पर विचार करने के लिए सहज प्रश्न।",
   "exploreMidnightCoast": "आधी रात का समुद्र तट",
-  "exploreMidnightCoastDesc": "धीमी लहरें और आधी रात का शांत समुद्र तट।"
+  "exploreMidnightCoastDesc": "धीमी लहरें और आधी रात का शांत समुद्र तट।",
+  "playerTitle": "몰입형 플레이어",
+  "playerAssetMissing": "चुनी गई ऑडियो फ़ाइल इस ऐप बिल्ड में शामिल नहीं है।",
+  "playerPlaybackFailed": "ऑडियो फ़ाइल नहीं चल सकी।",
+  "playerTimerPaused": "स्लीप टाइमर ने प्लेबैक रोक दिया।",
+  "playerSoundscape": "NAVAYI ध्वनि परिवेश",
+  "playerPersonalSpace": "आपका निजी ध्वनि स्थान",
+  "playerControls": "경험 제어",
+  "playerVolume": "आवाज़",
+  "playerLightSubtitle": "दृश्य माहौल चालू या बंद करें",
+  "playerTimerActive": "स्लीप टाइमर: {minutes} मिनट",
+  "playerNoTimer": "कोई टाइमर नहीं",
+  "playerSleepTimer": "स्लीप टाइमर",
+  "playerAmbientLightOff": "परिवेशी रोशनी बंद है।"
 }

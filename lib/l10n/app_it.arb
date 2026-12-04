@@ -141,5 +141,18 @@
   "exploreReflection": "Derin düşünme",
   "exploreReflectionDesc": "Günü değerlendirmek için sakin sorular.",
   "exploreMidnightCoast": "Gece yarısı kıyısı",
-  "exploreMidnightCoastDesc": "Yavaş dalgalar ve gece yarısı sessiz bir kıyı."
+  "exploreMidnightCoastDesc": "Yavaş dalgalar ve gece yarısı sessiz bir kıyı.",
+  "playerTitle": "Sürükleyici oynatıcı",
+  "playerAssetMissing": "Seçilen ses dosyası bu uygulama sürümüne eklenmemiş.",
+  "playerPlaybackFailed": "Ses dosyası oynatılamadı.",
+  "playerTimerPaused": "Uyku zamanlayıcısı oynatmayı duraklattı.",
+  "playerSoundscape": "NAVAYI ses ortamı",
+  "playerPersonalSpace": "Kişisel ses alanın",
+  "playerControls": "DENEYİM KONTROLLERİ",
+  "playerVolume": "Ses düzeyi",
+  "playerLightSubtitle": "Görsel atmosferi aç veya kapat",
+  "playerTimerActive": "Uyku zamanlayıcısı: {minutes} dakika",
+  "playerNoTimer": "Zamanlayıcı yok",
+  "playerSleepTimer": "Uyku zamanlayıcısı",
+  "playerAmbientLightOff": "Ortam ışığı kapalı."
 }

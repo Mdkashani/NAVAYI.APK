@@ -141,5 +141,18 @@
   "exploreReflection": "Reflexão",
   "exploreReflectionDesc": "Perguntas suaves para refletir sobre o dia.",
   "exploreMidnightCoast": "Costa da meia-noite",
-  "exploreMidnightCoastDesc": "Ondas lentas e uma costa tranquila à meia-noite."
+  "exploreMidnightCoastDesc": "Ondas lentas e uma costa tranquila à meia-noite.",
+  "playerTitle": "Reprodutor imersivo",
+  "playerAssetMissing": "O arquivo de áudio selecionado não está incluído nesta versão do aplicativo.",
+  "playerPlaybackFailed": "Não foi possível reproduzir o arquivo de áudio.",
+  "playerTimerPaused": "O temporizador de sono pausou a reprodução.",
+  "playerSoundscape": "Paisagem sonora NAVAYI",
+  "playerPersonalSpace": "Seu espaço sonoro pessoal",
+  "playerControls": "CONTROLES DA EXPERIÊNCIA",
+  "playerVolume": "Volume",
+  "playerLightSubtitle": "Ativar ou desativar o ambiente visual",
+  "playerTimerActive": "Temporizador: {minutes} minutos",
+  "playerNoTimer": "Sem temporizador",
+  "playerSleepTimer": "Temporizador de sono",
+  "playerAmbientLightOff": "A luz ambiente está desligada."
 }

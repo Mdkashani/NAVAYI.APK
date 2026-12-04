@@ -141,5 +141,18 @@
   "exploreReflection": "성찰",
   "exploreReflectionDesc": "하루의 경험을 돌아보는 부드러운 질문입니다.",
   "exploreMidnightCoast": "한밤의 해안",
-  "exploreMidnightCoastDesc": "느린 파도와 고요한 한밤의 해변입니다."
+  "exploreMidnightCoastDesc": "느린 파도와 고요한 한밤의 해변입니다.",
+  "playerTitle": "몰입형 플레이어",
+  "playerAssetMissing": "선택한 오디오 파일이 이 앱 빌드에 포함되어 있지 않습니다.",
+  "playerPlaybackFailed": "오디오 파일을 재생할 수 없습니다.",
+  "playerTimerPaused": "수면 타이머가 재생을 일시 정지했습니다.",
+  "playerSoundscape": "NAVAYI 사운드스케이프",
+  "playerPersonalSpace": "나만의 사운드 공간",
+  "playerControls": "경험 제어",
+  "playerVolume": "볼륨",
+  "playerLightSubtitle": "시각적 분위기 켜기 또는 끄기",
+  "playerTimerActive": "수면 타이머: {minutes}분",
+  "playerNoTimer": "타이머 없음",
+  "playerSleepTimer": "수면 타이머",
+  "playerAmbientLightOff": "주변 조명이 꺼져 있습니다."
 }
