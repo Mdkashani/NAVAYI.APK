@@ -78,6 +78,25 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
     (fa: 'موج دریا', en: 'Ocean', icon: Icons.waves),
   ];
 
+  String _experienceTitle(String faMood, String enMood) {
+    final locale = Localizations.localeOf(context).languageCode;
+    final moodName = t(faMood, enMood);
+    return switch (locale) {
+      'fa' => 'تجربه $moodName',
+      'ar' => 'تجربة $moodName',
+      'de' => 'Erlebnis: $moodName',
+      'fr' => 'Expérience : $moodName',
+      'es' => 'Experiencia: $moodName',
+      'pt' => 'Experiência: $moodName',
+      'tr' => '$moodName deneyimi',
+      'it' => 'Esperienza: $moodName',
+      'ko' => '$moodName 경험',
+      'hi' => '$moodName अनुभव',
+      'zh' => '$moodName体验',
+      _ => '$moodName experience',
+    };
+  }
+
   @override
   void initState() {
     super.initState();
@@ -423,7 +442,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
       final selectedMood = moods[mood];
       final selectedSounds = sounds.map((i) => '${soundOptions[i].en} at ${((soundVolumes[i] ?? .5) * 100).round()} percent').toList();
       final generated = await NavayiContentService.generateExperience(
-        title: t('تجربه ${selectedMood.fa}', '${selectedMood.en} experience'),
+        title: _experienceTitle(selectedMood.fa, selectedMood.en),
         contentType: videoMode ? 'story' : 'ambient',
         locale: locale,
         prompt: _promptController.text.trim(),
