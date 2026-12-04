@@ -45,7 +45,6 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   bool _previewLoading = false;
   String? _previewError;
 
-  bool get _isFa => Localizations.localeOf(context).languageCode == 'fa';
   String _localizedNarrator(String value, String language) {
     const labels = <String, List<String>>{
       'زن میانسال': ['Middle-aged woman','زن میانسال','امرأة في منتصف العمر','Frau mittleren Alters','Femme d’âge moyen','Mujer de mediana edad','Mulher de meia-idade','Orta yaşlı kadın','Donna di mezza età','중년 여성','मध्यम आयु की महिला','中年女性'],
