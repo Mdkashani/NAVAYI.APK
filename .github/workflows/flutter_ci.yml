@@ -19,6 +19,8 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Generate localizations
+        run: flutter gen-l10n
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test
