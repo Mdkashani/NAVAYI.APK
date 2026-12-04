@@ -12,8 +12,9 @@ class ImmersivePlayerScreen extends StatefulWidget {
   State<ImmersivePlayerScreen> createState() => _ImmersivePlayerScreenState();
 }
 
-class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
+class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with SingleTickerProviderStateMixin {
   final AudioPlayer _player = AudioPlayer();
+  late final AnimationController _lightController;
   Timer? _sleepTimer;
   bool _loading = true;
   bool _lightEnabled = true;
@@ -24,13 +25,15 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
   DateTime? _sessionStartedAt;
   StreamSubscription<PlayerState>? _stateSubscription;
 
-  bool get _fa => Localizations.localeOf(context).languageCode == 'fa';
 
   @override
   void initState() {
     super.initState();
+    _lightController = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
     _prepareAudio();
     _stateSubscription = _player.playerStateStream.listen((state) {
+      if (state.playing && _lightEnabled) { _lightController.repeat(reverse: true); }
+      else { _lightController.stop(); _lightController.value = 0; }
       if (state.processingState == ProcessingState.completed) {
         _finishSession(completed: true);
       } else if (!state.playing && _sessionId != null) {
@@ -145,6 +148,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
   void dispose() {
     _sleepTimer?.cancel();
     _stateSubscription?.cancel();
+    _lightController.dispose();
     unawaited(_finishSession(completed: false));
     _player.dispose();
     super.dispose();
@@ -168,7 +172,13 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(22, 16, 22, 30),
         children: [
-          AnimatedContainer(
+          AnimatedBuilder(
+            animation: _lightController,
+            builder: (context, child) => Transform.scale(
+              scale: 1 + (_lightEnabled ? .018 * _lightController.value : 0),
+              child: child,
+            ),
+            child: AnimatedContainer(
             duration: const Duration(milliseconds: 500),
             height: 330,
             decoration: BoxDecoration(
@@ -206,12 +216,13 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
                     child: const Icon(Icons.graphic_eq_rounded, size: 54, color: Colors.white),
                   ),
                   const SizedBox(height: 22),
-                  Text(_t('آهنگ نوایی', 'NAVAYI soundscape'), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
+                  Text(AppLocalizations.of(context)!.playerSoundscape, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 7),
-                  Text(_t('فضای صوتی شخصی تو', 'Your personal sound space'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  Text(AppLocalizations.of(context)!.playerPersonalSpace, style: const TextStyle(color: Colors.white70, fontSize: 12)),
                 ]),
               ),
             ]),
+            ),
           ),
           const SizedBox(height: 25),
           if (_error != null)
@@ -311,7 +322,11 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
             value: _lightEnabled,
             activeColor: NavayiColors.livingTeal,
-            onChanged: (v) => setState(() => _lightEnabled = v),
+            onChanged: (v) {
+              setState(() => _lightEnabled = v);
+              if (!v) { _lightController.stop(); _lightController.value = 0; }
+              else if (_player.playing) { _lightController.repeat(reverse: true); }
+            },
             secondary: const Icon(Icons.wb_twilight_rounded, color: NavayiColors.violet),
             title: Text(l10n.livingLight),
             subtitle: Text(l10n.playerLightSubtitle, style: const TextStyle(fontSize: 11, color: NavayiColors.textSecondary)),
@@ -364,7 +379,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 26),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_t('زمان‌سنج خواب', 'Sleep timer'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(AppLocalizations.of(context)!.playerSleepTimer, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 14),
             ...options.map((v) => ListTile(
               leading: Icon(v == null ? Icons.timer_off_outlined : Icons.timer_outlined, color: NavayiColors.violet),
