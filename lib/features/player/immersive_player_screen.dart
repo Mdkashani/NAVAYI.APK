@@ -50,10 +50,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
     } catch (_) {
       if (mounted) {
         setState(() {
-          _error = _t(
-            'فایل موسیقی هنوز داخل بسته نصب برنامه قرار نگرفته است.',
-            'The selected music file has not been bundled into the app yet.',
-          );
+          _error = AppLocalizations.of(context)!.playerAssetMissing;
         });
       }
     } finally {
