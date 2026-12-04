@@ -98,3 +98,11 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - [x] Skip artifact upload on the rebuild branch so validation does not consume the already-exhausted Actions artifact quota.
 - [ ] Verify the Release APK build job succeeds on the current rebuild head.
 - [ ] Preserve artifact upload for main only, after the old artifact quota is resolved.
+
+## Player source correctness
+- [x] Stop using the bundled intro track as the immersive player's content source.
+- [x] Load the newest playable item from the signed-in user's private Library and obtain a time-limited signed URL.
+- [x] Record playback sessions against the actual generated content ID and content type.
+- [x] Loop ambient items only; do not loop story narration.
+- [x] Add localized empty-library messaging across active locales and fallback ARB files.
+- [ ] Verify playback against a real generated audio item and live Storage permissions.
