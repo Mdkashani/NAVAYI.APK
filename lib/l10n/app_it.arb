@@ -167,5 +167,6 @@
   "generationFailed": "Generazione non riuscita",
   "playerRestart": "Riavvia riproduzione",
   "retry": "Riprova",
-  "librarySubtitle": "Le tue esperienze e i tuoi audio salvati."
+  "librarySubtitle": "Le tue esperienze e i tuoi audio salvati.",
+  "playerNoSavedAudio": "Non è ancora stato salvato alcun audio riproducibile. Crea prima un'esperienza nello Studio creativo."
 }
