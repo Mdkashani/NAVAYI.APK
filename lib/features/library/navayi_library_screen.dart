@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../core/content/navayi_content_service.dart';
@@ -13,6 +14,7 @@ class NavayiLibraryScreen extends StatefulWidget {
 class _NavayiLibraryScreenState extends State<NavayiLibraryScreen> {
   late Future<List<Map<String, dynamic>>> _items;
   final AudioPlayer _player = AudioPlayer();
+  StreamSubscription<PlayerState>? _stateSubscription;
   bool _playing = false;
   String? _playingId;
 
@@ -20,13 +22,14 @@ class _NavayiLibraryScreenState extends State<NavayiLibraryScreen> {
   void initState() {
     super.initState();
     _items = NavayiContentService.loadLibrary();
-    _player.onPlayerStateChanged.listen((state) {
+    _stateSubscription = _player.onPlayerStateChanged.listen((state) {
       if (mounted) setState(() => _playing = state == PlayerState.playing);
     });
   }
 
   @override
   void dispose() {
+    _stateSubscription?.cancel();
     _player.dispose();
     super.dispose();
   }
@@ -92,7 +95,7 @@ class _NavayiLibraryScreenState extends State<NavayiLibraryScreen> {
                 style: const TextStyle(color: NavayiColors.textSecondary, fontSize: 11)),
               const SizedBox(height: 14),
               Center(child: OutlinedButton.icon(onPressed: _reload,
-                icon: const Icon(Icons.refresh), label: Text(l10n.loading))),
+                icon: const Icon(Icons.refresh), label: Text(l10n.retry))),
             ]);
           }
           final rows = snapshot.data ?? [];
