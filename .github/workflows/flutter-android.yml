@@ -49,7 +49,7 @@ jobs:
                   raise SystemExit("AndroidManifest.xml has no application element")
               content = content.replace(
                   "<application",
-                  "\n".join(missing) + "\\n    <application",
+                  "\n".join(missing) + "\n    <application",
                   1,
               )
           manifest.write_text(content)
