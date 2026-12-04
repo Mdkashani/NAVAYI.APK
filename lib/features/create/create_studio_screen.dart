@@ -405,9 +405,9 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
             Text(_generated!['content_text']?.toString() ?? '', maxLines: 12, overflow: TextOverflow.ellipsis, style: const TextStyle(height: 1.55, color: NavayiColors.textSecondary)),
             const SizedBox(height: 10),
             if (_audioPath != null) FilledButton.tonalIcon(
-              onPressed: _playGenerated,
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: Text(l10n.playGeneratedAudio),
+              onPressed: _toggleGeneratedPlayback,
+              icon: Icon(_audioPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
+              label: Text(_audioPlaying ? l10n.pause : l10n.playGeneratedAudio),
             ) else Text(l10n.audioProviderNote, style: const TextStyle(fontSize: 10, color: NavayiColors.textSecondary)),
           ]),
         ),
@@ -462,6 +462,14 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
     } finally {
       if (mounted) setState(() => _generating = false);
     }
+  }
+
+  Future<void> _toggleGeneratedPlayback() async {
+    if (_audioPlaying) {
+      await _player?.pause();
+      return;
+    }
+    await _playGenerated();
   }
 
   Future<void> _playGenerated() async {
