@@ -62,6 +62,8 @@ class NavayiExploreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final titles = [l10n.exploreDeepSleep, l10n.exploreClearFocus, l10n.exploreAutumnRain, l10n.exploreReleaseDay, l10n.exploreReflection, l10n.exploreMidnightCoast];
+    final descriptions = [l10n.exploreDeepSleepDesc, l10n.exploreClearFocusDesc, l10n.exploreAutumnRainDesc, l10n.exploreReleaseDayDesc, l10n.exploreReflectionDesc, l10n.exploreMidnightCoastDesc];
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
@@ -132,12 +134,12 @@ class NavayiExploreScreen extends StatelessWidget {
                   Icon(item.icon, color: NavayiColors.violet, size: 26),
                   const Spacer(),
                   Text(
-                    item.en,
+                    titles[index],
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    item.descEn,
+                    descriptions[index],
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
