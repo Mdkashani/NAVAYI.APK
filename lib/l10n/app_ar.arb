@@ -164,5 +164,6 @@
   "generatedExperience": "تجربة مُنشأة",
   "audioProviderNote": "تم حفظ النص في مكتبتك. يتطلب إنشاء الصوت إعداد مفاتيح المزوّد ومعرّفات صوت صالحة.",
   "experienceSuffix": "تجربة",
-  "generationFailed": "فشل إنشاء التجربة"
+  "generationFailed": "فشل إنشاء التجربة",
+  "playerRestart": "إعادة التشغيل"
 }

@@ -164,5 +164,6 @@
   "generatedExperience": "Experiencia generada",
   "audioProviderNote": "El texto está guardado en tu biblioteca. La generación de audio requiere credenciales del proveedor e identificadores de voz configurados.",
   "experienceSuffix": "experiencia",
-  "generationFailed": "Error al generar"
+  "generationFailed": "Error al generar",
+  "playerRestart": "Reiniciar reproducción"
 }

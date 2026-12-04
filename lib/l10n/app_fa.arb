@@ -164,5 +164,6 @@
   "generatedExperience": "تجربه تولیدشده",
   "audioProviderNote": "متن در کتابخانه ذخیره شد. تولید صدا به کلید سرویس و شناسه صدای معتبر نیاز دارد.",
   "experienceSuffix": "تجربه",
-  "generationFailed": "ساخت تجربه انجام نشد"
+  "generationFailed": "ساخت تجربه انجام نشد",
+  "playerRestart": "شروع دوباره پخش"
 }

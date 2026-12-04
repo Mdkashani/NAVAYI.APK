@@ -164,5 +164,6 @@
   "generatedExperience": "Erstelltes Erlebnis",
   "audioProviderNote": "Der Text ist in deiner Bibliothek gespeichert. Für die Audiogenerierung sind gültige Anbieterschlüssel und Stimmen-IDs erforderlich.",
   "experienceSuffix": "Erlebnis",
-  "generationFailed": "Erstellung fehlgeschlagen"
+  "generationFailed": "Erstellung fehlgeschlagen",
+  "playerRestart": "Wiedergabe neu starten"
 }
