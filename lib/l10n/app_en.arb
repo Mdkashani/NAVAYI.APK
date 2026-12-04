@@ -129,5 +129,17 @@
   "sessionDuration": "SESSION DURATION",
   "generateExperience": "Generate experience",
   "generatingSecurely": "Generating securely…",
-  "playGeneratedAudio": "Play generated audio"
+  "playGeneratedAudio": "Play generated audio",
+  "exploreDeepSleep": "Deep sleep",
+  "exploreDeepSleepDesc": "A slow, quiet wind-down for bedtime.",
+  "exploreClearFocus": "Clear focus",
+  "exploreClearFocusDesc": "A minimal soundscape for focused work.",
+  "exploreAutumnRain": "Autumn rain",
+  "exploreAutumnRainDesc": "Soft rain against a window, intimate and calm.",
+  "exploreReleaseDay": "Release the day",
+  "exploreReleaseDayDesc": "A grounded transition out of a demanding day.",
+  "exploreReflection": "Reflection",
+  "exploreReflectionDesc": "Gentle prompts for personal reflection.",
+  "exploreMidnightCoast": "Midnight coast",
+  "exploreMidnightCoastDesc": "Slow waves and a quiet midnight shoreline."
 }

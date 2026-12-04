@@ -129,5 +129,17 @@
   "sessionDuration": "مدت جلسه آرام‌سازی",
   "generateExperience": "تولید تجربه واقعی",
   "generatingSecurely": "در حال ساخت روی سرور امن…",
-  "playGeneratedAudio": "پخش صدای تولیدشده"
+  "playGeneratedAudio": "پخش صدای تولیدشده",
+  "exploreDeepSleep": "خواب عمیق",
+  "exploreDeepSleepDesc": "روایتی آرام و فضای شبانه برای آماده‌شدن جهت خواب.",
+  "exploreClearFocus": "تمرکز شفاف",
+  "exploreClearFocusDesc": "فضایی خلوت برای تمرکز و کار عمیق.",
+  "exploreAutumnRain": "باران پاییزی",
+  "exploreAutumnRainDesc": "باران نرم روی پنجره و حس پناه و آرامش.",
+  "exploreReleaseDay": "رهایی از فشار روز",
+  "exploreReleaseDayDesc": "روایتی کوتاه برای فاصله‌گرفتن از تنش روز.",
+  "exploreReflection": "تأمل و خودشناسی",
+  "exploreReflectionDesc": "پرسش‌های آرام برای مرور تجربه‌های روز.",
+  "exploreMidnightCoast": "ساحل نیمه‌شب",
+  "exploreMidnightCoastDesc": "موج‌های آهسته، نسیم و فضای ساحلی شبانه."
 }

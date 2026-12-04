@@ -129,5 +129,17 @@
   "sessionDuration": "SITZUNGSDAUER",
   "generateExperience": "Erlebnis erstellen",
   "generatingSecurely": "Wird sicher erstellt…",
-  "playGeneratedAudio": "Generiertes Audio abspielen"
+  "playGeneratedAudio": "Generiertes Audio abspielen",
+  "exploreDeepSleep": "Tiefer Schlaf",
+  "exploreDeepSleepDesc": "Ruhige Entspannung vor dem Schlafengehen.",
+  "exploreClearFocus": "Klarer Fokus",
+  "exploreClearFocusDesc": "Eine reduzierte Klangwelt für konzentriertes Arbeiten.",
+  "exploreAutumnRain": "Herbstregen",
+  "exploreAutumnRainDesc": "Sanfter Regen am Fenster, geborgen und ruhig.",
+  "exploreReleaseDay": "Den Tag loslassen",
+  "exploreReleaseDayDesc": "Ein ruhiger Übergang nach einem anstrengenden Tag.",
+  "exploreReflection": "Reflexion",
+  "exploreReflectionDesc": "Sanfte Impulse zur persönlichen Reflexion.",
+  "exploreMidnightCoast": "Mitternachtsküste",
+  "exploreMidnightCoastDesc": "Langsame Wellen und eine stille Küste bei Nacht."
 }

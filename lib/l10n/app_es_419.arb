@@ -129,5 +129,17 @@
   "sessionDuration": "DURACIÓN DE LA SESIÓN",
   "generateExperience": "Generar experiencia",
   "generatingSecurely": "Generando de forma segura…",
-  "playGeneratedAudio": "Reproducir audio generado"
+  "playGeneratedAudio": "Reproducir audio generado",
+  "exploreDeepSleep": "Sueño profundo",
+  "exploreDeepSleepDesc": "Un momento tranquilo para prepararse para dormir.",
+  "exploreClearFocus": "Enfoque claro",
+  "exploreClearFocusDesc": "Un paisaje sonoro minimalista para trabajar con concentración.",
+  "exploreAutumnRain": "Lluvia de otoño",
+  "exploreAutumnRainDesc": "Lluvia suave en la ventana, íntima y tranquila.",
+  "exploreReleaseDay": "Soltar el peso del día",
+  "exploreReleaseDayDesc": "Una transición serena después de un día exigente.",
+  "exploreReflection": "Reflexión",
+  "exploreReflectionDesc": "Preguntas suaves para reflexionar sobre el día.",
+  "exploreMidnightCoast": "Costa a medianoche",
+  "exploreMidnightCoastDesc": "Olas lentas y una orilla tranquila a medianoche."
 }

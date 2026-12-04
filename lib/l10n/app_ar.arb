@@ -129,5 +129,17 @@
   "sessionDuration": "مدة الجلسة",
   "generateExperience": "إنشاء التجربة",
   "generatingSecurely": "جارٍ الإنشاء بأمان…",
-  "playGeneratedAudio": "تشغيل الصوت المُنشأ"
+  "playGeneratedAudio": "تشغيل الصوت المُنشأ",
+  "exploreDeepSleep": "نوم عميق",
+  "exploreDeepSleepDesc": "استرخاء هادئ وبطيء قبل النوم.",
+  "exploreClearFocus": "تركيز صافٍ",
+  "exploreClearFocusDesc": "مشهد صوتي بسيط للعمل بتركيز.",
+  "exploreAutumnRain": "مطر الخريف",
+  "exploreAutumnRainDesc": "مطر ناعم على النافذة يمنح شعوراً بالدفء والهدوء.",
+  "exploreReleaseDay": "تخلّص من ضغط اليوم",
+  "exploreReleaseDayDesc": "انتقال هادئ للخروج من ضغوط اليوم.",
+  "exploreReflection": "التأمل",
+  "exploreReflectionDesc": "أسئلة هادئة للتأمل في تجارب اليوم.",
+  "exploreMidnightCoast": "ساحل منتصف الليل",
+  "exploreMidnightCoastDesc": "أمواج بطيئة ونسيم على شاطئ هادئ ليلاً."
 }
