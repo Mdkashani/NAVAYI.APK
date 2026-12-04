@@ -166,5 +166,6 @@
   "experienceSuffix": "تجربة",
   "generationFailed": "فشل إنشاء التجربة",
   "playerRestart": "إعادة التشغيل",
-  "retry": "إعادة المحاولة"
+  "retry": "إعادة المحاولة",
+  "librarySubtitle": "تجاربك وملفاتك الصوتية المحفوظة."
 }

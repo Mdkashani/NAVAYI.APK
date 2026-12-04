@@ -166,5 +166,6 @@
   "experienceSuffix": "experience",
   "generationFailed": "Generation failed",
   "playerRestart": "Restart playback",
-  "retry": "Retry"
+  "retry": "Retry",
+  "librarySubtitle": "Your saved experiences and audio."
 }

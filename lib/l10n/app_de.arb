@@ -166,5 +166,6 @@
   "experienceSuffix": "Erlebnis",
   "generationFailed": "Erstellung fehlgeschlagen",
   "playerRestart": "Wiedergabe neu starten",
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "librarySubtitle": "Deine gespeicherten Erlebnisse und Audiodateien."
 }

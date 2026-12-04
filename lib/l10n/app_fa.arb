@@ -166,5 +166,6 @@
   "experienceSuffix": "تجربه",
   "generationFailed": "ساخت تجربه انجام نشد",
   "playerRestart": "شروع دوباره پخش",
-  "retry": "تلاش دوباره"
+  "retry": "تلاش دوباره",
+  "librarySubtitle": "تجربه‌ها و فایل‌های صوتی ذخیره‌شده تو."
 }
