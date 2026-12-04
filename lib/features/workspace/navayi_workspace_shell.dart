@@ -36,6 +36,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   int _tab = 0;
   String _narrator = 'زن میانسال';
   String _voiceLanguageTag = 'en';
+  bool _voiceLocaleInitialized = false;
   String _voiceTone = 'Calm';
   String _templatePrompt = '';
   int _templateRevision = 0;
@@ -76,6 +77,15 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   );
 
   
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_voiceLocaleInitialized) {
+      _voiceLanguageTag = Localizations.localeOf(context).toLanguageTag();
+      _voiceLocaleInitialized = true;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
