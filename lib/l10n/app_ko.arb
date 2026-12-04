@@ -164,5 +164,6 @@
   "generatedExperience": "Esperienza generata",
   "audioProviderNote": "Il testo è salvato nella tua libreria. La generazione audio richiede credenziali del provider e ID vocali configurati.",
   "experienceSuffix": "esperienza",
-  "generationFailed": "Generazione non riuscita"
+  "generationFailed": "Generazione non riuscita",
+  "playerRestart": "Riavvia riproduzione"
 }

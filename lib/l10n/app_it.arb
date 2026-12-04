@@ -164,5 +164,6 @@
   "generatedExperience": "Oluşturulan deneyim",
   "audioProviderNote": "Metin kitaplığına kaydedildi. Ses üretimi için sağlayıcı kimlik bilgileri ve ses kimlikleri gerekir.",
   "experienceSuffix": "deneyimi",
-  "generationFailed": "Oluşturma başarısız"
+  "generationFailed": "Oluşturma başarısız",
+  "playerRestart": "Oynatmayı yeniden başlat"
 }

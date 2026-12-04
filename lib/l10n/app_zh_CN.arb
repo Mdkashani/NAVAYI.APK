@@ -164,5 +164,6 @@
   "generatedExperience": "जनरेट किया गया अनुभव",
   "audioProviderNote": "पाठ आपकी लाइब्रेरी में सहेजा गया है। ऑडियो बनाने के लिए प्रदाता क्रेडेंशियल और वॉइस ID आवश्यक हैं।",
   "experienceSuffix": "अनुभव",
-  "generationFailed": "जनरेशन विफल"
+  "generationFailed": "जनरेशन विफल",
+  "playerRestart": "प्लेबैक फिर शुरू करें"
 }
