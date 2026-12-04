@@ -277,9 +277,10 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
                 return SizedBox(
                   width: 68,
                   height: 68,
-                  child: FilledButton(
+                  child: Tooltip(
+                    message: playing ? l10n.pause : l10n.play,
+                    child: FilledButton(
                     onPressed: _loading || _error != null ? null : _togglePlayback,
-                    tooltip: playing ? l10n.pause : l10n.play,
                     style: FilledButton.styleFrom(
                       shape: const CircleBorder(),
                       backgroundColor: NavayiColors.auroraViolet,
@@ -288,6 +289,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
                     child: _loading
                         ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2))
                         : Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34),
+                    ),
                   ),
                 );
               },
