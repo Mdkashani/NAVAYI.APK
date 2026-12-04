@@ -40,7 +40,8 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 
 ## Cleanup policy
 - [x] Add ignore rules for local build output, APK/AAB files, Android local properties, keystores, and environment files.
-- [ ] Remove only verified unused files after reference search and test confirmation.
+- [x] Remove the confirmed-unused duplicate `NavayiAudioService` implementation (`lib/core/audio/navayi_audio_service.dart`); repository code search found no references to the class. The active intro controller remains on audioplayers, and just_audio remains a required dependency for the immersive player.
+- [ ] Continue removing only verified unused files after reference search and test confirmation.
 - [ ] Reduce duplicate workflow triggers and retain only necessary build artifacts.
 - [ ] Delete obsolete GitHub Actions artifacts after confirming the supported deletion path and preserving the latest known-good release artifact.
 - [ ] Re-run CI and Release APK build after each cleanup batch.
@@ -58,5 +59,7 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - No application source files or user assets have been deleted in this audit pass.
 
 - 2026-12-04: Identified missing dependency lockfile and untracked Android platform project as reproducibility risks; added them to the checklist.
+- 2026-12-04: Cached the SharedPreferences future in NavayiApp to prevent a new preference-loading future on every rebuild; added a guard against duplicate concurrent profile synchronization.
+- 2026-12-04: Deleted the unreferenced duplicate NavayiAudioService source file after repository-wide code search; retained just_audio because the immersive player uses it.
 
 - 2026-12-04: Measured 100 listed Actions artifacts at approximately 5.28 GiB; deletion remains pending because no delete operation is exposed by the active GitHub connection.
