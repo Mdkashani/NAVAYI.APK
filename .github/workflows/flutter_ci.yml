@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: navayi-ci-${{ github.event.pull_request.number || github.ref }}
+  group: navayi-ci-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
