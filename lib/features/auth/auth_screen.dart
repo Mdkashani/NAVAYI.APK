@@ -24,7 +24,6 @@ class _AuthScreenState extends State<AuthScreen> {
   bool get _isPersian => Localizations.localeOf(context).languageCode == 'fa';
 
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
-  String _t(String fa, String en) => _isPersian ? fa : en;
 
   @override
   void dispose() {
@@ -262,7 +261,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           validator: (value) {
                             if ((value ?? '').length < 6) {
-                              return _t('رمز عبور حداقل ۶ کاراکتر باشد.', 'Use at least 6 characters.');
+                              return _l10n.authPasswordMin;
                             }
                             return null;
                           },
