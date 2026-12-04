@@ -46,7 +46,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('SESSION DURATION'), 400,
       scrollable: find.byType(Scrollable).first);
     expect(find.text('SESSION DURATION'), findsOneWidget);
-    expect(find.text('15 min'), findsOneWidget);
+    expect(find.text('15 minutes'), findsOneWidget);
   });
 
   testWidgets('Create Studio remains usable on a narrow RTL viewport', (tester) async {
