@@ -426,6 +426,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
               text: generated['content_text'].toString(),
               locale: locale,
               narrator: voices[voice].id,
+              tone: tones[tone].en,
             )
           : await NavayiContentService.generateAmbient(
               contentId: contentId,
