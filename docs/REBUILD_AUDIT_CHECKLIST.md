@@ -90,3 +90,5 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 ## CI reliability
 - [x] Run CI on pushes to `rebuild/clean-architecture`, not only `main`.
 - [x] Cancel superseded CI runs to reduce duplicate builds and notification noise.
+
+- [x] Add an automated localization integrity regression test for all 12 active locales: locale marker, complete key parity, and obvious foreign-script contamination.
