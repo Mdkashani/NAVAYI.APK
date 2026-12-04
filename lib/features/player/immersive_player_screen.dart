@@ -332,7 +332,7 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                l10n.playerTimerActive(_sleepMinutes!),
+                '${l10n.playerTimerActive}: $_sleepMinutes ${l10n.minutes}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: NavayiColors.livingTeal, fontSize: 12),
               ),
