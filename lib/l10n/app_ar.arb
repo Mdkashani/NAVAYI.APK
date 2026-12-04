@@ -154,5 +154,8 @@
   "playerTimerActive": "مؤقت النوم نشط",
   "playerNoTimer": "بلا مؤقت",
   "playerSleepTimer": "مؤقت النوم",
-  "playerAmbientLightOff": "الإضاءة المحيطية متوقفة."
+  "playerAmbientLightOff": "الإضاءة المحيطية متوقفة.",
+  "workspaceIntro": "شكّل مساحتك الداخلية لهذه اللحظة",
+  "workspaceUniverse": "عالم NAVAYI الحي",
+  "workspacePersonal": "مساحتك الشخصية"
 }

@@ -154,5 +154,8 @@
   "playerTimerActive": "Minuteur activé",
   "playerNoTimer": "Pas de minuteur",
   "playerSleepTimer": "Minuteur de sommeil",
-  "playerAmbientLightOff": "La lumière ambiante est éteinte."
+  "playerAmbientLightOff": "La lumière ambiante est éteinte.",
+  "workspaceIntro": "Façonnez votre espace intérieur pour cet instant",
+  "workspaceUniverse": "L’UNIVERS NAVAYI VIVANT",
+  "workspacePersonal": "VOTRE ESPACE PERSONNEL"
 }

@@ -154,5 +154,8 @@
   "playerTimerActive": "Temporizador activo",
   "playerNoTimer": "Sin temporizador",
   "playerSleepTimer": "Temporizador de sueño",
-  "playerAmbientLightOff": "La luz ambiental está apagada."
+  "playerAmbientLightOff": "La luz ambiental está apagada.",
+  "workspaceIntro": "Da forma a tu espacio interior para este momento",
+  "workspaceUniverse": "EL UNIVERSO VIVO DE NAVAYI",
+  "workspacePersonal": "TU ESPACIO PERSONAL"
 }

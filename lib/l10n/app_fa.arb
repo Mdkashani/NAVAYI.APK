@@ -154,5 +154,8 @@
   "playerTimerActive": "زمان‌سنج فعال است",
   "playerNoTimer": "بدون زمان‌سنج",
   "playerSleepTimer": "زمان‌سنج خواب",
-  "playerAmbientLightOff": "نور محیطی خاموش است."
+  "playerAmbientLightOff": "نور محیطی خاموش است.",
+  "workspaceIntro": "فضای درونی‌ات را برای همین لحظه بساز",
+  "workspaceUniverse": "جهان زنده نوائی",
+  "workspacePersonal": "فضای شخصی تو"
 }

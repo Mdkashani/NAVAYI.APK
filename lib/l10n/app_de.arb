@@ -154,5 +154,8 @@
   "playerTimerActive": "Schlaf-Timer aktiv",
   "playerNoTimer": "Kein Timer",
   "playerSleepTimer": "Schlaf-Timer",
-  "playerAmbientLightOff": "Umgebungslicht ist ausgeschaltet."
+  "playerAmbientLightOff": "Umgebungslicht ist ausgeschaltet.",
+  "workspaceIntro": "Gestalte deinen inneren Raum für diesen Moment",
+  "workspaceUniverse": "DAS LEBENDIGE NAVAYI-UNIVERSUM",
+  "workspacePersonal": "DEIN PERSÖNLICHER BEREICH"
 }
