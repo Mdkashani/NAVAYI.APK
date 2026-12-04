@@ -35,6 +35,8 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - No `pubspec.lock` or tracked `android/` platform directory exists in the baseline; the APK workflow creates Android files dynamically.
 - The source repository is already small; deleting source assets or locale fallback files would save little and risks breaking functionality.
 - GitHub Actions artifacts are separate from Git repository size and are the known storage-quota pressure point.
+- Current first-page inventory: 100 artifacts totaling approximately 5.28 GiB (debug APK artifacts ~3.98 GiB; release APK artifacts ~1.25 GiB; other Android release artifacts ~50.8 MiB). This is the actual storage-quota problem, not source files in the Git tree.
+- The connected GitHub toolset in this session exposes artifact listing/download but no artifact-delete action; no artifact has been deleted.
 
 ## Cleanup policy
 - [x] Add ignore rules for local build output, APK/AAB files, Android local properties, keystores, and environment files.
@@ -56,3 +58,5 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - No application source files or user assets have been deleted in this audit pass.
 
 - 2026-12-04: Identified missing dependency lockfile and untracked Android platform project as reproducibility risks; added them to the checklist.
+
+- 2026-12-04: Measured 100 listed Actions artifacts at approximately 5.28 GiB; deletion remains pending because no delete operation is exposed by the active GitHub connection.
