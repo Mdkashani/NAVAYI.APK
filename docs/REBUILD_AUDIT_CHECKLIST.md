@@ -25,11 +25,14 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - [ ] TTS: configure provider secrets securely and run real end-to-end voice tests.
 - [ ] App icon / calligraphic logo: integrate the approved original artwork without altering the calligraphy.
 - [ ] Device QA: verify login, onboarding, audio lifecycle, navigation, persistence, accessibility, and release APK on a physical Android device.
+- [ ] Add and verify a committed `pubspec.lock` so dependency resolution is reproducible.
+- [ ] Decide whether to commit the Android platform project; the current release workflow generates it dynamically, while the repository has no tracked `android/` directory.
 
 ## Repository size audit
 - Baseline tree: 82 tracked files, approximately 1,149,110 bytes of file content.
 - Largest tracked file: original intro MP3 at approximately 579,476 bytes.
 - No build/, .dart_tool/, APK, AAB, or generated Android build output was found in the tracked tree snapshot.
+- No `pubspec.lock` or tracked `android/` platform directory exists in the baseline; the APK workflow creates Android files dynamically.
 - The source repository is already small; deleting source assets or locale fallback files would save little and risks breaking functionality.
 - GitHub Actions artifacts are separate from Git repository size and are the known storage-quota pressure point.
 
@@ -51,3 +54,5 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - 2026-12-04: Created isolated rebuild branch from the verified baseline.
 - 2026-12-04: Hardened `.gitignore` against generated build outputs and accidental secret/keystore commits.
 - No application source files or user assets have been deleted in this audit pass.
+
+- 2026-12-04: Identified missing dependency lockfile and untracked Android platform project as reproducibility risks; added them to the checklist.
