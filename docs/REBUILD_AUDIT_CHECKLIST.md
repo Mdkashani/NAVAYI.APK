@@ -78,3 +78,15 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - [x] Ensure user-profile synchronization always releases its in-flight guard, including local preference failures.
 - [x] Separate local session persistence from remote profile sync failures so temporary backend errors do not block navigation.
 - [ ] Verify the latest user-persistence hardening with a fresh CI run.
+
+## Localization integrity repair
+- [x] Audited all 12 active ARB files for key count, locale marker, and foreign-script contamination.
+- [x] Repaired Turkish, Italian, Korean, and Hindi files where the final 82 keys had been copied from the next locale.
+- [x] Rebuilt the Simplified Chinese active locale and fallback strings that contained Japanese/Hindi text.
+- [x] Corrected the remaining Hindi strings that had been left in Korean.
+- [x] Confirmed all 12 active locale files contain 169 entries and their expected dominant writing systems; this is a source-level audit, not a visual device test.
+- [ ] Verify Flutter localization generation and full test suite after the repairs.
+
+## CI reliability
+- [x] Run CI on pushes to `rebuild/clean-architecture`, not only `main`.
+- [x] Cancel superseded CI runs to reduce duplicate builds and notification noise.
