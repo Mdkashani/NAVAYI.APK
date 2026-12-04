@@ -16,6 +16,10 @@ on:
       - 'test/**'
       - '.github/workflows/build_apk.yml'
 
+concurrency:
+  group: navayi-release-apk
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -161,4 +165,4 @@ jobs:
           name: navayi-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
