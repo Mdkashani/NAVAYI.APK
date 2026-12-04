@@ -43,6 +43,8 @@ class _NavayiLibraryScreenState extends State<NavayiLibraryScreen> {
       final url = await NavayiContentService.signedAudioUrl(path);
       if (_playingId == id && _playing) {
         await _player.pause();
+      } else if (_playingId == id && _player.state == PlayerState.paused) {
+        await _player.resume();
       } else {
         await _player.stop();
         await _player.play(UrlSource(url));

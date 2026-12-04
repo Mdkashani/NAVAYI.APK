@@ -469,6 +469,10 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTick
       await _player?.pause();
       return;
     }
+    if (_player?.state == PlayerState.paused) {
+      await _player?.resume();
+      return;
+    }
     await _playGenerated();
   }
 

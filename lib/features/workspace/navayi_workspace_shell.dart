@@ -248,7 +248,9 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
                     FilledButton.icon(
                       onPressed: _previewLoading ? null : _previewPlaying
                         ? () async { await _previewPlayer?.pause(); }
-                        : _playVoicePreview,
+                        : _previewPlayer?.state == PlayerState.paused
+                          ? () async { await _previewPlayer?.resume(); }
+                          : _playVoicePreview,
                       icon: _previewLoading
                           ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
                           : Icon(_previewPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
