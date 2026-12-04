@@ -44,6 +44,30 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
   String? _previewError;
 
   bool get _isFa => Localizations.localeOf(context).languageCode == 'fa';
+  String _localizedNarrator(String value, String language) {
+    const labels = <String, List<String>>{
+      'زن میانسال': ['Middle-aged woman','زن میانسال','امرأة في منتصف العمر','Frau mittleren Alters','Femme d’âge moyen','Mujer de mediana edad','Mulher de meia-idade','Orta yaşlı kadın','Donna di mezza età','중년 여성','मध्यम आयु की महिला','中年女性'],
+      'مرد میانسال': ['Middle-aged man','مرد میانسال','رجل في منتصف العمر','Mann mittleren Alters','Homme d’âge moyen','Hombre de mediana edad','Homem de meia-idade','Orta yaşlı erkek','Uomo di mezza età','중년 남성','मध्यम आयु का पुरुष','中年男性'],
+      'دختر جوان': ['Young woman','دختر جوان','امرأة شابة','Junge Frau','Jeune femme','Mujer joven','Mulher jovem','Genç kadın','Giovane donna','젊은 여성','युवा महिला','若い女性'],
+      'پسر جوان': ['Young man','پسر جوان','رجل شاب','Junger Mann','Jeune homme','Hombre joven','Homem jovem','Genç erkek','Giovane uomo','젊은 남성','युवा पुरुष','若い男性'],
+    };
+    const order = ['en','fa','ar','de','fr','es','pt','tr','it','ko','hi','zh'];
+    final index = order.indexOf(language);
+    return labels[value]?[index < 0 ? 0 : index] ?? value;
+  }
+
+  String _localizedTone(String tone, String language) {
+    const labels = <String, List<String>>{
+      'Calm':['Calm','آرام','هادئ','Ruhig','Calme','Sereno','Calmo','Sakin','Calmo','차분함','शांत','落ち着いた'],
+      'Warm':['Warm','صمیمی','دافئ','Warm','Chaleureux','Cálido','Acolhedor','Sıcak','Caldo','따뜻함','स्नेहपूर्ण','温かい'],
+      'Reflective':['Reflective','تأملی','تأملي','Nachdenklich','Réflexif','Reflexivo','Reflexivo','Düşünceli','Riflessivo','성찰적','चिंतनशील','内省的'],
+      'Clear':['Clear','شفاف','واضح','Klar','Clair','Claro','Claro','Net','Chiaro','명료함','स्पष्ट','明瞭'],
+    };
+    const order = ['en','fa','ar','de','fr','es','pt','tr','it','ko','hi','zh'];
+    final index = order.indexOf(language);
+    return labels[tone]?[index < 0 ? 0 : index] ?? tone;
+  }
+
   Widget _studioIntro() => Container(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: const LinearGradient(colors: [Color(0xFF34245E), Color(0xFF12404A), Color(0xFF11152D)]), border: Border.all(color: NavayiColors.violet.withValues(alpha: .3))),
@@ -153,7 +177,7 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
           _page(l10n.voiceStudio, l10n.voiceStudioSubtitle, [
             _studioIntro(),
             const SizedBox(height: 18),
-            Text(_isFa ? 'شخصیت راوی' : 'Narrator identity',
+            Text(l10n.voiceNarratorIdentity,
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 10),
             Wrap(
@@ -161,12 +185,10 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
               runSpacing: 8,
               children: ['زن میانسال','مرد میانسال','دختر جوان','پسر جوان']
                   .map((v) => ChoiceChip(
-                        label: Text(_isFa ? v : const {
+                        label: Text(_localizedNarrator(v, Localizations.localeOf(context).languageCode)),
                           'زن میانسال':'Middle-aged woman',
                           'مرد میانسال':'Middle-aged man',
                           'دختر جوان':'Young woman',
-                          'پسر جوان':'Young man',
-                        }[v]!),
                         selected: _narrator == v,
                         onSelected: (_) => setState(() => _narrator = v),
                       ))
@@ -187,19 +209,14 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
                 )).toList(),
             ),
             const SizedBox(height: 20),
-            Text(_isFa ? 'لحن روایت' : 'Narration style',
+            Text(l10n.voiceNarrationStyle,
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               children: ['Calm','Warm','Reflective','Clear'].map((tone) =>
                 ChoiceChip(
-                  label: Text(_isFa ? const {
-                    'Calm':'آرام',
-                    'Warm':'صمیمی',
-                    'Reflective':'تأملی',
-                    'Clear':'شفاف',
-                  }[tone]! : tone),
+                  label: Text(_localizedTone(tone, Localizations.localeOf(context).languageCode)),
                   selected: _voiceTone == tone,
                   onSelected: (_) => setState(() => _voiceTone = tone),
                 )).toList(),
@@ -211,12 +228,10 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_isFa ? 'پیش‌شنوی صدای راوی' : 'Narrator voice preview',
+                    Text(l10n.voicePreviewTitle,
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
-                    Text(_isFa
-                        ? 'نمونه صوتی از سرویس امن نوائی ساخته می‌شود؛ نتیجه به راوی، زبان و لحن انتخاب‌شده وابسته است.'
-                        : 'A real sample is generated through NAVAYI secure audio service using the selected narrator, language and tone.'),
+                    Text(l10n.voicePreviewDesc),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: _previewLoading ? null : _playVoicePreview,
@@ -224,12 +239,12 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
                           ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.play_arrow_rounded),
                       label: Text(_previewLoading
-                          ? (_isFa ? 'در حال ساخت نمونه…' : 'Generating preview…')
-                          : (_isFa ? 'پخش نمونه صدای راوی' : 'Play narrator preview')),
+                          ? l10n.voicePreviewLoading
+                          : l10n.voicePreviewButton),
                     ),
                     if (_previewError != null) ...[
                       const SizedBox(height: 8),
-                      Text(_previewError!, style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
+                      Text('${l10n.voicePreviewFailed} $_previewError', style: const TextStyle(color: Colors.orangeAccent, fontSize: 11)),
                     ],
                   ],
                 ),

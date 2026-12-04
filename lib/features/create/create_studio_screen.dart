@@ -12,7 +12,7 @@ class CreateStudioScreen extends StatefulWidget {
   State<CreateStudioScreen> createState() => _CreateStudioScreenState();
 }
 
-class _CreateStudioScreenState extends State<CreateStudioScreen> {
+class _CreateStudioScreenState extends State<CreateStudioScreen> with SingleTickerProviderStateMixin {
   final TextEditingController _promptController = TextEditingController();
   bool videoMode = true;
   int voice = 0, mood = 0, emotion = 0, tone = 0;
@@ -20,6 +20,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   final Map<int, double> soundVolumes = {0: .62, 2: .38};
   double duration = 15;
   bool livingLightEnabled = true;
+  late final AnimationController _lightPulse;
   AudioPlayer? _player;
   StreamSubscription<PlayerState>? _playerStateSubscription;
   Timer? _ambientTimer;
@@ -72,10 +73,12 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
   void initState() {
     super.initState();
     _promptController.text = widget.initialPrompt;
+    _lightPulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900));
   }
 
   @override
   void dispose() {
+    _lightPulse.dispose();
     _promptController.dispose();
     _ambientTimer?.cancel();
     _playerStateSubscription?.cancel();
@@ -296,20 +299,20 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
           ]),
           if (livingLightEnabled) ...[
             const SizedBox(height: 12),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 900),
-              curve: Curves.easeInOut,
+            AnimatedBuilder(
+              animation: _lightPulse,
+              builder: (context, child) => Container(
               height: 74,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: moods[mood].colors.map((color) => color.withValues(alpha: _audioPlaying ? .94 : .58)).toList(),
+                  colors: moods[mood].colors.map((color) => color.withValues(alpha: .58 + (_audioPlaying ? .36 * _lightPulse.value : 0))).toList(),
                 ),
                 border: Border.all(color: Colors.white.withValues(alpha: .13)),
                 boxShadow: [
-                  BoxShadow(color: moods[mood].colors.first.withValues(alpha: _audioPlaying ? .46 : .18), blurRadius: _audioPlaying ? 30 : 14, spreadRadius: _audioPlaying ? 4 : 1),
+                  BoxShadow(color: moods[mood].colors.first.withValues(alpha: .18 + (_audioPlaying ? .28 * _lightPulse.value : 0)), blurRadius: 14 + 18 * _lightPulse.value, spreadRadius: _audioPlaying ? 1 + 3 * _lightPulse.value : 1),
                 ],
               ),
               child: Stack(children: [
@@ -329,6 +332,7 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
                 )),
               ]),
+              ),
             ),
             const SizedBox(height: 8),
             Text('${l10n.livingLightPlayback}\n${l10n.livingLightPitchNotice}', style: const TextStyle(fontSize: 9, color: NavayiColors.textSecondary, height: 1.45)),
@@ -453,18 +457,24 @@ class _CreateStudioScreenState extends State<CreateStudioScreen> {
       final url = await NavayiContentService.signedAudioUrl(path);
       final player = _player ??= AudioPlayer();
       _playerStateSubscription ??= player.onPlayerStateChanged.listen((state) {
-        if (mounted) setState(() => _audioPlaying = state == PlayerState.playing);
+        if (!mounted) return;
+        final playing = state == PlayerState.playing;
+        setState(() => _audioPlaying = playing);
+        if (playing && livingLightEnabled) { _lightPulse.repeat(reverse: true); }
+        else { _lightPulse.stop(); _lightPulse.value = 0; }
       });
       _ambientTimer?.cancel();
       await player.stop();
       await player.setReleaseMode(videoMode ? ReleaseMode.stop : ReleaseMode.loop);
       await player.play(UrlSource(url));
       if (!videoMode) {
+        if (livingLightEnabled && !_lightPulse.isAnimating) _lightPulse.repeat(reverse: true);
         _ambientTimer = Timer(Duration(minutes: duration.round()), () {
           unawaited(player.stop());
           if (mounted) setState(() => _audioPlaying = false);
         });
       }
+      if (videoMode && livingLightEnabled && !_lightPulse.isAnimating) _lightPulse.repeat(reverse: true);
     } catch (error) {
       if (mounted) setState(() => _generationError = error.toString());
     }
