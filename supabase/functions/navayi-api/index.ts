@@ -26,6 +26,67 @@ async function reserveAiUsage(adminClient: any, userId: string) {
   return { dailyLimit, usageCount, error };
 }
 
+
+let googleTtsTokenCache: { token: string; expiresAt: number } | null = null;
+
+function base64Url(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+function pemToBytes(pem: string): Uint8Array {
+  const clean = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
+  return Uint8Array.from(atob(clean), (c) => c.charCodeAt(0));
+}
+
+async function getGoogleTtsAccessToken(serviceAccountJson: string): Promise<{ token: string; projectId: string }> {
+  const account = JSON.parse(serviceAccountJson);
+  const projectId = String(account.project_id ?? "");
+  const clientEmail = String(account.client_email ?? "");
+  const privateKey = String(account.private_key ?? "");
+  if (!projectId || !clientEmail || !privateKey) throw new Error("GEMINI_TTS_SERVICE_ACCOUNT_INVALID");
+  if (googleTtsTokenCache && googleTtsTokenCache.expiresAt > Date.now() + 60000) {
+    return { token: googleTtsTokenCache.token, projectId };
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(new TextEncoder().encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+  const claims = base64Url(new TextEncoder().encode(JSON.stringify({
+    iss: clientEmail, scope: "https://www.googleapis.com/auth/cloud-platform",
+    aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
+  })));
+  const unsigned = header + "." + claims;
+  const key = await crypto.subtle.importKey("pkcs8", pemToBytes(privateKey),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const signature = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned)));
+  const assertion = unsigned + "." + base64Url(signature);
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await response.json();
+  if (!response.ok || !data.access_token) throw new Error("GEMINI_TTS_AUTH_FAILED");
+  googleTtsTokenCache = { token: String(data.access_token), expiresAt: Date.now() + Number(data.expires_in ?? 3600) * 1000 };
+  return { token: googleTtsTokenCache.token, projectId };
+}
+
+function pcm16ToWav(pcm: Uint8Array, sampleRate: number, channels = 1): Uint8Array {
+  const header = new ArrayBuffer(44);
+  const view = new DataView(header);
+  const write = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+  };
+  write(0, "RIFF"); view.setUint32(4, 36 + pcm.length, true); write(8, "WAVE");
+  write(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+  view.setUint16(22, channels, true); view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * channels * 2, true); view.setUint16(32, channels * 2, true);
+  view.setUint16(34, 16, true); write(36, "data"); view.setUint32(40, pcm.length, true);
+  const output = new Uint8Array(44 + pcm.length);
+  output.set(new Uint8Array(header), 0); output.set(pcm, 44);
+  return output;
+}
+
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -180,16 +241,19 @@ export default {
       }
 
       const requestedProvider = String(body.provider ?? Deno.env.get("NAVAYI_TTS_PROVIDER") ?? "auto").toLowerCase();
-      if (!["auto", "fish", "elevenlabs"].includes(requestedProvider)) {
+      if (!["auto", "gemini", "fish", "elevenlabs"].includes(requestedProvider)) {
         return json({ error: "INVALID_TTS_PROVIDER" }, 400);
       }
       const fishKey = Deno.env.get("FISH_AUDIO_API_KEY") ?? "";
       const elevenKey = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
+      const geminiServiceAccount = Deno.env.get("GEMINI_TTS_SERVICE_ACCOUNT_JSON") ?? "";
       const provider = requestedProvider === "auto"
-        ? (fishKey ? "fish" : "elevenlabs")
+        ? (geminiServiceAccount ? "gemini" : fishKey ? "fish" : elevenKey ? "elevenlabs" : "")
         : requestedProvider;
+      if (!provider) return json({ error: "TTS_NOT_CONFIGURED" }, 503);
       if (provider === "fish" && !fishKey) return json({ error: "FISH_AUDIO_NOT_CONFIGURED" }, 503);
       if (provider === "elevenlabs" && !elevenKey) return json({ error: "VOICE_AI_NOT_CONFIGURED" }, 503);
+      if (provider === "gemini" && !geminiServiceAccount) return json({ error: "GEMINI_TTS_NOT_CONFIGURED" }, 503);
 
       const localeCode = locale.split(/[-_]/)[0].toUpperCase();
       const narratorCode = String(body.narrator ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "_");
@@ -200,7 +264,47 @@ export default {
       }
 
       let audioBytes: Uint8Array;
-      if (provider === "fish") {
+      let audioContentType = "audio/mpeg";
+      let audioExtension = "mp3";
+      if (provider === "gemini") {
+        const { token, projectId } = await getGoogleTtsAccessToken(geminiServiceAccount);
+        const location = Deno.env.get("GEMINI_TTS_LOCATION") ?? "eu";
+        const model = Deno.env.get("GEMINI_TTS_MODEL") ?? "gemini-3.8-flash-tts";
+        const voice = Deno.env.get("GEMINI_TTS_VOICE") ?? "Charon";
+        const style = requestedTone === "warm" ? "Warm, gentle, intimate narration with natural pauses."
+          : requestedTone === "reflective" ? "Reflective, unhurried narration with soft emphasis."
+          : requestedTone === "clear" ? "Clear, steady, articulate narration."
+          : "Calm, reassuring, unhurried narration.";
+        const endpoint = "https://aiplatform." + location + ".rep.googleapis.com/v1/projects/"
+          + encodeURIComponent(projectId) + "/locations/" + encodeURIComponent(location)
+          + "/publishers/google/models/" + encodeURIComponent(model) + ":generateContent";
+        const speech = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: style + "\n\nRead the following text exactly as written, in the language it is written.\n" + text }] }],
+            generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { voice } } },
+          }),
+          signal: AbortSignal.timeout(90000),
+        });
+        const result = await speech.json();
+        if (!speech.ok) return json({ error: "GEMINI_TTS_PROVIDER_ERROR", provider_status: speech.status }, 502);
+        const audioPart = result?.candidates?.[0]?.content?.parts?.find((part: any) => part?.inlineData?.data);
+        const encoded = audioPart?.inlineData?.data;
+        const mimeType = String(audioPart?.inlineData?.mimeType ?? "audio/wav");
+        if (typeof encoded !== "string" || !encoded) return json({ error: "GEMINI_TTS_EMPTY_AUDIO" }, 502);
+        const decoded = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+        if (/audio\/L16|audio\/pcm/i.test(mimeType)) {
+          const rate = Number(mimeType.match(/rate=(\d+)/i)?.[1] ?? 24000);
+          audioBytes = pcm16ToWav(decoded, rate);
+          audioContentType = "audio/wav";
+          audioExtension = "wav";
+        } else {
+          audioBytes = decoded;
+          audioContentType = mimeType.split(";")[0] || "audio/wav";
+          audioExtension = audioContentType.includes("mpeg") ? "mp3" : "wav";
+        }
+      } else if (provider === "fish") {
         const referenceId = (narratorCode ? Deno.env.get("FISH_AUDIO_VOICE_ID_" + narratorCode + "_" + localeCode) : null)
           ?? (narratorCode ? Deno.env.get("FISH_AUDIO_VOICE_ID_" + narratorCode) : null)
           ?? Deno.env.get("FISH_AUDIO_VOICE_ID_" + localeCode)
@@ -260,9 +364,9 @@ export default {
         return json({ error: "INVALID_AUDIO_RESPONSE" }, 502);
       }
       if (contentId) {
-        const audioPath = userId + "/" + contentId + "/" + provider + "-" + crypto.randomUUID() + ".mp3";
+        const audioPath = userId + "/" + contentId + "/" + provider + "-" + crypto.randomUUID() + "." + audioExtension;
         const { error: uploadError } = await ctx.supabase.storage.from("navayi-private")
-          .upload(audioPath, audioBytes, { contentType: "audio/mpeg", upsert: false });
+          .upload(audioPath, audioBytes, { contentType: audioContentType, upsert: false });
         if (uploadError) return json({ error: "AUDIO_STORAGE_FAILED" }, 500);
         const { error: updateError } = await ctx.supabase.from("generated_contents")
           .update({ audio_path: audioPath, status: "audio_ready", updated_at: new Date().toISOString() })
@@ -272,7 +376,7 @@ export default {
       }
       return new Response(audioBytes, {
         status: 200,
-        headers: { ...corsHeaders, "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+        headers: { ...corsHeaders, "Content-Type": audioContentType, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
       });
     }
 
