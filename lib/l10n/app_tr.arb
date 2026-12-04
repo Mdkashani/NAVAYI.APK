@@ -167,5 +167,6 @@
   "generationFailed": "Oluşturma başarısız",
   "playerRestart": "Oynatmayı yeniden başlat",
   "retry": "Yeniden dene",
-  "librarySubtitle": "Kaydedilmiş deneyimlerin ve ses dosyaların."
+  "librarySubtitle": "Kaydedilmiş deneyimlerin ve ses dosyaların.",
+  "playerNoSavedAudio": "Henüz oynatılabilir bir ses kaydedilmedi. Önce Yaratıcı Stüdyo'da bir deneyim oluştur."
 }
