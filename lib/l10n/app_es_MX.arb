@@ -69,5 +69,21 @@
   "peaceful": "En paz",
   "reflective": "Reflexivo",
   "tender": "Tierno",
-  "grateful": "Agradecido"
+  "grateful": "Agradecido",
+  "authContinueGoogle": "Continuar con Google",
+  "authOrEmail": "O CONTINUAR CON CORREO",
+  "authSignUp": "Registrarse",
+  "authEmailHint": "Introduce un correo electrónico válido.",
+  "authPasswordHint": "Al menos 6 caracteres",
+  "authForgotPassword": "¿Olvidaste tu contraseña?",
+  "authCreateAccount": "Crear cuenta",
+  "authSubmitSignIn": "Iniciar sesión",
+  "authTerms": "Al continuar, aceptas los términos y la política de privacidad de NAVAYI.",
+  "authAccountCreated": "Cuenta creada. Abre el enlace de verificación enviado a tu correo y luego inicia sesión.",
+  "authResetSent": "Se envió el enlace para restablecer la contraseña a tu correo.",
+  "authEnterEmailFirst": "Primero, introduce un correo electrónico válido.",
+  "authInvalidCredentials": "El correo electrónico o la contraseña no son correctos.",
+  "authAlreadyRegistered": "Este correo ya está registrado. Inicia sesión.",
+  "authPasswordMin": "La contraseña debe tener al menos 6 caracteres.",
+  "authGoogleDisabled": "El inicio de sesión con Google aún no está habilitado en el servidor."
 }

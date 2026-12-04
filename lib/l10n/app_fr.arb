@@ -69,5 +69,21 @@
   "peaceful": "Paisible",
   "reflective": "Réfléchi",
   "tender": "Tendre",
-  "grateful": "Reconnaissant"
+  "grateful": "Reconnaissant",
+  "authContinueGoogle": "Continuer avec Google",
+  "authOrEmail": "OU CONTINUER PAR E-MAIL",
+  "authSignUp": "S’inscrire",
+  "authEmailHint": "Saisissez une adresse e-mail valide.",
+  "authPasswordHint": "Au moins 6 caractères",
+  "authForgotPassword": "Mot de passe oublié ?",
+  "authCreateAccount": "Créer un compte",
+  "authSubmitSignIn": "Se connecter",
+  "authTerms": "En continuant, vous acceptez les conditions et la politique de confidentialité de NAVAYI.",
+  "authAccountCreated": "Compte créé. Ouvrez le lien de vérification reçu par e-mail, puis connectez-vous.",
+  "authResetSent": "Le lien de réinitialisation du mot de passe a été envoyé par e-mail.",
+  "authEnterEmailFirst": "Saisissez d’abord une adresse e-mail valide.",
+  "authInvalidCredentials": "L’adresse e-mail ou le mot de passe est incorrect.",
+  "authAlreadyRegistered": "Cette adresse e-mail est déjà enregistrée. Connectez-vous.",
+  "authPasswordMin": "Le mot de passe doit comporter au moins 6 caractères.",
+  "authGoogleDisabled": "La connexion Google n’est pas encore activée dans les paramètres du serveur."
 }

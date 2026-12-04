@@ -69,5 +69,21 @@
   "peaceful": "Huzurlu",
   "reflective": "Düşünceli",
   "tender": "Şefkatli",
-  "grateful": "Minnettar"
+  "grateful": "Minnettar",
+  "authContinueGoogle": "Google ile devam et",
+  "authOrEmail": "VEYA E-POSTA İLE DEVAM ET",
+  "authSignUp": "Kaydol",
+  "authEmailHint": "Geçerli bir e-posta adresi girin.",
+  "authPasswordHint": "En az 6 karakter",
+  "authForgotPassword": "Şifrenizi mi unuttunuz?",
+  "authCreateAccount": "Hesap oluştur",
+  "authSubmitSignIn": "Giriş yap",
+  "authTerms": "Devam ederek NAVAYI Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul etmiş olursunuz.",
+  "authAccountCreated": "Hesap oluşturuldu. E-postana gönderilen doğrulama bağlantısını açıp giriş yap.",
+  "authResetSent": "Şifre sıfırlama bağlantısı e-postana gönderildi.",
+  "authEnterEmailFirst": "Önce geçerli bir e-posta adresi girin.",
+  "authInvalidCredentials": "E-posta veya şifre yanlış.",
+  "authAlreadyRegistered": "Bu e-posta zaten kayıtlı. Giriş yap.",
+  "authPasswordMin": "Şifre en az 6 karakter olmalıdır.",
+  "authGoogleDisabled": "Google ile giriş sunucu ayarlarında henüz etkinleştirilmedi."
 }
