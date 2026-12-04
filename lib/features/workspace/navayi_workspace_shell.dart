@@ -77,10 +77,22 @@ class _NavayiWorkspaceShellState extends State<NavayiWorkspaceShell> {
         'دختر جوان' => 'young_female',
         _ => 'young_male',
       };
-      final isPersian = _voiceLanguageTag.toLowerCase().startsWith('fa');
-      final sample = isPersian
-          ? 'سلام. این یک نمونه کوتاه از صدای راوی نوائی است. چند لحظه مکث کن و به آرامش این لحظه توجه کن.'
-          : 'Welcome to NAVAYI. Take a slow breath, settle into this moment, and let the day become quieter.';
+      final language = _voiceLanguageTag.toLowerCase();
+      final samples = <String, String>{
+        'fa': 'سلام. این یک نمونه کوتاه از صدای راوی نوائی است. چند لحظه مکث کن و به آرامش این لحظه توجه کن.',
+        'en': 'Welcome to NAVAYI. Take a slow breath, settle into this moment, and let the day become quieter.',
+        'ar': 'مرحباً بك في نواي. خذ نفساً هادئاً، واستقر في هذه اللحظة، ودع ضجيج اليوم يهدأ.',
+        'de': 'Willkommen bei NAVAYI. Atme langsam ein, komm in diesem Moment an und lass den Tag ruhiger werden.',
+        'fr': 'Bienvenue sur NAVAYI. Respirez lentement, accueillez cet instant et laissez la journée s’apaiser.',
+        'es': 'Te damos la bienvenida a NAVAYI. Respira despacio, quédate en este momento y deja que el día se calme.',
+        'tr': 'NAVAYI’ye hoş geldin. Yavaşça nefes al, bu ana odaklan ve günün sakinleşmesine izin ver.',
+        'it': 'Benvenuto in NAVAYI. Respira lentamente, resta in questo momento e lascia che la giornata si calmi.',
+        'ko': '나바이에 오신 것을 환영합니다. 천천히 숨을 쉬고 지금 이 순간에 머물며 하루의 긴장을 내려놓으세요.',
+        'hi': 'NAVAYI में आपका स्वागत है। धीरे से साँस लें, इस पल में ठहरें और दिन की भागदौड़ को शांत होने दें।',
+        'zh': '欢迎来到 NAVAYI。慢慢深呼吸，安住于此刻，让一天的喧嚣渐渐平静下来。',
+      };
+      final languageCode = language.split(RegExp('[-_]')).first;
+      final sample = samples[language] ?? samples[languageCode] ?? samples['en']!;
       final bytes = await NavayiContentService.previewNarration(
         text: sample,
         locale: _voiceLanguageTag,

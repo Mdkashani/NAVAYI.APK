@@ -73,6 +73,7 @@ class NavayiContentService {
     required String text,
     required String locale,
     required String narrator,
+    required String tone,
   }) async {
     final result = await NavayiBackend.invokeApi({
       'action': 'tts_generate',
@@ -80,6 +81,7 @@ class NavayiContentService {
       'text': text,
       'locale': locale,
       'narrator': narrator,
+      'tone': tone,
     });
     final path = result['audio_path'];
     if (path is! String || path.isEmpty) {
