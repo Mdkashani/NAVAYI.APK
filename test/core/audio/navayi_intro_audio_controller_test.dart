@@ -142,6 +142,38 @@ void main() {
     await completions.close();
   });
 
+
+  test('completion arriving while lifecycle-paused is deferred until resume', () async {
+    final fake = FakeNavayiAudioPlayerPort();
+    final completions = StreamController<void>();
+    final controller = NavayiIntroAudioController(
+      fake,
+      completionEvents: completions.stream,
+    );
+
+    await controller.startIntroSequence();
+    await controller.pauseForLifecycle();
+    completions.add(null);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    // A stale completion must not start audio while the app is backgrounded.
+    expect(fake.playCalls, 1);
+    expect(fake.playing, isFalse);
+
+    await controller.resumeAfterLifecycle();
+    expect(fake.playCalls, 2);
+    expect(fake.playing, isTrue);
+
+    completions.add(null);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(fake.playCalls, 2);
+    expect(fake.playing, isFalse);
+
+    await controller.shutdown();
+    controller.dispose();
+    await completions.close();
+  });
+
   test('two consecutive Stops remain safe', () async {
     final fake = FakeNavayiAudioPlayerPort();
     final controller = NavayiIntroAudioController(fake);
