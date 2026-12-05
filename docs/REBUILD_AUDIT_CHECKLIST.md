@@ -177,3 +177,9 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 ### 7. VoiceStudio.sh
 - [x] Evaluated the published docs and recorded the self-hosted/offline-content decision.
 - [ ] Production cloud integration remains blocked until a supported hosted API and credential are publicly available or a managed host is provisioned.
+
+
+### CI follow-up for audio lifecycle regression
+- [ ] CI run `47469529101` failed on commit `58978c1546fbcc7abd53e2e1727383b38b3fd09a`; the connected GitHub job response exposed no step details or downloadable logs, so the failure cause is not established.
+- [ ] A failed-job rerun was requested (attempt 2); it also returned failure without step details.
+- [ ] Do not mark the lifecycle race regression as CI-validated until a run exposes successful analyze and test steps.
