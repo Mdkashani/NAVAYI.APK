@@ -167,5 +167,6 @@
   "generationFailed": "Erstellung fehlgeschlagen",
   "playerRestart": "Wiedergabe neu starten",
   "retry": "Erneut versuchen",
-  "librarySubtitle": "Deine gespeicherten Erlebnisse und Audiodateien."
+  "librarySubtitle": "Deine gespeicherten Erlebnisse und Audiodateien.",
+  "playerNoSavedAudio": "Es ist noch kein abspielbares Audio gespeichert. Erstelle zuerst ein Erlebnis im Kreativstudio."
 }

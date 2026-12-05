@@ -8,3 +8,17 @@ build/
 .vscode/
 *.iml
 .DS_Store
+
+# Local/build outputs and secrets
+/build/
+/.dart_tool/
+/.flutter-plugins
+/.flutter-plugins-dependencies
+/android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
