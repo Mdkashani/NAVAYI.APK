@@ -145,3 +145,35 @@ Backup branch: `backup/pre-rebuild-2026-12-04`
 - [ ] Do not integrate VoiceStudio as NAVAYI's production cloud TTS provider unless a supported hosted endpoint and API credential become available, or a separately managed server is provisioned.
 - [ ] If self-hosted later, verify hardware capacity, uptime, security, model/voice licenses, and AGPL-3.0 obligations before commercial deployment.
 - Decision: retain VoiceStudio as a candidate for self-hosted voice generation and offline content production; do not make NAVAYI's Android app depend on a developer's localhost API.
+
+
+## Ordered execution batch 1 — live progress update (2026-12-05)
+
+### 1. Repository and CI baseline
+- [x] Re-checked the isolated rebuild branch and open Draft PR; main remains unchanged.
+- [x] Confirmed CI run `47412393494` passed on the prior branch head `d4cf6715e466128d3e752b2aee8ffdf5e840a1f5`.
+- [ ] CI for the new audio-race fix commits must pass before these code changes are considered validated.
+- [ ] Release APK on the new head and physical-device installation remain unverified.
+
+### 2. Intro music sequence
+- [x] Audited fixed-volume, original-asset, exactly-two-natural-plays implementation and existing automated tests.
+- [x] Added a regression guard: completion events received while lifecycle-paused are deferred until foreground resume, preventing a stale completion callback from restarting audio in the background.
+- [x] Added an automated regression test for that race.
+- [ ] Await CI for the new regression test.
+- [ ] Physical-device verification remains open.
+
+### 3. Audio lifecycle
+- [x] Source audit of pause/resume and workspace stop lifecycle.
+- [x] Added handling for a completion event arriving during lifecycle pause.
+- [ ] Device checks for lock screen, app switching, incoming calls, and slow startup remain open.
+
+### 4. Player and Living Light
+- [x] Confirmed Library-backed signed-URL playback and content-linked session recording in source.
+- [ ] Live Storage playback and session persistence remain unverified.
+- [ ] Spectrum-reactive Living Light is not implemented.
+- [ ] Independent narrator/music/ambient mixer is not implemented.
+- [ ] Multi-layer dynamic soundscape is not implemented.
+
+### 7. VoiceStudio.sh
+- [x] Evaluated the published docs and recorded the self-hosted/offline-content decision.
+- [ ] Production cloud integration remains blocked until a supported hosted API and credential are publicly available or a managed host is provisioned.
