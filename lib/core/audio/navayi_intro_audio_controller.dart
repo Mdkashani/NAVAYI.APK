@@ -33,6 +33,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
   bool _sourceLoaded = false;
   bool _introSequenceActive = false;
   bool _lifecyclePaused = false;
+  bool _completionPendingWhilePaused = false;
   int _introPlaysStarted = 0;
   StreamSubscription<void>? _completionSubscription;
   double _currentVolume = 0;
@@ -69,6 +70,13 @@ class NavayiIntroAudioController extends ChangeNotifier {
 
   Future<void> _handleNaturalCompletion() async {
     if (_disposed || _shutdownStarted || !_introSequenceActive) return;
+    if (_lifecyclePaused) {
+      _completionPendingWhilePaused = true;
+      _playing = false;
+      _currentVolume = 0;
+      _notify();
+      return;
+    }
     _playing = false;
     _currentVolume = 0;
     _notify();
@@ -106,6 +114,12 @@ class NavayiIntroAudioController extends ChangeNotifier {
         !_introSequenceActive ||
         _disposed ||
         _shutdownStarted) {
+      return;
+    }
+    if (_completionPendingWhilePaused) {
+      _completionPendingWhilePaused = false;
+      _lifecyclePaused = false;
+      await _handleNaturalCompletion();
       return;
     }
     await _startPlayback();
@@ -147,6 +161,7 @@ class NavayiIntroAudioController extends ChangeNotifier {
     ++_generation;
     _introSequenceActive = false;
     _lifecyclePaused = false;
+    _completionPendingWhilePaused = false;
     _playing = false;
     _currentVolume = 0;
     _notify();
@@ -163,6 +178,8 @@ class NavayiIntroAudioController extends ChangeNotifier {
     _shutdownStarted = true;
     ++_generation;
     _introSequenceActive = false;
+    _lifecyclePaused = false;
+    _completionPendingWhilePaused = false;
     _playing = false;
     _currentVolume = 0;
     await _completionSubscription?.cancel();
