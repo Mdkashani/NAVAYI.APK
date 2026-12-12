@@ -1,241 +1,97 @@
-import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
-import { ScreenContainer } from "@/components/screen-container";
-import { ThemedView } from "@/components/themed-view";
-import { IconSymbol } from "@/components/ui/icon-symbol";
-import { SchemeColors, type ColorScheme } from "@/constants/theme";
-import { useColors } from "@/hooks/use-colors";
-import { useThemeContext } from "@/lib/theme-provider";
-
-type PaletteName = keyof typeof SchemeColors.light;
-
-const paletteNames: PaletteName[] = Object.keys(SchemeColors.light) as PaletteName[];
-
-function ColorSwatch({ name, value }: { name: PaletteName; value: string }) {
-  return (
-    <View className="flex-row items-center justify-between rounded-xl border border-border px-3 py-2">
-      <View className="flex-row items-center gap-3">
-        <View className="h-6 w-6 rounded-full border border-border" style={{ backgroundColor: value }} />
-        <Text className="text-sm font-semibold text-foreground">{name}</Text>
-      </View>
-      <Text className="text-xs font-mono text-muted">{value}</Text>
-    </View>
-  );
-}
+import { AUDIO_ITEMS, COLORS, MOODS } from "@/constants/navayi";
+import {
+  AmbientBackdrop,
+  AudioRow,
+  BackHeader,
+  BrandMark,
+  InfoBanner,
+  LivingLight,
+  MiniPlayer,
+  MoodOrb,
+  NavayiScreen,
+  OutlineButton,
+  Pill,
+  PrimaryButton,
+  ProgressBar,
+  QuickActionCard,
+  RealmCard,
+  ToggleRow,
+  Waveform,
+  styles,
+} from "@/components/navayi";
 
 export default function ThemeLabScreen() {
-  const [pressCount, setPressCount] = useState(0);
-  const [lastAction, setLastAction] = useState<string>("None yet");
-  const { colorScheme, setColorScheme } = useThemeContext();
-  const colors = useColors();
-
-  const swatches = useMemo(
-    () =>
-      paletteNames.map((name) => ({
-        name,
-        value: SchemeColors[colorScheme][name],
-      })),
-    [colorScheme],
-  );
-
-  const tileStyles = useMemo(() => {
-    const build = (scheme: ColorScheme) => ({
-      background: SchemeColors[scheme].background,
-      border: SchemeColors[scheme].border,
-      text: SchemeColors[scheme].foreground,
-      subText: SchemeColors[scheme].muted,
-      activeBackground: SchemeColors[scheme].primary,
-      activeText: SchemeColors[scheme].background,
-    });
-    return {
-      light: build("light"),
-      dark: build("dark"),
-    };
-  }, []);
+  const [selectedMood, setSelectedMood] = useState(MOODS[0]);
+  const [playing, setPlaying] = useState(true);
+  const [ambientOn, setAmbientOn] = useState(true);
 
   return (
-    <ScreenContainer className="p-5">
-      <ScrollView className="flex-1">
-        <View className="gap-4 pb-8">
-          <View className="flex-row gap-2">
-            {(["light", "dark"] as ColorScheme[]).map((scheme) => (
-              <Pressable
-                key={scheme}
-                style={[
-                  styles.schemeToggle,
-                  {
-                    backgroundColor:
-                      colorScheme === scheme
-                        ? tileStyles[scheme].activeBackground
-                        : tileStyles[scheme].background,
-                    borderColor:
-                      colorScheme === scheme
-                        ? tileStyles[scheme].activeBackground
-                        : tileStyles[scheme].border,
-                  },
-                ]}
-                onPress={() => {
-                  setColorScheme(scheme);
-                  setLastAction(`Applied ${scheme} globally`);
-                }}
-              >
-                <Text
-                  style={[
-                    styles.schemeToggleTitle,
-                    {
-                      color:
-                        colorScheme === scheme
-                          ? tileStyles[scheme].activeText
-                          : tileStyles[scheme].text,
-                    },
-                  ]}
-                >
-                  {scheme === "light" ? "Light preview" : "Dark preview"}
-                </Text>
-                <Text
-                  style={[
-                    styles.schemeToggleSubtitle,
-                    {
-                      color:
-                        colorScheme === scheme
-                          ? tileStyles[scheme].activeText
-                          : tileStyles[scheme].subText,
-                    },
-                  ]}
-                >
-                  Global theme (NativeWind + useColors)
-                </Text>
-              </Pressable>
-            ))}
+    <NavayiScreen>
+      <BackHeader title="NAVAYI UI Kit" subtitle="Live component contracts" />
+
+      <View style={labStyles.brandRow}>
+        <BrandMark />
+        <Pill accent="gold" icon="code-slash-outline">DEV PREVIEW</Pill>
+      </View>
+      <Text style={[styles.title, { marginTop: 18 }]}>A living language for quiet moments.</Text>
+      <Text style={[styles.body, { marginTop: 9 }]}>This route renders the same primitives used by Home, Player, Sleep, Create and Library.</Text>
+
+      <Text style={[styles.eyebrow, labStyles.sectionEyebrow]}>ATMOSPHERE</Text>
+      <AmbientBackdrop accent={selectedMood.accent} secondary="blue" intensity={1.25} style={labStyles.atmosphereCard}>
+        <View style={styles.between}>
+          <View style={{ flex: 1, paddingRight: 10 }}>
+            <Pill accent={selectedMood.accent} icon={selectedMood.icon}>{selectedMood.label}</Pill>
+            <Text style={labStyles.heroTitle}>{selectedMood.prompt}</Text>
+            <Text style={styles.body}>Living Light communicates presence and progress without visual noise.</Text>
           </View>
-
-          <ThemedView className="rounded-2xl border border-border p-4">
-            <Text className="text-lg font-bold text-foreground">
-              Tailwind tokens
-            </Text>
-            <Text className="mt-1 text-sm text-muted">
-              Buttons and badges driven by global {colorScheme} palette
-            </Text>
-
-            <View className="mt-4 flex-row flex-wrap gap-2">
-              <TouchableOpacity
-                className="rounded-full px-4 py-2"
-                style={{ backgroundColor: SchemeColors[colorScheme].primary }}
-                onPress={() => {
-                  setPressCount((count) => count + 1);
-                  setLastAction("Pressed Primary token");
-                }}
-              >
-                <Text className="text-sm font-semibold text-background">Primary</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="rounded-full px-4 py-2 border border-border"
-                style={{ backgroundColor: SchemeColors[colorScheme].surface }}
-                onPress={() => {
-                  setPressCount((count) => count + 1);
-                  setLastAction("Pressed Surface token");
-                }}
-              >
-                <Text className="text-sm font-semibold text-foreground">
-                  Surface
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="rounded-full px-4 py-2"
-                style={{ backgroundColor: SchemeColors[colorScheme].success }}
-                onPress={() => {
-                  setPressCount((count) => count + 1);
-                  setLastAction("Pressed Success token");
-                }}
-              >
-                <Text className="text-sm font-semibold text-background">
-                  Success
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="rounded-full px-4 py-2"
-                style={{ backgroundColor: SchemeColors[colorScheme].warning }}
-                onPress={() => {
-                  setPressCount((count) => count + 1);
-                  setLastAction("Pressed Warning token");
-                }}
-              >
-                <Text className="text-sm font-semibold text-background">
-                  Warning
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="rounded-full px-4 py-2"
-                style={{ backgroundColor: SchemeColors[colorScheme].error }}
-                onPress={() => {
-                  setPressCount((count) => count + 1);
-                  setLastAction("Pressed Error token");
-                }}
-              >
-                <Text className="text-sm font-semibold text-background">
-                  Error
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <View className="mt-4 rounded-xl bg-background p-4 border border-border">
-              <Text className="text-base font-semibold text-foreground">
-                useColors()
-              </Text>
-              <Text className="mt-1 text-sm text-muted">
-                Background: {colors.background} • Text: {colors.text} • Tint: {colors.tint}
-              </Text>
-              <Text className="text-xs text-muted">
-                (Pressable uses style; Tailwind on Pressable is disabled via remap)
-              </Text>
-              <View className="mt-3 gap-2">
-                <View className="flex-row items-center gap-2">
-                  <IconSymbol name="house.fill" color={colors.tint} size={20} />
-                  <Text className="text-sm text-foreground">
-                    Press count: {pressCount}
-                  </Text>
-                </View>
-                <Text className="text-sm text-muted">
-                  Last action: {lastAction}
-                </Text>
-              </View>
-            </View>
-          </ThemedView>
-
-          <ThemedView className="rounded-2xl border border-border p-4">
-            <Text className="text-lg font-bold text-foreground">
-              Palette values
-            </Text>
-            <Text className="mt-1 text-sm text-muted">
-              Live values for the selected scheme
-            </Text>
-            <View className="mt-3 gap-2">
-              {swatches.map((item) => (
-                <ColorSwatch key={item.name} name={item.name} value={item.value} />
-              ))}
-            </View>
-          </ThemedView>
+          <LivingLight accent={selectedMood.accent} progress={0.42} />
         </View>
-      </ScrollView>
-    </ScreenContainer>
+        <ProgressBar progress={0.42} color={COLORS[selectedMood.accent]} />
+      </AmbientBackdrop>
+
+      <Text style={[styles.eyebrow, labStyles.sectionEyebrow]}>MOOD INPUT</Text>
+      <View style={labStyles.moodRail}>
+        {MOODS.map((mood) => (
+          <MoodOrb key={mood.label} mood={mood} selected={mood.label === selectedMood.label} onPress={() => setSelectedMood(mood)} />
+        ))}
+      </View>
+
+      <Text style={[styles.eyebrow, labStyles.sectionEyebrow]}>ACTIONS</Text>
+      <View style={labStyles.buttonRow}>
+        <PrimaryButton title="Primary CTA" icon="arrow-forward" full={false} onPress={() => setPlaying((value) => !value)} />
+        <OutlineButton title="Secondary" icon="options-outline" onPress={() => setAmbientOn((value) => !value)} />
+      </View>
+      <View style={labStyles.quickGrid}>
+        <QuickActionCard icon="moon-outline" title="Sleep" subtitle="Stories & timers" accent="lavender" onPress={() => setSelectedMood(MOODS[0])} />
+        <QuickActionCard icon="mic-outline" title="Voice" subtitle="Private moment" accent="warm" onPress={() => setSelectedMood(MOODS[3])} />
+        <QuickActionCard icon="sparkles-outline" title="Discover" subtitle="New realms" accent="gold" onPress={() => setSelectedMood(MOODS[4])} />
+      </View>
+
+      <Text style={[styles.eyebrow, labStyles.sectionEyebrow]}>CONTENT ROWS</Text>
+      <RealmCard title="Moonlit Harbor" subtitle="A warm story carried by slow ocean light." meta="8 min · Story" accent="lavender" icon="moon-outline" wide onPress={() => setPlaying(true)} />
+      <AudioRow item={AUDIO_ITEMS[0]} playing={playing} onPress={() => setPlaying((value) => !value)} />
+      <AudioRow item={AUDIO_ITEMS[1]} onPress={() => setPlaying(true)} />
+      <Waveform active={playing ? 11 : 5} color={COLORS[selectedMood.accent]} />
+
+      <Text style={[styles.eyebrow, labStyles.sectionEyebrow]}>STATE & PRIVACY</Text>
+      <ToggleRow icon="water-outline" title="Ambient layer" subtitle={ambientOn ? "Rain is softly present" : "Voice only"} value={ambientOn} onValueChange={setAmbientOn} />
+      <InfoBanner icon="shield-checkmark-outline" accent="teal" title="Prototype boundary" body="Voice generation and memory processing are represented as product surfaces; no permanent recording is implied here." />
+
+      <Text style={[styles.eyebrow, labStyles.sectionEyebrow]}>PLAYER CONTEXT</Text>
+      <MiniPlayer playing={playing} onPlayingChange={setPlaying} />
+    </NavayiScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  schemeToggle: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 4,
-  },
-  schemeToggleTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  schemeToggleSubtitle: {
-    fontSize: 12,
-  },
+const labStyles = StyleSheet.create({
+  brandRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  sectionEyebrow: { marginTop: 30, marginBottom: 12 },
+  atmosphereCard: { borderRadius: 28, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surface, padding: 20, marginTop: 18, gap: 18 },
+  heroTitle: { color: COLORS.text, fontSize: 20, lineHeight: 25, fontWeight: "800", marginTop: 15, marginBottom: 8 },
+  moodRail: { flexDirection: "row", justifyContent: "space-between" },
+  buttonRow: { flexDirection: "row", gap: 10 },
+  quickGrid: { flexDirection: "row", gap: 8, marginTop: 12 },
 });

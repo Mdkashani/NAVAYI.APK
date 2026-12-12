@@ -13,6 +13,7 @@ import {
   MoodOrb,
   NavayiScreen,
   Pill,
+  QuickActionCard,
   RealmCard,
   SectionHeader,
   styles,
@@ -60,9 +61,9 @@ export default function HomeScreen() {
       </ScrollView>
 
       <View style={homeStyles.quickGrid}>
-        <QuickPath icon="moon-outline" title="Sleep" subtitle="Stories & timers" accent="lavender" onPress={() => router.push("/sleep")} />
-        <QuickPath icon="mic-outline" title="Voice" subtitle="A private moment" accent="warm" onPress={() => router.push("/voice")} />
-        <QuickPath icon="compass-outline" title="Explore" subtitle="Find a new realm" accent="teal" onPress={() => router.push("/explore")} />
+        <QuickActionCard icon="moon-outline" title="Sleep" subtitle="Stories & timers" accent="lavender" onPress={() => router.push("/sleep")} />
+        <QuickActionCard icon="mic-outline" title="Voice" subtitle="A private moment" accent="warm" onPress={() => router.push("/voice")} />
+        <QuickActionCard icon="compass-outline" title="Explore" subtitle="Find a new realm" accent="teal" onPress={() => router.push("/explore")} />
       </View>
 
       <SectionHeader title="Continue listening" action="See all" onAction={() => router.push("/player")} />
@@ -109,12 +110,4 @@ const homeStyles = StyleSheet.create({
   dailyCard: { borderRadius: 23, padding: 18, backgroundColor: `${COLORS.gold}10`, borderWidth: 1, borderColor: `${COLORS.gold}35` },
   dailyTitle: { color: COLORS.text, fontSize: 18, fontWeight: "800", marginTop: 5 },
   quickGrid: { flexDirection: "row", gap: 8, marginTop: 18 },
-  quickPath: { flex: 1, minHeight: 82, borderRadius: 18, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surface, padding: 11 },
-  quickIcon: { width: 28, height: 28, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 7 },
-  quickTitle: { color: COLORS.text, fontSize: 12, fontWeight: "800" },
-  quickSubtitle: { color: COLORS.muted, fontSize: 10, marginTop: 3 },
 });
-
-function QuickPath({ icon, title, subtitle, accent, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; subtitle: string; accent: "lavender" | "warm" | "teal"; onPress: () => void }) {
-  return <Pressable onPress={onPress} style={({ pressed }) => [homeStyles.quickPath, pressed && { opacity: 0.72 }]}><View style={[homeStyles.quickIcon, { backgroundColor: `${COLORS[accent]}1B` }]}><Ionicons name={icon} size={16} color={COLORS[accent]} /></View><Text style={homeStyles.quickTitle}>{title}</Text><Text style={homeStyles.quickSubtitle}>{subtitle}</Text></Pressable>;
-}

@@ -17,6 +17,7 @@ import type { ReactNode } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { COLORS, type Accent, type AudioItem, type Mood } from "@/constants/navayi";
+import { accentColor } from "./tokens";
 
 export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.ink },
@@ -32,15 +33,6 @@ export const styles = StyleSheet.create({
   card: { backgroundColor: COLORS.surface, borderColor: COLORS.border, borderWidth: 1, borderRadius: 24 },
   mutedCard: { backgroundColor: COLORS.surfaceMuted, borderColor: COLORS.border, borderWidth: 1, borderRadius: 22 },
 });
-
-const accentColor = (accent: Accent = "lavender"): string => {
-  if (accent === "lavender") return COLORS.lavender;
-  if (accent === "blue") return COLORS.blue;
-  if (accent === "teal") return COLORS.teal;
-  if (accent === "gold") return COLORS.gold;
-  if (accent === "warm") return COLORS.warm;
-  return COLORS.lavender;
-};
 
 export function NavayiScreen({
   children,
@@ -133,6 +125,7 @@ export function IconButton({
   tint = COLORS.text,
   size = 42,
   filled = false,
+  disabled = false,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   onPress?: () => void;
@@ -140,15 +133,20 @@ export function IconButton({
   tint?: string;
   size?: number;
   filled?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityLabel={label}
-      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label ?? String(icon)}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
         localStyles.iconButton,
         { width: size, height: size, borderRadius: size / 2, backgroundColor: filled ? COLORS.lavender : COLORS.surfaceMuted },
-        pressed && { opacity: 0.72, transform: [{ scale: 0.96 }] },
+        pressed && !disabled && { opacity: 0.72, transform: [{ scale: 0.96 }] },
+        disabled && { opacity: 0.42 },
       ]}
     >
       <Ionicons name={icon} size={20} color={filled ? COLORS.ink : tint} />
@@ -200,20 +198,27 @@ export function PrimaryButton({
   icon,
   full = true,
   accent = "lavender",
+  disabled = false,
 }: {
   title: string;
   onPress?: () => void;
   icon?: keyof typeof Ionicons.glyphMap;
   full?: boolean;
   accent?: Accent;
+  disabled?: boolean;
 }) {
   return (
     <Pressable
-      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
         localStyles.primaryButton,
         { backgroundColor: accentColor(accent), alignSelf: full ? "stretch" : "flex-start" },
-        pressed && { opacity: 0.84, transform: [{ scale: 0.985 }] },
+        pressed && !disabled && { opacity: 0.84, transform: [{ scale: 0.985 }] },
+        disabled && { opacity: 0.42 },
       ]}
     >
       <Text style={localStyles.primaryText}>{title}</Text>
@@ -222,11 +227,15 @@ export function PrimaryButton({
   );
 }
 
-export function OutlineButton({ title, onPress, icon }: { title: string; onPress?: () => void; icon?: keyof typeof Ionicons.glyphMap }) {
+export function OutlineButton({ title, onPress, icon, disabled = false }: { title: string; onPress?: () => void; icon?: keyof typeof Ionicons.glyphMap; disabled?: boolean }) {
   return (
     <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [localStyles.outlineButton, pressed && { opacity: 0.7 }]}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={disabled ? undefined : onPress}
+      style={({ pressed }) => [localStyles.outlineButton, pressed && !disabled && { opacity: 0.7 }, disabled && { opacity: 0.42 }]}
     >
       <Text style={localStyles.outlineText}>{title}</Text>
       {icon && <Ionicons name={icon} size={17} color={COLORS.text} style={{ marginLeft: 8 }} />}
@@ -236,7 +245,7 @@ export function OutlineButton({ title, onPress, icon }: { title: string; onPress
 
 export function MoodOrb({ mood, selected, onPress }: { mood: Mood; selected?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [{ alignItems: "center", width: 74 }, pressed && { opacity: 0.75 }]}> 
+    <Pressable accessibilityRole="button" accessibilityLabel={mood.label} accessibilityState={{ selected }} onPress={onPress} style={({ pressed }) => [{ alignItems: "center", width: 74 }, pressed && { opacity: 0.75 }]}> 
       <View style={[localStyles.moodOrb, { backgroundColor: `${accentColor(mood.accent)}22`, borderColor: selected ? accentColor(mood.accent) : `${accentColor(mood.accent)}55` }, selected && localStyles.moodOrbSelected]}>
         <Ionicons name={mood.icon} size={23} color={accentColor(mood.accent)} />
       </View>
@@ -264,6 +273,8 @@ export function RealmCard({
 }) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Open ${title}`}
       onPress={onPress}
       style={({ pressed }) => [localStyles.realmCard, { width: wide ? "100%" : 252 }, pressed && { opacity: 0.78, transform: [{ scale: 0.985 }] }]}
     >
@@ -281,7 +292,7 @@ export function RealmCard({
 
 export function AudioRow({ item, onPress, playing = false }: { item: AudioItem; onPress?: () => void; playing?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [localStyles.audioRow, pressed && { opacity: 0.68 }]}> 
+    <Pressable accessibilityRole="button" accessibilityLabel={`${playing ? "Pause" : "Play"} ${item.title}`} onPress={onPress} style={({ pressed }) => [localStyles.audioRow, pressed && { opacity: 0.68 }]}> 
       <View style={[localStyles.audioThumb, { backgroundColor: `${accentColor(item.accent)}20` }]}>
         <Ionicons name={item.icon} size={20} color={accentColor(item.accent)} />
       </View>
@@ -305,6 +316,27 @@ export function Waveform({ active = 8, color = COLORS.lavender, compact = false 
   );
 }
 
+export function ProgressBar({ progress, color = COLORS.lavender, height = 4 }: { progress: number; color?: string; height?: number }) {
+  const safeProgress = Math.max(0, Math.min(1, progress));
+  return (
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 1, now: safeProgress }} style={{ height, borderRadius: height / 2, backgroundColor: COLORS.border, overflow: "hidden" }}>
+      <View style={{ width: `${safeProgress * 100}%`, height, borderRadius: height / 2, backgroundColor: color }} />
+    </View>
+  );
+}
+
+export function QuickActionCard({ icon, title, subtitle, accent = "lavender", onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; subtitle: string; accent?: Accent; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${subtitle}`} onPress={onPress} style={({ pressed }) => [localStyles.quickAction, pressed && { opacity: 0.72 }]}>
+      <View style={[localStyles.quickActionIcon, { backgroundColor: `${accentColor(accent)}1B` }]}>
+        <Ionicons name={icon} size={16} color={accentColor(accent)} />
+      </View>
+      <Text style={localStyles.quickActionTitle}>{title}</Text>
+      <Text style={localStyles.quickActionSubtitle}>{subtitle}</Text>
+    </Pressable>
+  );
+}
+
 export function LivingLight({ accent = "lavender", progress = 0.22, compact = false }: { accent?: Accent; progress?: number; compact?: boolean }) {
   const scale = useMemo(() => new Animated.Value(0.95), []);
   useEffect(() => {
@@ -324,18 +356,24 @@ export function LivingLight({ accent = "lavender", progress = 0.22, compact = fa
   );
 }
 
-export function MiniPlayer({ title = "Moonlit Harbor", subtitle = "Warm voice · 08:24", onPress }: { title?: string; subtitle?: string; onPress?: () => void }) {
+export function MiniPlayer({ title = "Moonlit Harbor", subtitle = "Warm voice · 08:24", onPress, playing: controlledPlaying, defaultPlaying = true, onPlayingChange }: { title?: string; subtitle?: string; onPress?: () => void; playing?: boolean; defaultPlaying?: boolean; onPlayingChange?: (playing: boolean) => void }) {
   const router = useRouter();
-  const [playing, setPlaying] = useState(true);
+  const [uncontrolledPlaying, setUncontrolledPlaying] = useState(defaultPlaying);
+  const playing = controlledPlaying ?? uncontrolledPlaying;
   const handlePress = onPress ?? (() => router.push("/player"));
+  const togglePlaying = () => {
+    const nextPlaying = !playing;
+    if (controlledPlaying === undefined) setUncontrolledPlaying(nextPlaying);
+    onPlayingChange?.(nextPlaying);
+  };
   return (
-    <Pressable onPress={handlePress} style={({ pressed }) => [localStyles.miniPlayer, pressed && { opacity: 0.82 }]}> 
+    <Pressable accessibilityRole="button" accessibilityLabel={`Open player: ${title}`} onPress={handlePress} style={({ pressed }) => [localStyles.miniPlayer, pressed && { opacity: 0.82 }]}> 
       <LivingLight compact accent="lavender" progress={0.42} />
       <View style={{ flex: 1, marginLeft: 10 }}>
         <Text numberOfLines={1} style={localStyles.miniTitle}>{title}</Text>
         <Text style={localStyles.miniMeta}>{subtitle}</Text>
       </View>
-      <IconButton icon={playing ? "pause" : "play"} size={36} filled label={playing ? "Pause" : "Play"} onPress={() => setPlaying((value) => !value)} />
+      <IconButton icon={playing ? "pause" : "play"} size={36} filled label={playing ? "Pause" : "Play"} onPress={togglePlaying} />
     </Pressable>
   );
 }
@@ -388,6 +426,10 @@ const localStyles = StyleSheet.create({
   realmTitle: { color: COLORS.text, fontSize: 18, lineHeight: 22, fontWeight: "800", marginTop: 16 },
   realmSubtitle: { color: COLORS.muted, fontSize: 12, lineHeight: 17, marginTop: 5, maxWidth: 180 },
   audioRow: { minHeight: 70, flexDirection: "row", alignItems: "center", paddingVertical: 8 },
+  quickAction: { flex: 1, minHeight: 82, borderRadius: 18, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surface, padding: 11 },
+  quickActionIcon: { width: 28, height: 28, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 7 },
+  quickActionTitle: { color: COLORS.text, fontSize: 12, fontWeight: "800" },
+  quickActionSubtitle: { color: COLORS.muted, fontSize: 10, marginTop: 3 },
   audioThumb: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   audioTitle: { color: COLORS.text, fontSize: 14, fontWeight: "700" },
   audioMeta: { color: COLORS.muted, fontSize: 11, marginTop: 4, lineHeight: 15 },
