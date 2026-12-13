@@ -57,6 +57,10 @@ const publicRuntime = {
     process.env.EXPO_PUBLIC_APP_ID ??
     "",
   apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
+  backendMode: process.env.EXPO_PUBLIC_BACKEND_MODE ?? "auto",
+  supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
+  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
+  regionalApiBaseUrl: process.env.EXPO_PUBLIC_REGIONAL_API_BASE_URL ?? process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
 };
 
 const config: ExpoConfig = {

@@ -166,3 +166,18 @@ pnpm test
 ```
 
 بعد از تغییرات runtime یا route، سرویس‌های managed باید running باشند و routeهای manifest با HTTP 200 بررسی شوند. هر قابلیت صوتی/AI که هنوز backend ندارد باید در UI با wording مفهومی یا reference-only مشخص شود.
+
+## 9. دو مسیر backend بدون دو اپ جدا
+
+NAVAYI یک frontend واحد دارد و provider از طریق `lib/backend` انتخاب می‌شود. مسیر `global` از Supabase و مسیر `regional` از API منطقه‌ای استفاده می‌کند. برای صفحه‌ی جدید از hook مشترک استفاده کنید:
+
+```tsx
+const backend = useBackend({
+  mode: "auto",
+  preferredLocale: conversationLanguage === "Persian" ? "fa-IR" : "en-US",
+});
+
+const health = await backend.health();
+```
+
+برای بازار جهانی مقدارهای `EXPO_PUBLIC_SUPABASE_URL` و `EXPO_PUBLIC_SUPABASE_ANON_KEY` عمومی هستند؛ service-role key هرگز وارد Expo نمی‌شود. برای مسیر فارسی مقدار `EXPO_PUBLIC_REGIONAL_API_BASE_URL` به API امن منطقه‌ای اشاره می‌کند. جزئیات و contract در `docs/MULTI_BACKEND_ARCHITECTURE.md` ثبت شده است.
