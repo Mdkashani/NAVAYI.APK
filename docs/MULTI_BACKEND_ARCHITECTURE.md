@@ -15,9 +15,9 @@ Persian / regional users     → NAVAYI Regional API
 
 Supabase برای کاربران بین‌المللی، Auth، Database، Storage و Realtime را ارائه می‌کند. Expo فقط URL و `anon key` عمومی را می‌گیرد؛ service-role key و هر secret دیگر فقط در backend باقی می‌ماند.
 
-### Regional: NAVAYI Regional API
+### Regional: NAVAYI Regional API روی Node.js/MySQL
 
-مسیر منطقه‌ای یک API مستقل است که می‌تواند روی backend Node.js فعلی، Appwrite self-hosted یا PocketBase + API adapter اجرا شود. در کد فعلی، adapter آن با `EXPO_PUBLIC_REGIONAL_API_BASE_URL` کار می‌کند تا انتخاب محصول بین Appwrite و PocketBase به UI وابسته نشود.
+مسیر نهایی منطقه‌ای روی Node.js API فعلی با MySQL/Drizzle اجرا می‌شود. Appwrite و PocketBase به‌عنوان گزینه‌های آینده کنار گذاشته نشده‌اند، اما برای نسخه‌ی فعلی انتخاب نمی‌شوند تا auth، session و migrationها تحت کنترل مستقیم NAVAYI باشند. adapter با `EXPO_PUBLIC_REGIONAL_API_BASE_URL` کار می‌کند و UI به implementation وابسته نیست.
 
 ## انتخاب مسیر
 
@@ -69,14 +69,15 @@ VipRepository
 ## ترتیب پیاده‌سازی
 
 1. تنظیم URL و public keys در environmentهای جداگانه.
-2. ساخت Auth repository با session persistence برای هر provider.
-3. ساخت Profile و Preferences repository.
-4. ساخت Content و Library repository.
-5. اتصال Storage با signed URL و retention policy.
-6. اتصال Player به audio URL واقعی.
-7. اتصال TTS، Living Memory و VIP فقط از backend امن.
-8. اضافه‌کردن provider override به Settings.
+2. اجرای migration و استقرار Regional API روی Node.js/MySQL.
+3. ساخت Auth repository با session persistence برای هر provider.
+4. ساخت Profile و Preferences repository.
+5. ساخت Content و Library repository.
+6. اتصال Storage با signed URL و retention policy.
+7. اتصال Player به audio URL واقعی.
+8. اتصال TTS، Living Memory و VIP فقط از backend امن.
+9. اضافه‌کردن provider override به Settings.
 
 ## وضعیت فعلی
 
-در این مرحله client و factory ساخته شده‌اند، اما به‌دلیل نداشتن credentials واقعی، هیچ request production اجرا نمی‌شود. UI فعلی همچنان با داده‌ی prototype کار می‌کند و بعد از آماده‌شدن contract می‌تواند بدون تغییر اساسی به repositoryها متصل شود.
+client، factory، AuthRepository مشترک، endpointهای auth منطقه‌ای و provider override ذخیره‌شونده در Settings ساخته شده‌اند. به‌دلیل نداشتن credentials واقعی و دامنه‌ی production، migration و health check production هنوز از این Sandbox اجرا نشده‌اند. UI محتوایی فعلی همچنان با داده‌ی prototype کار می‌کند و بعد از آماده‌شدن repositoryهای domain می‌تواند بدون تغییر اساسی به backend متصل شود. جزئیات استقرار در `docs/REGIONAL_API_DEPLOYMENT.md` است.
