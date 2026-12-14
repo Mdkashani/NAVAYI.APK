@@ -24,7 +24,7 @@ POST /api/regional/auth/sign-out
 
 ## استقرار
 
-روی یک Node host یا VPS مستقل، این environmentها باید تنظیم شوند:
+برای استقرار container روی WebDev یا هر Node host، `Dockerfile` ریشه‌ی پروژه entrypoint production را فراهم می‌کند. این environmentها باید در runtime تنظیم شوند:
 
 ```env
 NODE_ENV=production
@@ -52,4 +52,4 @@ EXPO_PUBLIC_REGIONAL_API_BASE_URL=https://regional-api.example.com
 
 ## وضعیت فعلی
 
-کد routeها و migration فیلد `passwordHash` در پروژه آماده است. اجرای migration و اتصال production به یک host/دامنه و credential واقعی نیاز دارد؛ این مقادیر در محیط فعلی عمداً وجود ندارند.
+کد routeها، migration فیلد `passwordHash` و `Dockerfile` production در پروژه آماده است. migration managed database در محیط پروژه اجرا شده و endpoint عمومی health نیز تأیید شده است. publication container به‌دلیل نبود Dockerfile در نسخه‌ی قبلی شکست خورد؛ Dockerfile اکنون به branch و checkpoint بعدی اضافه می‌شود تا انتشار مجدد با قرارداد `/api/health` انجام شود.
