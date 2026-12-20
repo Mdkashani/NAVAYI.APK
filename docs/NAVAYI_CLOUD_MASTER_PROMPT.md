@@ -474,3 +474,34 @@ Living Memory:
 
 اکنون کار را با بررسی Git، اجرای تست‌های پایه و تثبیت Intro شروع کن. سپس به‌ترتیب Design System، navigation، backend contract، Home، Explore، Create، Player، Presence و QA را انجام بده. هیچ‌یک از تصمیم‌های معماری، شاخه‌ی main، هویت ایرانی، دو مسیر backend یا قواعد POV را بدون تصمیم جدید تغییر نده.
 ```
+
+
+## تکمیل مرجع محصول و فازبندی
+
+این master prompt با جزئیات ارائه‌ی ۱۱ اسلایدی، مرجع نور و رنگ معماری ایرانی معاصر و فازبندی اجرایی همگام شده است. برنامه‌ی Sprint و معیار خروج هر مرحله در [NAVAYI_PRODUCTION_EXECUTION_GUIDE.md](./NAVAYI_PRODUCTION_EXECUTION_GUIDE.md) مرجع است.
+
+### مرجع بصری قطعی برای شروع طراحی
+
+- Persian Quiet Luxury / Dark Editorial / معماری ایرانی معاصر.
+- خانه‌ی یک‌طبقه‌ی حیاط‌دار، حوض مرکزی، ایوان، اتاق‌های پیرامونی و پنجره‌های شیشه‌رنگی.
+- مسجد نصیرالملک فقط مرجع نور صبح، شیشه‌رنگی، سایه و ریتم رنگ است؛ کپی معماری مذهبی ممنوع.
+- پالت: Deep Night `#040D1C`، Midnight Navy `#071326`، Persian Navy `#102A4D`، Tile Blue `#153C62`، Turquoise `#42C6C3`، Soft Gold `#D6B36A`، Nasir Rose `#C98286` و Warm Cream `#EFE5D2`. رز accent محدود است.
+
+### فازبندی لازم‌الاجرا
+
+۰. Git safety، untracked/reference assets، secrets و baseline.
+۱. ممیزی Intro در native/web: lifecycle، ۱۹ ثانیه، fade-out ۷۰۰ms، audio cleanup/background/resume و performance.
+۲. Design System و RTL/LTR.
+۳. Navigation و shell پنج‌تب و Mini Player.
+۴. backend contract، provider selection، auth/session، timeout/retry و security.
+۵. Home و خانه‌ی تعاملی.
+۶. Explore و Soundscapes.
+۷. Create و Voice Studio.
+۸. Narrators، My Voice، Character Sheet و Avatar.
+۹. Player و Sleep.
+۱۰. Live Conversation با mock کنترل‌شده تا زمان تأیید سرویس و privacy.
+۱۱. Living Memory، Living Light و VIP.
+۱۲. UI states و accessibility.
+۱۳. QA، build، نصب، release و rollback.
+
+Cloud باید فازها را به‌ترتیب وابستگی اجرا کند؛ این فهرست به‌تنهایی نشانه‌ی تکمیل هیچ فازی نیست. هر قابلیت باید وضعیت verified/unverified/prototype/planned/blocked و شواهد خود را داشته باشد.
