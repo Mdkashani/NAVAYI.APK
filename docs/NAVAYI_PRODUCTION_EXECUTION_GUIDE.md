@@ -406,3 +406,102 @@ NAVAYI فقط وقتی production-ready اعلام می‌شود که:
 - محدودیت‌های باقی‌مانده شفاف باشند و blocker باز وجود نداشته باشد.
 
 **پایان کار مستندات به معنی پایان توسعه‌ی محصول نیست.** Cloud باید مراحل بالا را اجرا کند و هر ادعا را با خروجی قابل بررسی اثبات کند.
+
+
+## ۱۵. Backlog تفصیلی و برنامه‌ی Sprint
+
+این بخش برنامه‌ی اجرایی مکمل مراحل فنی بالاست. Sprintها ترتیب پیشنهادی‌اند؛ شروع هر Sprint منوط به عبور از معیار پذیرش Sprint قبلی و رفع blockerهای وابستگی است.
+
+### فاز صفر — ایمنی Git و baseline
+- branch، HEAD، remote، وضعیت working tree و اختلاف local/remote را ثبت کن.
+- فایل‌های untracked و به‌ویژه `assets/reference/` را فهرست و دسته‌بندی کن؛ هیچ فایل مرجعی را بدون بررسی حذف، جابه‌جا یا overwrite نکن.
+- secrets را از کد و فایل‌های tracked بررسی کن؛ مقدار secret را در گزارش چاپ نکن. فقط نام متغیر و محل امن نگهداری را ثبت کن.
+- اسناد فنی را با کد فعلی تطبیق بده. commit و push مستندات فقط در صورت نیاز و پس از بررسی diff انجام شود.
+- `main` دست‌نخورده بماند. از force push، reset --hard و clean -fd استفاده نکن.
+
+**خروجی پذیرش:** snapshot قابل بازتولید از branch/HEAD، فهرست فایل‌های untracked، وضعیت secrets و گزارش baseline.
+
+### فاز یک — ممیزی و تثبیت Intro
+- native و web را جداگانه بررسی کن؛ lifecycle و cleanup صدا، پایان ۱۹ ثانیه‌ای، fade-out برابر ۷۰۰ms، رفتار background/resume و جلوگیری از پخش تکراری را تست کن.
+- عملکرد GIF، مصرف حافظه، زمان نمایش، رنگ پس‌زمینه و هماهنگی صدا/تصویر را بررسی کن.
+- در صورت نیاز به دسترسی یا تست دستگاه، آن را blocker اعلام کن؛ تست native را از روی کد به‌تنهایی موفق اعلام نکن.
+
+**خروجی پذیرش:** تست‌های خودکار lifecycle و گزارش اجرای واقعی Android/iOS/web، با تفکیک نتایج هر پلتفرم.
+
+### فاز دو — Design System
+- tokenهای مرکزی رنگ، typography، spacing، radius، border، elevation و motion را تثبیت کن.
+- کامپوننت‌های Button، Card، Chip، Input، Modal، BottomSheet، TabBar، Avatar، Frame، AudioControl و MiniPlayer را با حالت‌های loading/disabled/error/success بساز.
+- فارسی/انگلیسی، RTL/LTR، فونت، مقیاس متن، contrast و accessibility را تست کن.
+
+### فاز سه — Navigation و shell
+- پنج تب Home، Explore، Create، Library و Profile را تثبیت کن.
+- stackهای تجربه‌ای، deep link، back behavior و Mini Player پایدار را پیاده کن.
+- routeهای نمایشی را با مسیرهای واقعی و stateهای مشخص جایگزین کن.
+
+### فاز چهار — Backend contracts و auth
+- قرارداد مشترک API و مدل خطا را برای Supabase و Regional API تثبیت کن.
+- انتخاب provider، timeout، retry، cancellation، token/session، logout و refresh را بررسی کن.
+- routing بر اساس locale مطابق قرارداد کد و سند معماری باشد؛ IP مبنای انتخاب provider نباشد.
+- RLS، user isolation، permission و عدم نشت داده بین کاربران را تست کن.
+
+### فاز پنج — Home / حیاط مرکزی
+- نقاط تعاملی خانه باید به قابلیت واقعی وصل شوند.
+- حوض/مسیر نور، باغ صدا، آواتار، Player، راوی‌ها و VIP فقط در صورت وجود flow واقعی فعال باشند.
+- loading، empty، error و success هر بخش تعریف شود.
+
+### فاز شش — Explore و Soundscapes
+- مدل داده، جست‌وجو، فیلتر، preview، loop، favorite و save.
+- Smart Discovery ابتدا rule-based و قابل توضیح؛ personalization فقط با داده و رضایت لازم.
+
+### فاز هفت — Create / Voice Studio
+- wizard مرحله‌ای با draft پایدار، ورودی‌ها، preview، generation job، progress، retry، cancel و recovery.
+- محدودیت provider و هزینه‌ی generation شفاف؛ هیچ‌گاه mock را خروجی واقعی معرفی نکن.
+
+### فاز هشت — Narrators، My Voice و Character Sheet
+- narrator catalog، انتخاب صدا، Character Sheet و Avatar.
+- صدای کاربر فقط با consent روشن، کنترل لغو، حذف و محدودیت دسترسی.
+
+### فاز نه — Player و Sleep
+- audio engine واحد، queue، Mini Player، seek، background playback، interruption handling و Sleep timer.
+- playback state میان routeها پایدار و قابل تست باشد.
+
+### فاز ده — Live Conversation
+- ابتدا interface و mock مشخص؛ اتصال واقعی فقط پس از تعیین provider، permission، privacy، latency و کنترل پایان مکالمه.
+
+### فاز یازده — Living Memory، Living Light و VIP
+- Memory با consent، retention، export و حذف واقعی.
+- Living Light بر اساس amplitude واقعی و با fallback کم‌مصرف.
+- VIP entitlement از UI جدا؛ پرداخت واقعی فقط پس از تصمیم تجاری و بررسی محدودیت بازار/پرداخت.
+
+### فاز دوازده — UI states و accessibility
+- تمام مسیرهای اصلی loading/empty/error/offline/success و retry داشته باشند.
+- contrast، screen reader، touch target، dynamic type و RTL/LTR بررسی شود.
+
+### فاز سیزده — QA و release
+- تست unit/integration/e2e، Android/iOS/web، backendها، offline و deep link.
+- release build واقعی، نصب و upgrade روی دستگاه، crash monitoring و rollback plan.
+
+### Sprint plan پیشنهادی
+| Sprint | محدوده | معیار خروج |
+|---|---|---|
+| 1 | Git safety، baseline، Intro | وضعیت قابل بازتولید و Intro با تست‌های پلتفرمی |
+| 2 | Design System و localization | tokenها و کامپوننت‌های پایه با RTL/LTR |
+| 3 | Navigation و backend/auth contracts | routeهای واقعی و قراردادهای امن دو backend |
+| 4 | Home، Explore و Soundscapes | flowهای واقعی و stateهای کامل |
+| 5 | Create و Voice Studio | draft و job lifecycle قابل تست |
+| 6 | Player، Sleep و Presence | playback پایدار و privacy برای voice/avatar |
+| 7 | Memory، Light، VIP و Release QA | تست end-to-end و release candidate قابل نصب |
+
+## ۱۶. مرجع بصری و ارائه‌ی محصول
+
+- جهت هنری: **Persian Quiet Luxury / Dark Editorial / معماری ایرانی معاصر**؛ خانه‌ی ایرانی یک‌طبقه و حیاط‌دار با حوض مرکزی، ایوان و اتاق‌های پیرامونی.
+- مسجد نصیرالملک فقط مرجع مطالعه‌ی نور صبح، شیشه‌ی رنگی، سایه و ریتم رنگ است؛ پلان، محراب، کتیبه یا تزئینات مذهبی آن کپی نشود.
+- پالت پیشنهادی مرجع: Deep Night `#040D1C`، Midnight Navy `#071326`، Persian Navy `#102A4D`، Tile Blue `#153C62`، Turquoise `#42C6C3`، Soft Gold `#D6B36A`، Nasir Rose `#C98286` و Warm Cream `#EFE5D2`. رز فقط accent محدود نور باشد؛ رنگ غالب UI نیست.
+- ارائه‌ی مفهومی ۱۱ اسلایدی، مرجع محصول و flow است؛ جایگزین بررسی کد یا معیار پذیرش نیست. محتوای آن: مدل خانه/فضا/قابلیت/محتوا، معماری اطلاعات پنج‌تب، ورود، Home، Explore، Create، Player/Sleep، Voice/Presence، Memory/Light/VIP و UI states.
+- پیش از اعمال هر رنگ یا الگوی بصری، tokenهای واقعی موجود در کد را بررسی و از ایجاد دو منبع حقیقت برای theme جلوگیری کن.
+
+## ۱۷. وضعیت مستندات و تاریخچه‌ی Git
+
+مستندات فنی و handoff در همین شاخه نگهداری می‌شوند. commitهای قبلی که در گفتگوها به آن‌ها اشاره شده‌اند snapshot تاریخی‌اند؛ از جمله `411ea83` برای Intro و `9b958bd` برای master prompt. آن‌ها را آخرین HEAD فرض نکن. پیش از هر batch، branch head واقعی را از GitHub بگیر و SHA کامل را گزارش کن.
+
+**این سند برنامه است، نه ادعای اجرای فازها.** هر Sprint فقط با شواهد کد، تست و build مربوطه بسته می‌شود.
