@@ -5,7 +5,8 @@
 ## آخرین baseline تأییدشده (اجرای واقعی، شاخه navayi-expo-mobile)
 - pnpm check: موفق
 - pnpm lint: موفق
-- pnpm test: موفق (۲۹ تست موفق، ۱ رد‌شده)
+- pnpm test: موفق (۳۳ تست موفق، ۱ ردشده؛ ۲۹ مورد پیش از افزودن تست‌های دوربین)
+- آخرین CI تأییدشده: اجرای 50770980649 برای commit 073c72e (check، lint، test، expo export وب موفق)
 - native (Android/iOS): تست نشده
 
 ## سند حاکم در تعارض
@@ -30,3 +31,12 @@ docs/NAVAYI_CLOUD_ROLE_AND_INSPIRATION.md (خانه‌ی یک‌طبقه‌ی س
 
 ## گام بعدی
 کامپوننت‌های Design System باقی‌مانده، سپس Navigation و Mini Player پایدار.
+
+## بلوک مرحله ۲ — پاسخ به بازبینی مستقل ChatGPT (commit 073c72e)
+- ۱ (تکرار tap و race): انجام شد. components/navayi/camera-transition.ts + tests/camera-transition.test.ts (۴ تست: یک بار navigate، نادیده‌گرفتن tapهای سریع، لغو هنگام unmount، اجرای دوباره). تست رندر RN وجود ندارد؛ فقط منطق خالص تست شده.
+- ۲ (گذار دوربین): فقط پرده‌ی تیره است و در کد صراحتاً «PROTOTYPE» علامت خورده؛ حرکت واقعی دوربین ساخته نشده.
+- ۳ (Living Light): پنجره فقط چرخه‌ی رنگ محلی است (prototype)؛ به amplitude صدا وصل نیست.
+- ۴ (نگاشت اشیا): تصمیم مالک لازم است. «قاب‌ها = Narrators» فعلاً به تب Create می‌رود چون انتخاب راوی آنجاست؛ صفحه‌ی مستقل Narrators وجود ندارد.
+- ۶ (Design System): Card، Chip، Input، Modal، BottomSheet، EmptyState و تست RTL/LTR هنوز انجام نشده‌اند.
+- ۷ (دستگاه): Android/iOS تست نشده است.
+- مرجع بصری لوگو: ویدئوی VID_20261214_071121_049_bsl.mp4 (۱۸٫۱ ثانیه، 1440x2560، دارای صدا) فقط رونمایی لوگو روی کاغذ کرم است؛ خانه و حرکت دوربین ندارد. پس‌زمینه‌ی کرم Intro با همین ویدئو هماهنگ است.

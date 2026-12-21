@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, type Href } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { COLORS, type Accent, type IconName } from "@/constants/navayi";
+import { createCameraTransition } from "./camera-transition";
 import { accentColor, alpha, MOTION, RADII, type CameraMode } from "./tokens";
 
 /**
@@ -60,28 +61,38 @@ export function CourtyardHouse() {
   const [camera, setCamera] = useState<CameraMode>("normal");
   const [light, setLight] = useState<Accent>("lavender");
   const [veil] = useState(() => new Animated.Value(0));
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [transition] = useState(() =>
+    createCameraTransition({
+      durationMs: MOTION.camera,
+      onStart: () => {
+        setCamera("pov");
+        Animated.timing(veil, { toValue: 1, duration: MOTION.camera / 2, useNativeDriver: true }).start();
+      },
+      onFinish: () => {
+        veil.setValue(0);
+        setCamera("normal");
+      },
+      onCancel: () => veil.stopAnimation(),
+    }),
+  );
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // Cancel any pending navigation if the screen unmounts mid-transition.
+  useEffect(() => () => transition.cancel(), [transition]);
 
   const open = (object: HouseObject) => {
     if (object.key === "window") {
-      // Living Light: close view of the window, light cycles through the palette.
+      // PROTOTYPE: local colour cycle only. NOT audio-reactive Living Light.
       setLight((current) => LIGHTS[(LIGHTS.indexOf(current) + 1) % LIGHTS.length]);
       return;
     }
     if (!object.route) return;
+    const route = object.route;
     if (object.camera === "normal") {
-      router.push(object.route);
+      router.push(route);
       return;
     }
-    setCamera("pov");
-    Animated.timing(veil, { toValue: 1, duration: MOTION.camera / 2, useNativeDriver: true }).start();
-    timer.current = setTimeout(() => {
-      router.push(object.route as Href);
-      veil.setValue(0);
-      setCamera("normal");
-    }, MOTION.camera);
+    // PROTOTYPE transition: dark veil only; the real camera move is not built.
+    transition.start(() => router.push(route));
   };
 
   return (
