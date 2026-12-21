@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { COLORS, REALMS } from "@/constants/navayi";
 import { CourtyardHouse } from "@/components/navayi/courtyard-house";
+import { MoonLogo } from "@/components/navayi/moon-logo";
 import {
   BrandMark,
   IconButton,
@@ -28,6 +29,10 @@ export default function HomeScreen() {
       <Text style={styles.eyebrow}>SATURDAY, 28 NOVEMBER</Text>
       <Text style={[styles.title, { marginTop: 8, maxWidth: 310 }]}>Welcome home.</Text>
       <Text style={[styles.body, { marginTop: 9, maxWidth: 300 }]}>Walk through the courtyard. Every object opens a quiet moment.</Text>
+
+      <View style={{ marginTop: 8, marginBottom: 6 }}>
+        <MoonLogo />
+      </View>
 
       <View style={{ marginTop: 20 }}>
         <CourtyardHouse />
