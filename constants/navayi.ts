@@ -1,21 +1,27 @@
 import { Ionicons } from "@expo/vector-icons";
 
+/** Central palette — Nasir light language (docs/NAVAYI_CLOUD_ROLE_AND_INSPIRATION.md).
+ * Legacy accent keys are kept so existing screens keep working:
+ * lavender = Nasir Rose (night / sleep), blue = Soft Sky, teal = Turquoise,
+ * gold = Soft Gold, warm = Warm Rose. Turquoise is the action colour (`primary`). */
 export const COLORS = {
-  ink: "#080D1A",
-  navy: "#101A32",
-  surface: "#121D36",
-  surfaceElevated: "#172341",
-  surfaceMuted: "#0E172D",
-  border: "#263352",
-  text: "#F4F6FB",
-  muted: "#96A3BF",
-  dim: "#62708D",
-  lavender: "#B5A8FF",
-  blue: "#6D8CFF",
-  teal: "#7BD1C5",
-  gold: "#E2C98D",
-  warm: "#F1B38A",
-  danger: "#F48E9C",
+  ink: "#040D1C",
+  navy: "#071326",
+  surface: "#071326",
+  surfaceElevated: "#102A4D",
+  surfaceMuted: "#050F20",
+  border: "#153C62",
+  text: "#EFE5D2",
+  textStrong: "#F8F5EE",
+  muted: "#A7B4BC",
+  dim: "#6F8594",
+  primary: "#42C6C3",
+  lavender: "#C98286",
+  blue: "#78B8C2",
+  teal: "#42C6C3",
+  gold: "#D6B36A",
+  warm: "#E3A6A0",
+  danger: "#E08A8A",
 } as const;
 
 export type Accent = "lavender" | "blue" | "teal" | "gold" | "warm";
