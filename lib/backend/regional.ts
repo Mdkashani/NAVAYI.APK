@@ -19,3 +19,25 @@ async function requestRegional<T>(path: string, init: BackendRequestInit = {}): 
     },
   });
 }
+
+
+export function createRegionalBackendClient(): BackendClient {
+  const config = getBackendConfig();
+  const isConfigured = Boolean(config.regionalApiBaseUrl);
+  const health = async (): Promise<BackendHealth> => ({
+    ok: isConfigured,
+    provider: "regional-api",
+    region: "regional",
+    configured: isConfigured,
+    checkedAt: new Date().toISOString(),
+  });
+
+  return {
+    provider: "regional-api",
+    region: "regional",
+    baseUrl: config.regionalApiBaseUrl,
+    isConfigured,
+    request: requestRegional,
+    health,
+  };
+}
