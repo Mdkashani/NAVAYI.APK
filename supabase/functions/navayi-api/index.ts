@@ -1,19 +1,19 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const fail = (message: string, status: number) => json({ error: message }, status);
 const isUuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
-async function signed(client: ReturnType<typeof createClient>, bucket: string, path: string | null) {
+async function signed(client: SupabaseClient<any, any, any>, bucket: string, path: string | null) {
   if (!path) return null;
   const { data, error } = await client.storage.from(bucket).createSignedUrl(path, 3600);
   return error ? null : data.signedUrl;
 }
-async function present(client: ReturnType<typeof createClient>, row: Record<string, any>) {
+async function present(client: SupabaseClient<any, any, any>, row: Record<string, any>) {
   const [audioUrl, artworkUrl] = await Promise.all([signed(client, "navayi-audio", row.storage_path), signed(client, "navayi-artwork", row.artwork_path)]);
   return { id: row.library_item_id ?? row.id, contentId: row.id, title: row.title, subtitle: row.subtitle, description: row.description, kind: row.kind,
     audioUrl, artworkUrl, mimeType: row.mime_type, durationSeconds: row.duration_seconds };
 }
-async function currentUser(client: ReturnType<typeof createClient>) {
+async function currentUser(client: SupabaseClient<any, any, any>) {
   const { data, error } = await client.auth.getUser();
   return error ? null : data.user;
 }
