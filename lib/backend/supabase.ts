@@ -42,3 +42,25 @@ async function requestSupabase<T>(path: string, init: BackendRequestInit = {}): 
     },
   });
 }
+
+
+export function createSupabaseBackendClient(): BackendClient {
+  const config = getBackendConfig();
+  const isConfigured = Boolean(config.supabaseUrl && config.supabaseAnonKey);
+  const health = async (): Promise<BackendHealth> => ({
+    ok: isConfigured,
+    provider: "supabase",
+    region: "global",
+    configured: isConfigured,
+    checkedAt: new Date().toISOString(),
+  });
+
+  return {
+    provider: "supabase",
+    region: "global",
+    baseUrl: config.supabaseUrl,
+    isConfigured,
+    request: requestSupabase,
+    health,
+  };
+}
