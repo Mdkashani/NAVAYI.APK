@@ -96,3 +96,91 @@ File: `components/navayi/design-system.tsx`
 5. Update completion language only when CI for the exact SHA and relevant native/emulator evidence exist.
 
 **Review verdict:** changes are reviewable as an incremental prototype, not as production-ready implementation. No merge recommendation until the above gaps are resolved or explicitly accepted by the product owner.
+
+
+---
+
+# Independent Review — NAVAYI @ 99a27268
+
+**Reviewed HEAD:** `99a27268ca242f23f5871a172fad4a33123952eb`  
+**Review date:** 2026-12-22  
+**Scope:** Player/Mini Player behavior, shared player state, backend client/auth wiring, current status evidence.  
+**Method:** read-only source review against the live `navayi-expo-mobile` branch. No Cloud-owned files were changed.
+
+## Executive verdict
+
+The latest Expo branch is still an implementation prototype. The navigation shell and global Mini Player placement exist, but the Player is not connected to a real audio runtime. The current controls can change local UI state without changing audio. Backend routing is partly scaffolded, but the Regional auth client does not persist or replay the bearer token required by its own server session endpoint. Production backend parity is not established.
+
+## 1. Player and Mini Player — P0
+
+Files reviewed:
+- `lib/player-store.ts`
+- `components/navayi/global-mini-player.tsx`
+- `components/navayi/ui.tsx`
+- `app/player.tsx`
+- `app/_layout.tsx`
+- `app/(tabs)/library.tsx`
+
+Findings:
+1. `lib/player-store.ts` explicitly documents that it is UI state only. `startPlayback()` changes an in-memory object; it does not load or control an audio player.
+2. `app/player.tsx` uses hardcoded sample titles, narrator metadata, elapsed/duration values, a static waveform, and a local queue. Its Play/Pause action only updates the store boolean.
+3. Volume, repeat, ambient toggle, and queue index are local React state. They are not connected to an audio engine.
+4. `MiniPlayer` defaults to sample content ("Moonlit Harbor" / "Warm voice · 08:24"). The global wrapper currently supplies a store value, but that store itself is not backed by audio playback.
+5. The Mini Player nests an `IconButton` pressable inside a parent `Pressable`. The source does not prove that the inner Play/Pause tap cannot also trigger the parent's navigation action. No component-level interaction test covers this.
+6. `Waveform` and `LivingLight` are deterministic visual animations, not audio-progress or signal analysis.
+7. `app/(tabs)/library.tsx` builds its list from `AUDIO_ITEMS` and local state. It is not reading the new backend service contract or a verified user's persisted library.
+
+Acceptance requirements:
+- A single real audio engine must own source, position, duration, queue and playback status.
+- Mini Player and Full Player must observe the same engine state.
+- Sample titles and fabricated timing/waveform must be removed from production states.
+- Inner Play/Pause must be tested not to navigate.
+- Library rows must resolve to actual playable source metadata or display a truthful empty state.
+
+**Verdict:** P0 not complete. The current Player is a UI prototype, not a functional audio player.
+
+## 2. Backend and authentication — P0/P1
+
+Files reviewed:
+- `lib/backend/auth.ts`
+- `lib/backend/regional.ts`
+- `lib/backend/supabase.ts`
+- `server/_core/regionalAuth.ts`
+- `server/routers.ts`
+
+Findings:
+1. The Regional server's `/api/regional/auth/session` route requires a Bearer token and returns `null` when no token is provided.
+2. The current `createRegionalAuthRepository` returns the sign-in/sign-up session but does not persist its `accessToken`. Later `getSession()` and `getCurrentUser()` requests do not pass an `accessToken`. Therefore the client cannot reliably restore the Regional session after sign-in or app restart.
+3. The server currently issues a long-lived JWT and exposes session validation; it does not define a refresh-token rotation endpoint. A client call to `/api/regional/auth/refresh` would not have a matching route.
+4. `server/routers.ts` currently exposes only the system and basic auth tRPC routers. The profile/content/library/voice/avatar/character/subscription/conversation/memory/soundscape domain routes are not implemented there.
+5. The shared services introduced by PR #5 use `/api/...` paths for both providers. The Supabase adapter currently concatenates those paths directly to the Supabase project URL. That is not by itself a Supabase REST endpoint or a declared Edge Function route. The matching global API endpoint/function and schema mapping are not present in the reviewed branch.
+6. The current Supabase generic request adapter defaults the Authorization header to the public anon key. It does not retrieve the active Supabase session token for authenticated domain requests. This can cause RLS-protected operations to execute as anon unless callers manually pass an access token.
+7. Current `health()` implementations report configuration presence, not a live health probe. The `ok` field should not be interpreted as verified backend availability.
+
+Acceptance requirements:
+- Persist Regional JWTs in native secure storage; use an explicit web-safe policy.
+- Attach the stored Regional bearer token to authenticated requests and clear it on sign-out.
+- Attach the active Supabase session access token by default, with explicit request token taking precedence.
+- Do not claim refresh-token rotation until a matching server endpoint exists.
+- Define and implement the provider-specific domain endpoint mapping (Supabase Edge Function/RPC versus Regional API), including schemas and authorization.
+- Add integration tests for request URL, headers, session restoration and authorization behavior.
+
+**Verdict:** PR #5 can provide a client-side contract scaffold, but production backend connectivity and parity remain unverified until the missing endpoints and auth wiring are addressed.
+
+## 3. Other product-state and release risks
+
+- Profile currently displays hardcoded identity/member counters instead of verified account data.
+- The package identifier remains the template value `space.manus.navayi.t248785843676889`; the status record correctly leaves this for owner approval.
+- The current CI workflow checks TypeScript, lint, Vitest and Web export. It does not build an Android APK or validate native audio behavior.
+- No physical Android device evidence is present for the reviewed HEAD.
+- The current `docs/STATUS.md` still marks Player as a pending stage and explicitly states that real audio playback is not wired. That status is consistent with the code review.
+
+## Required follow-up
+
+1. Complete the Audio Engine before marking Player/Mini Player complete.
+2. Fix and test Regional token persistence and Supabase active-session authorization.
+3. Implement or explicitly defer provider-specific domain endpoints; keep production connectivity marked unverified.
+4. Replace fake Player/Library/Profile data with real state or explicit empty states.
+5. Run exact-HEAD CI and a native Android build; then test on a physical Android device before any native-ready claim.
+
+**Review verdict:** Do not accept Player or backend as production-ready on this HEAD. The navigation shell is a useful prototype, but real playback, authenticated domain requests, provider endpoint parity and device QA remain open.
