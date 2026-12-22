@@ -1,8 +1,7 @@
 import { getSupabaseClient } from "./supabase";
-import { createRegionalBackendClient } from "./regional";
+import { createRegionalAuthRepository } from "./regional-auth";
 import type { Session } from "@supabase/supabase-js";
 import type {
-  AuthCredentials,
   AuthRepository,
   BackendProvider,
   BackendSession,
@@ -61,6 +60,13 @@ export function createSupabaseAuthRepository(): AuthRepository {
       if (error) throw error;
       return data.session ? mapSession(data.session) : null;
     },
+    async refreshSession(refreshToken) {
+      const { data, error } = await client().auth.refreshSession(
+        refreshToken ? { refresh_token: refreshToken } : undefined,
+      );
+      if (error) throw error;
+      return data.session ? mapSession(data.session) : null;
+    },
     async signOut() {
       const { error } = await client().auth.signOut();
       if (error) throw error;
@@ -68,37 +74,7 @@ export function createSupabaseAuthRepository(): AuthRepository {
   };
 }
 
-export function createRegionalAuthRepository(): AuthRepository {
-  const backend = createRegionalBackendClient();
-  const provider = "regional-api" as const;
-  const request = <T>(path: string, init?: Parameters<typeof backend.request>[1]) => backend.request<T>(path, init);
-
-  return {
-    provider,
-    async getSession() {
-      return request<BackendSession | null>("/api/regional/auth/session");
-    },
-    async getCurrentUser() {
-      const session = await request<BackendSession | null>("/api/regional/auth/session");
-      return session?.user ?? null;
-    },
-    async signIn(credentials) {
-      return request<BackendSession>("/api/regional/auth/sign-in", {
-        method: "POST",
-        body: JSON.stringify(credentials),
-      });
-    },
-    async signUp(credentials) {
-      return request<BackendSession | null>("/api/regional/auth/sign-up", {
-        method: "POST",
-        body: JSON.stringify(credentials),
-      });
-    },
-    async signOut() {
-      await request<void>("/api/regional/auth/sign-out", { method: "POST" });
-    },
-  };
-}
+export { createRegionalAuthRepository };
 
 export function createAuthRepository(region: "global" | "regional"): AuthRepository {
   return region === "regional" ? createRegionalAuthRepository() : createSupabaseAuthRepository();

@@ -8,6 +8,8 @@ export * from "./config";
 export * from "./auth";
 export * from "./preferences";
 export * from "./types";
+export * from "./services";
+export * from "./transport";
 export { getSupabaseClient } from "./supabase";
 
 export function createBackendClient(options: { mode?: BackendMode; preferredLocale?: string } = {}): BackendClient {
