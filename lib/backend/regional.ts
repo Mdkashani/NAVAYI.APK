@@ -9,7 +9,7 @@ async function requestRegional<T>(path: string, init: BackendRequestInit = {}): 
   }
   const { accessToken, headers, ...requestInit } = init;
   const request = createRequestExecutor();
-  return request<T>(`${config.regionalApiBaseUrl}/${path.replace(/^\\//, "")}`, {
+  return request<T>(`${config.regionalApiBaseUrl}/${path.replace(/^\//, "")}`, {
     ...requestInit,
     headers: {
       Accept: "application/json",
