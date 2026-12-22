@@ -32,7 +32,7 @@ async function requestSupabase<T>(path: string, init: BackendRequestInit = {}): 
   }
   const { accessToken, headers, ...requestInit } = init;
   const request = createRequestExecutor();
-  return request<T>(`${config.supabaseUrl.replace(/\\/$/, "")}/${path.replace(/^\\//, "")}`, {
+  return request<T>(`${config.supabaseUrl.replace(/\/$/, "")}/${path.replace(/^\//, "")}`, {
     ...requestInit,
     headers: {
       apikey: config.supabaseAnonKey,
