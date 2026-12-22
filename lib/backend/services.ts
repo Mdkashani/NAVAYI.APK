@@ -65,7 +65,9 @@ export interface BackendServices {
 export function createBackendServices(client: BackendClient, auth: AuthRepository): BackendServices {
   const request = client.request.bind(client);
   const list = (path: string, input?: Record<string, unknown>) =>
-    request<EntityRecord[]>(path, input ? { method: "POST", body: JSON.stringify(input) } : undefined);
+    input
+      ? request<EntityRecord[]>(path, { method: "POST", body: JSON.stringify(input) })
+      : request<EntityRecord[]>(path);
   const get = (path: string, id: string) => request<EntityRecord | null>(`${path}/${encodeURIComponent(id)}`);
   const create = (path: string, input: Record<string, unknown>) =>
     request<EntityRecord>(path, { method: "POST", body: JSON.stringify(input) });
