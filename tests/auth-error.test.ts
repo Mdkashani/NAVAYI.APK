@@ -7,5 +7,7 @@ describe("Supabase auth error classification", () => {
     expect(isMissingAuthSessionError({ name: "AuthSessionMissingError", message: "Auth session missing!" })).toBe(true);
     expect(isMissingAuthSessionError({ name: "AuthRetryableFetchError", message: "session endpoint unavailable" })).toBe(false);
     expect(isMissingAuthSessionError({ name: "AuthApiError", message: "Invalid credentials" })).toBe(false);
+    expect(isMissingAuthSessionError(null)).toBe(false);
+    expect(isMissingAuthSessionError("session unavailable")).toBe(false);
   });
 });
