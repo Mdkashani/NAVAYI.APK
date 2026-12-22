@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { getBackendConfig } from "./config";
 import type { BackendClient, BackendHealth, BackendRequestInit } from "./types";
+import { createRequestExecutor } from "./transport";
 
 let supabaseClient: SupabaseClient | null = null;
 
@@ -29,9 +30,9 @@ async function requestSupabase<T>(path: string, init: BackendRequestInit = {}): 
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
     throw new Error("Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.");
   }
-
   const { accessToken, headers, ...requestInit } = init;
-  const response = await fetch(`${config.supabaseUrl.replace(/\/$/, "")}/${path.replace(/^\//, "")}`, {
+  const request = createRequestExecutor();
+  return request<T>(`${config.supabaseUrl.replace(/\\/$/, "")}/${path.replace(/^\\//, "")}`, {
     ...requestInit,
     headers: {
       apikey: config.supabaseAnonKey,
@@ -40,28 +41,4 @@ async function requestSupabase<T>(path: string, init: BackendRequestInit = {}): 
       ...headers,
     },
   });
-  if (!response.ok) throw new Error(`Supabase request failed (${response.status})`);
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
-}
-
-export function createSupabaseBackendClient(): BackendClient {
-  const config = getBackendConfig();
-  const isConfigured = Boolean(config.supabaseUrl && config.supabaseAnonKey);
-  const health = async (): Promise<BackendHealth> => ({
-    ok: isConfigured,
-    provider: "supabase",
-    region: "global",
-    configured: isConfigured,
-    checkedAt: new Date().toISOString(),
-  });
-
-  return {
-    provider: "supabase",
-    region: "global",
-    baseUrl: config.supabaseUrl,
-    isConfigured,
-    request: requestSupabase,
-    health,
-  };
 }
