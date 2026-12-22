@@ -51,3 +51,27 @@ describe("shared backend transport contract", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });
+
+
+  it("does not retry non-idempotent mutations after a transient server failure", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response("busy", { status: 503 }));
+    const request = createRequestExecutor({ fetcher, timeoutMs: 100, retries: 2, retryDelayMs: 0 });
+    await expect(request("https://api.example.test/items", { method: "POST", body: JSON.stringify({ name: "once" }) }))
+      .rejects.toMatchObject({ code: "REQUEST_FAILED", status: 503 });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves caller cancellation and never retries an aborted request", async () => {
+    const fetcher = vi.fn((_url: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+      }),
+    );
+    const request = createRequestExecutor({ fetcher, timeoutMs: 1_000, retries: 2, retryDelayMs: 0 });
+    const controller = new AbortController();
+    const pending = request("https://api.example.test/items", { signal: controller.signal });
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ code: "ABORTED", retryable: false });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});
