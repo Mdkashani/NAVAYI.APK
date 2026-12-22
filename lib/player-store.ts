@@ -1,14 +1,19 @@
 import { useSyncExternalStore } from "react";
 import { audioEngine } from "./audio-engine";
-import type { AudioTrack, RepeatMode } from "./audio-engine-core";
+import type { AudioTrack, EngineSnapshot, RepeatMode } from "./audio-engine-core";
 export type NowPlaying = { id: string; title: string; subtitle: string };
 export type PlayerState = { current: NowPlaying | null; playing: boolean; currentTime: number; duration: number; volume: number; repeat: RepeatMode; status: string; error: string | null; queueCount: number };
+let cachedEngineSnapshot: EngineSnapshot | null = null;
+let cachedPlayerState: PlayerState | null = null;
 export function getPlayerState(): PlayerState {
   const snapshot = audioEngine.getSnapshot();
+  if (snapshot === cachedEngineSnapshot && cachedPlayerState) return cachedPlayerState;
   const track = snapshot.queue[snapshot.currentIndex];
-  return { current: track ? { id: track.id, title: track.title, subtitle: track.artist ?? track.albumTitle ?? "" } : null,
+  cachedEngineSnapshot = snapshot;
+  cachedPlayerState = { current: track ? { id: track.id, title: track.title, subtitle: track.artist ?? track.albumTitle ?? "" } : null,
     playing: snapshot.playing, currentTime: snapshot.currentTime, duration: snapshot.duration, volume: snapshot.volume,
     repeat: snapshot.repeat, status: snapshot.status, error: snapshot.error, queueCount: snapshot.queue.length };
+  return cachedPlayerState;
 }
 export function usePlayerState(): PlayerState { return useSyncExternalStore(audioEngine.subscribe, getPlayerState, getPlayerState); }
 export function startPlayback(track: AudioTrack): Promise<void> { return audioEngine.setQueue([track], true); }

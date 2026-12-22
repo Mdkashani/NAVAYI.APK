@@ -46,6 +46,11 @@ describe("AudioEngineController", () => {
     engine.setRepeat("track"); await engine.setQueue([track("a")]); expect(playlist.loop).toBe("single");
     engine.setRepeat("queue"); expect(playlist.loop).toBe("all"); engine.setRepeat("off"); expect(playlist.loop).toBe("none");
   });
-  it("clears queue and lock-screen controls", async () => { await engine.setQueue([track("a")]); engine.clear(); expect(engine.getSnapshot()).toMatchObject({ queue: [], currentIndex: -1, status: "idle" }); expect(playlist.lockScreenActive).toBe(false); });
+  it("clears queue and ignores late events from the previous queue", async () => {
+    await engine.setQueue([track("a")]); engine.clear();
+    playlist.emit({ currentIndex: 0, currentTime: 70, duration: 90, didJustFinish: false, isBuffering: false, isLoaded: true, playing: true });
+    expect(engine.getSnapshot()).toMatchObject({ queue: [], currentIndex: -1, status: "idle", currentTime: 0 });
+    expect(playlist.lockScreenActive).toBe(false);
+  });
   it("removes listeners and destroys runtime exactly once", async () => { await engine.setQueue([track("a")]); engine.destroy(); expect(playlist.destroyed).toBe(true); expect(engine.getSnapshot().queue).toEqual([]); });
 });

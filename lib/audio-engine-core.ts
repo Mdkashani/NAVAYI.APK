@@ -28,21 +28,28 @@ export class AudioEngineController {
   getSnapshot = (): EngineSnapshot => this.snapshot;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => this.listeners.delete(listener); };
   private publish(patch: Partial<EngineSnapshot>) { this.snapshot = { ...this.snapshot, ...patch }; this.listeners.forEach((listener) => listener()); }
+  private removePlaylistListeners() { this.subscriptions.forEach((subscription) => subscription.remove()); this.subscriptions = []; }
   private ensurePlaylist(): PlaylistPort {
     if (this.playlist) return this.playlist;
     const playlist = this.createPlaylist();
     playlist.loop = this.snapshot.repeat === "track" ? "single" : this.snapshot.repeat === "queue" ? "all" : "none";
     playlist.volume = this.snapshot.volume;
     this.playlist = playlist;
+    return playlist;
+  }
+  private bindPlaylistListeners(generation: number) {
+    if (!this.playlist) return;
+    this.removePlaylistListeners();
     this.subscriptions = [
-      playlist.addListener("playlistStatusUpdate", (status) => this.onStatus(status)),
-      playlist.addListener("trackChanged", ({ currentIndex }) => {
-        if (currentIndex < 0 || currentIndex >= this.snapshot.queue.length) return;
+      this.playlist.addListener("playlistStatusUpdate", (status) => {
+        if (generation === this.generation) this.onStatus(status);
+      }),
+      this.playlist.addListener("trackChanged", ({ currentIndex }) => {
+        if (generation !== this.generation || currentIndex < 0 || currentIndex >= this.snapshot.queue.length) return;
         this.publish({ currentIndex, currentTime: 0, duration: 0, error: null });
         this.activateLockScreenFor(this.snapshot.queue[currentIndex]);
       }),
     ];
-    return playlist;
   }
   private async ensureAudioMode() { if (!this.audioModeReady) { await this.configureAudioMode(); this.audioModeReady = true; } }
   private activateLockScreenFor(track?: AudioTrack) {
@@ -65,10 +72,12 @@ export class AudioEngineController {
     try {
       await this.ensureAudioMode();
       const playlist = this.ensurePlaylist();
+      this.removePlaylistListeners();
       playlist.pause(); playlist.clear();
       queue.forEach((track) => playlist.add(track.source));
       this.publish({ queue: [...queue], currentIndex: queue.length ? 0 : -1, status: queue.length ? "loading" : "idle", playing: false, currentTime: 0, duration: 0, error: null });
       if (!queue.length) { playlist.clearLockScreenControls(); return; }
+      this.bindPlaylistListeners(generation);
       playlist.skipTo(0); this.activateLockScreenFor(queue[0]);
       if (autoplay && generation === this.generation) playlist.play();
     } catch (error) {
@@ -102,11 +111,11 @@ export class AudioEngineController {
     this.publish({ repeat: mode });
   }
   clear(): void {
-    this.generation += 1; this.playlist?.pause(); this.playlist?.clear(); this.playlist?.clearLockScreenControls();
+    this.generation += 1; this.removePlaylistListeners(); this.playlist?.pause(); this.playlist?.clear(); this.playlist?.clearLockScreenControls();
     this.publish({ ...EMPTY, repeat: this.snapshot.repeat, volume: this.snapshot.volume });
   }
   destroy(): void {
-    this.generation += 1; this.subscriptions.forEach((subscription) => subscription.remove()); this.subscriptions = [];
+    this.generation += 1; this.removePlaylistListeners();
     if (this.playlist) { this.playlist.clearLockScreenControls(); this.playlist.destroy(); this.playlist = null; }
     this.audioModeReady = false; this.snapshot = { ...EMPTY, repeat: this.snapshot.repeat, volume: this.snapshot.volume };
     this.listeners.forEach((listener) => listener());
