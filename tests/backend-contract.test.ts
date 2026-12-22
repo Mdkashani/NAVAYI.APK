@@ -50,8 +50,6 @@ describe("shared backend transport contract", () => {
     await expect(request("https://api.example.test/items")).rejects.toMatchObject({ code: "REQUEST_FAILED" });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
-});
-
 
   it("does not retry non-idempotent mutations after a transient server failure", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response("busy", { status: 503 }));
