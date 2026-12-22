@@ -54,6 +54,7 @@ export default function ExploreScreen() {
 }
 
 const exploreStyles = StyleSheet.create({
+  audioLine: { flexDirection: "row", alignItems: "center", gap: 7 },
   search: { height: 50, borderRadius: 17, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surfaceMuted, flexDirection: "row", alignItems: "center", paddingHorizontal: 15 },
   searchInput: { flex: 1, color: COLORS.text, fontSize: 14, marginLeft: 10 },
   categoryCard: { width: 142, minHeight: 128, borderRadius: 21, borderWidth: 1, backgroundColor: COLORS.surface, padding: 14, marginRight: 11 },

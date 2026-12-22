@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { AUDIO_ITEMS, type AudioItem } from "@/constants/navayi";
+import { type AudioItem } from "@/constants/navayi";
 
 export type CreatedAudio = AudioItem & { id: string; createdAt: string };
 
@@ -13,7 +13,7 @@ type NavayiState = {
 let state: NavayiState = {
   created: [],
   saved: [],
-  history: [AUDIO_ITEMS[0].title],
+  history: [],
 };
 const listeners = new Set<() => void>();
 
