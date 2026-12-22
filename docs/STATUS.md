@@ -47,3 +47,11 @@ docs/NAVAYI_CLOUD_ROLE_AND_INSPIRATION.md (خانه‌ی یک‌طبقه‌ی س
 - انجام شد: components/navayi/moon-logo.tsx (ماه کرم با لوگو و ورود نرم) در Home؛ assets/brand/navayi-logo.png.
 - لوگو: assets/brand/navayi-logo.png از فایل لوگوی ارسالی مالک (webp، ۲۷۵۲×۱۵۳۶) بریده و دایره‌ای شد (۵۶۰ پیکسل)؛ واترمارک گوشه خارج از برش است. برای چاپ/استور فایل اصلی بدون واترمارک لازم است.
 - تست‌نشده: Android، iOS و دستگاه واقعی. حرکت واقعی «ورود لوگو به ماه» از Intro به Home ساخته نشده؛ فقط ورود نرم در Home وجود دارد.
+
+## بلوک مرحله ۴ — Design System (بخش اول)
+- عامل: Cloud؛ SHA مبنا: f576d3d
+- فایل‌ها: components/navayi/design-system.tsx (Card، Chip، Input، NavayiModal، BottomSheet، StatePanel برای loading/empty/error)، lib/text-direction.ts، tests/text-direction.test.ts
+- تست: check، lint، expo export وب و ۳۷ تست موفق (اجرای محلی). تست رندر RN/RTL واقعی نداریم؛ فقط منطق تشخیص جهت متن (۴ تست) تست شده است.
+- Input بر اساس اولین حرف قوی (فارسی/لاتین) جهت متن را تعیین می‌کند؛ رفتار روی دستگاه تست نشده.
+- هنوز در صفحه‌ها استفاده نشده‌اند؛ مرحله‌ی بعد جایگزینی در Library، Create و Settings.
+- Avatar، Frame، AudioControl و TabBar سفارشی هنوز مانده‌اند.
