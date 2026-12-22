@@ -41,7 +41,7 @@ async function requestSupabase<T>(path: string, init: BackendRequestInit = {}): 
   if (sessionError) throw sessionError;
   const bearerToken = resolveBearerToken(accessToken, sessionData.session?.access_token, config.supabaseAnonKey);
   const request = createRequestExecutor();
-  return request<T>(`${config.supabaseUrl.replace(/\/$/, "")}/${path.replace(/^\//, "")}`, {
+  return request<T>(`${config.supabaseUrl.replace(/\/$/, "")}/functions/v1/navayi-api/${path.replace(/^\//, "")}`, {
     ...requestInit,
     headers: mergeRequestHeaders({
       apikey: config.supabaseAnonKey,

@@ -1,0 +1,94 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS" };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const fail = (message: string, status: number) => json({ error: message }, status);
+const isUuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
+async function signed(client: ReturnType<typeof createClient>, bucket: string, path: string | null) {
+  if (!path) return null;
+  const { data, error } = await client.storage.from(bucket).createSignedUrl(path, 3600);
+  return error ? null : data.signedUrl;
+}
+async function present(client: ReturnType<typeof createClient>, row: Record<string, any>) {
+  const [audioUrl, artworkUrl] = await Promise.all([signed(client, "navayi-audio", row.storage_path), signed(client, "navayi-artwork", row.artwork_path)]);
+  return { id: row.library_item_id ?? row.id, contentId: row.id, title: row.title, subtitle: row.subtitle, description: row.description, kind: row.kind,
+    audioUrl, artworkUrl, mimeType: row.mime_type, durationSeconds: row.duration_seconds };
+}
+async function currentUser(client: ReturnType<typeof createClient>) {
+  const { data, error } = await client.auth.getUser();
+  return error ? null : data.user;
+}
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const base = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!base || !key) return fail("Supabase function is not configured", 503);
+  const client = createClient(base, key, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
+  const url = new URL(req.url);
+  const marker = "/navayi-api", markerIndex = url.pathname.indexOf(marker);
+  const path = markerIndex >= 0 ? url.pathname.slice(markerIndex + marker.length) : url.pathname;
+  const parts = path.split("/").filter(Boolean);
+  if (parts[0] !== "api") return fail("Not found", 404);
+  try {
+    if (parts[1] === "content" || parts[1] === "soundscapes") {
+      const soundscapesOnly = parts[1] === "soundscapes";
+      if (parts.length === 3 && req.method === "GET") {
+        const { data, error } = await client.from("audio_contents").select("*").eq("is_published", true).eq("id", parts[2]).maybeSingle();
+        if (error) return fail("Content service unavailable", 503);
+        if (!data || (soundscapesOnly && data.kind !== "soundscape")) return fail("Content not found", 404);
+        return json(await present(client, data));
+      }
+      if (parts.length === 2 && (req.method === "GET" || req.method === "POST")) {
+        const input = req.method === "POST" ? await req.json().catch(() => ({})) : Object.fromEntries(url.searchParams.entries());
+        const kind = soundscapesOnly ? "soundscape" : input.kind;
+        if (kind && !["story", "soundscape", "meditation", "voice"].includes(kind)) return fail("Unsupported content kind", 400);
+        const limit = input.limit === undefined ? 40 : Number(input.limit);
+        if (!Number.isInteger(limit) || limit < 1 || limit > 100) return fail("Content limit must be between 1 and 100", 400);
+        let query = client.from("audio_contents").select("*").eq("is_published", true).order("created_at", { ascending: false }).limit(limit);
+        if (kind) query = query.eq("kind", kind);
+        const { data, error } = await query;
+        if (error) return fail("Content service unavailable", 503);
+        return json(await Promise.all((data ?? []).map((row) => present(client, row))));
+      }
+    }
+    if (parts[1] === "library") {
+      const user = await currentUser(client);
+      if (!user) return fail("Authentication required", 401);
+      if (parts.length === 2 && req.method === "GET") {
+        const { data, error } = await client.from("library_items").select("id, content:audio_contents(*)").order("created_at", { ascending: false });
+        if (error) return fail("Library service unavailable", 503);
+        const rows = (data ?? []).flatMap((entry: any) => entry.content ? [{ ...entry.content, library_item_id: entry.id }] : []);
+        return json(await Promise.all(rows.map((row) => present(client, row))));
+      }
+      if (parts.length === 2 && req.method === "POST") {
+        const input = await req.json().catch(() => ({}));
+        if (!isUuid(input.contentId)) return fail("Content ID is invalid", 400);
+        const { data, error } = await client.from("library_items").upsert({ user_id: user.id, content_id: input.contentId }, { onConflict: "user_id,content_id" }).select("id, content_id").single();
+        if (error) return fail("Published content could not be added", 404);
+        return json({ id: data.id, contentId: data.content_id }, 201);
+      }
+      if (parts.length === 3 && req.method === "DELETE") {
+        if (!isUuid(parts[2])) return fail("Library item ID is invalid", 400);
+        const { error } = await client.from("library_items").delete().eq("id", parts[2]);
+        if (error) return fail("Library item could not be removed", 503);
+        return new Response(null, { status: 204, headers: cors });
+      }
+    }
+    if (parts[1] === "profile" && parts[2] === "me") {
+      const user = await currentUser(client);
+      if (!user) return fail("Authentication required", 401);
+      if (req.method === "GET") {
+        const { data, error } = await client.from("profiles").select("id, display_name").eq("id", user.id).maybeSingle();
+        if (error) return fail("Profile service unavailable", 503);
+        return json({ id: user.id, email: user.email ?? null, displayName: data?.display_name ?? null, provider: "supabase" });
+      }
+      if (req.method === "PATCH") {
+        const input = await req.json().catch(() => ({}));
+        const displayName = typeof input.displayName === "string" ? input.displayName.trim() : "";
+        if (!displayName || displayName.length > 80) return fail("Display name must contain 1 to 80 characters", 400);
+        const { error } = await client.from("profiles").upsert({ id: user.id, display_name: displayName });
+        if (error) return fail("Profile update failed", 503);
+        return json({ id: user.id, email: user.email ?? null, displayName, provider: "supabase" });
+      }
+    }
+    return fail("Not found", 404);
+  } catch { return fail("Domain service unavailable", 503); }
+});
