@@ -61,7 +61,11 @@ Deno.serve(async (req) => {
       if (parts.length === 2 && req.method === "POST") {
         const input = await req.json().catch(() => ({}));
         if (!isUuid(input.contentId)) return fail("Content ID is invalid", 400);
-        const { data, error } = await client.from("library_items").upsert({ user_id: user.id, content_id: input.contentId }, { onConflict: "user_id,content_id" }).select("id, content_id").single();
+        const { data: existing, error: lookupError } = await client.from("library_items").select("id, content_id")
+          .eq("user_id", user.id).eq("content_id", input.contentId).maybeSingle();
+        if (lookupError) return fail("Library service unavailable", 503);
+        if (existing) return json({ id: existing.id, contentId: existing.content_id });
+        const { data, error } = await client.from("library_items").insert({ user_id: user.id, content_id: input.contentId }).select("id, content_id").single();
         if (error) return fail("Published content could not be added", 404);
         return json({ id: data.id, contentId: data.content_id }, 201);
       }
