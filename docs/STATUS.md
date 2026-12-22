@@ -62,3 +62,11 @@ docs/NAVAYI_CLOUD_ROLE_AND_INSPIRATION.md (خانه‌ی یک‌طبقه‌ی س
 - رفتار: یک Mini Player در Root Layout؛ بالای تب‌بار در ۵ تب، پایین صفحه در VIP و Settings، پنهان در Player، Sleep، Voice، Memory (POV) و هنگام Intro؛ با بازشدن Player فعال می‌شود.
 - تست: check، lint (بدون خطا/هشدار)، expo export وب و ۴۵ تست موفق (اجرای محلی). تست‌ها فقط منطق store و محل نمایش را می‌پوشانند.
 - هنوز نیست: پخش صدای واقعی (فقط وضعیت UI)، deep link، رفتار دکمه‌ی Back در Android، تست روی دستگاه.
+
+## بلوک مرحله ۶ — deep link، Back و route fallback
+- عامل: Cloud؛ SHA مبنا: b2661f7
+- فایل‌ها: app.config.ts (scheme دوگانه: scheme قدیمی OAuth + navayi، و intent filter اندروید)، app/(tabs)/_layout.tsx (backBehavior=initialRoute)، app/+not-found.tsx
+- نمونه لینک‌ها (فقط در تنظیمات و کد؛ روی دستگاه تست نشده): navayi://player ، navayi://sleep ، navayi://explore
+- تست: check، lint، ۴۵ تست، expo export وب (مسیر +not-found ساخته شد)، git diff --check؛ همه محلی.
+- تست‌نشده: رفتار Back در Android، باز شدن لینک روی دستگاه.
+- تصمیم مالک لازم: شناسه‌ی بسته (bundle id / package) هنوز مقدار قالب `space.manus...` است. تغییرش پیش از انتشار الزامی است ولی روی OAuth و buildها اثر دارد؛ بدون تصمیم تغییر نکرد.
