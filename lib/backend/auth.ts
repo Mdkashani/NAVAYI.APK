@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "./supabase";
 import { createRegionalAuthRepository } from "./regional-auth";
+import { isMissingAuthSessionError } from "./auth-error";
 import type { Session } from "@supabase/supabase-js";
 import type {
   AuthRepository,
@@ -44,7 +45,7 @@ export function createSupabaseAuthRepository(): AuthRepository {
     async getCurrentUser() {
       const { data, error } = await client().auth.getUser();
       if (error) {
-        if (error.message.toLowerCase().includes("session")) return null;
+        if (isMissingAuthSessionError(error)) return null;
         throw error;
       }
       return data.user ? toUser(provider, data.user) : null;
