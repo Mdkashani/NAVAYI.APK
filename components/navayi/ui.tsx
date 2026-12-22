@@ -292,16 +292,18 @@ export function RealmCard({
 
 export function AudioRow({ item, onPress, playing = false }: { item: AudioItem; onPress?: () => void; playing?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${playing ? "Pause" : "Play"} ${item.title}`} onPress={onPress} style={({ pressed }) => [localStyles.audioRow, pressed && { opacity: 0.68 }]}> 
-      <View style={[localStyles.audioThumb, { backgroundColor: `${accentColor(item.accent)}20` }]}>
-        <Ionicons name={item.icon} size={20} color={accentColor(item.accent)} />
-      </View>
-      <View style={{ flex: 1, marginHorizontal: 12 }}>
-        <Text numberOfLines={1} style={localStyles.audioTitle}>{item.title}</Text>
-        <Text numberOfLines={1} style={localStyles.audioMeta}>{item.subtitle}  ·  {item.duration}</Text>
-      </View>
+    <View style={localStyles.audioRow}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${playing ? "Pause" : "Play"} ${item.title}`} onPress={onPress} style={({ pressed }) => [{ flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0 }, pressed && { opacity: 0.68 }]}>
+        <View style={[localStyles.audioThumb, { backgroundColor: `${accentColor(item.accent)}20` }]}>
+          <Ionicons name={item.icon} size={20} color={accentColor(item.accent)} />
+        </View>
+        <View style={{ flex: 1, marginHorizontal: 12, minWidth: 0 }}>
+          <Text numberOfLines={1} style={localStyles.audioTitle}>{item.title}</Text>
+          <Text numberOfLines={1} style={localStyles.audioMeta}>{item.subtitle}  ·  {item.duration}</Text>
+        </View>
+      </Pressable>
       <IconButton icon={playing ? "pause" : "play"} size={34} filled={playing} tint={COLORS.text} onPress={onPress} label={playing ? "Pause" : "Play"} />
-    </Pressable>
+    </View>
   );
 }
 
