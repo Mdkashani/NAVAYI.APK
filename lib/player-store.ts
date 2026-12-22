@@ -1,51 +1,23 @@
 import { useSyncExternalStore } from "react";
-
-/** Global playback state shared by the Player screen and the persistent Mini Player.
- * NOTE: this is UI state only; real audio playback is not wired yet. */
-export type NowPlaying = { title: string; subtitle: string };
-export type PlayerState = { current: NowPlaying | null; playing: boolean };
-
-let state: PlayerState = { current: null, playing: false };
-const listeners = new Set<() => void>();
-
-const set = (next: PlayerState) => {
-  state = next;
-  listeners.forEach((l) => l());
-};
-
-export const getPlayerState = () => state;
-
-/** Start (or switch to) an item. Same item keeps its playing state unless forced. */
-export function startPlayback(item: NowPlaying) {
-  const same = state.current?.title === item.title;
-  set({ current: item, playing: same ? state.playing : true });
+import { audioEngine } from "./audio-engine";
+import type { AudioTrack, RepeatMode } from "./audio-engine-core";
+export type NowPlaying = { id: string; title: string; subtitle: string };
+export type PlayerState = { current: NowPlaying | null; playing: boolean; currentTime: number; duration: number; volume: number; repeat: RepeatMode; status: string; error: string | null; queueCount: number };
+export function getPlayerState(): PlayerState {
+  const snapshot = audioEngine.getSnapshot();
+  const track = snapshot.queue[snapshot.currentIndex];
+  return { current: track ? { id: track.id, title: track.title, subtitle: track.artist ?? track.albumTitle ?? "" } : null,
+    playing: snapshot.playing, currentTime: snapshot.currentTime, duration: snapshot.duration, volume: snapshot.volume,
+    repeat: snapshot.repeat, status: snapshot.status, error: snapshot.error, queueCount: snapshot.queue.length };
 }
-
-export function setPlaying(playing: boolean) {
-  if (!state.current) return;
-  set({ ...state, playing });
-}
-
-export function togglePlaying() {
-  setPlaying(!state.playing);
-}
-
-export function stopPlayback() {
-  set({ current: null, playing: false });
-}
-
-export function resetPlayerForTests() {
-  state = { current: null, playing: false };
-  listeners.clear();
-}
-
-export function usePlayerState(): PlayerState {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    getPlayerState,
-    getPlayerState,
-  );
-}
+export function usePlayerState(): PlayerState { return useSyncExternalStore(audioEngine.subscribe, getPlayerState, getPlayerState); }
+export function startPlayback(track: AudioTrack): Promise<void> { return audioEngine.setQueue([track], true); }
+export function setPlaying(playing: boolean): void { if (playing) void audioEngine.play(); else audioEngine.pause(); }
+export function togglePlaying(): void { void audioEngine.toggle(); }
+export function skipToNext(): void { audioEngine.next(); }
+export function skipToPrevious(): void { audioEngine.previous(); }
+export function stopPlayback(): void { audioEngine.clear(); }
+export function setPlayerRepeat(mode: RepeatMode): void { audioEngine.setRepeat(mode); }
+export function setPlayerVolume(volume: number): void { audioEngine.setVolume(volume); }
+export function seekPlayer(seconds: number): Promise<void> { return audioEngine.seekTo(seconds); }
+export function resetPlayerForTests(): void { audioEngine.clear(); }

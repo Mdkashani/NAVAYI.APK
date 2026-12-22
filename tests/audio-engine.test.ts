@@ -1,0 +1,51 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AudioEngineController, type AudioSource, type PlaylistPort, type PlaylistStatus } from "../lib/audio-engine-core";
+class FakePlaylist implements PlaylistPort {
+  currentIndex = -1; currentTime = 0; duration = 0; playing = false; volume = 1; loop: "none" | "single" | "all" = "none";
+  sources: AudioSource[] = []; destroyed = false; lockScreenActive = false;
+  private statusListeners = new Set<(status: PlaylistStatus) => void>();
+  private trackListeners = new Set<(event: { currentIndex: number; previousIndex: number }) => void>();
+  addListener(event: "playlistStatusUpdate" | "trackChanged", listener: ((status: PlaylistStatus) => void) | ((event: { currentIndex: number; previousIndex: number }) => void)) {
+    if (event === "playlistStatusUpdate") this.statusListeners.add(listener as (status: PlaylistStatus) => void);
+    else this.trackListeners.add(listener as (event: { currentIndex: number; previousIndex: number }) => void);
+    return { remove: () => { this.statusListeners.delete(listener as (status: PlaylistStatus) => void); this.trackListeners.delete(listener as (event: { currentIndex: number; previousIndex: number }) => void); } };
+  }
+  add(source: AudioSource) { this.sources.push(source); }
+  clear() { this.sources = []; this.currentIndex = -1; this.playing = false; }
+  play() { this.playing = true; this.emit({ currentIndex: this.currentIndex, currentTime: this.currentTime, duration: 125, didJustFinish: false, isBuffering: false, isLoaded: true, playing: true }); }
+  pause() { this.playing = false; }
+  next() { if (this.currentIndex < this.sources.length - 1) this.change(this.currentIndex + 1); }
+  previous() { if (this.currentIndex > 0) this.change(this.currentIndex - 1); }
+  skipTo(index: number) { if (index >= 0 && index < this.sources.length) this.change(index); }
+  async seekTo(seconds: number) { this.currentTime = seconds; this.emit({ currentIndex: this.currentIndex, currentTime: seconds, duration: 125, didJustFinish: false, isBuffering: false, isLoaded: true, playing: this.playing }); }
+  setActiveForLockScreen(active: boolean) { this.lockScreenActive = active; }
+  clearLockScreenControls() { this.lockScreenActive = false; }
+  destroy() { this.destroyed = true; }
+  private change(index: number) { const previousIndex = this.currentIndex; this.currentIndex = index; this.trackListeners.forEach((listener) => listener({ currentIndex: index, previousIndex })); }
+  emit(status: PlaylistStatus) { this.statusListeners.forEach((listener) => listener(status)); }
+}
+const track = (id: string, title = "Same title") => ({ id, title, source: `https://cdn.example.test/${id}.mp3` });
+describe("AudioEngineController", () => {
+  let playlist: FakePlaylist; let engine: AudioEngineController; const configure = vi.fn(async () => {});
+  beforeEach(() => { playlist = new FakePlaylist(); configure.mockClear(); engine = new AudioEngineController(() => playlist, configure); });
+  it("creates one runtime and configures audio once", async () => { await engine.setQueue([track("a")], true); await engine.play(); expect(configure).toHaveBeenCalledTimes(1); });
+  it("rejects duplicate IDs and missing sources", async () => {
+    await expect(engine.setQueue([track("a"), track("a", "Other")])).rejects.toThrow("unique");
+    await expect(engine.setQueue([{ id: "x", title: "No source", source: null }])).rejects.toThrow("source is missing");
+  });
+  it("maps runtime status to playing and real progress", async () => {
+    await engine.setQueue([track("a")]); playlist.emit({ currentIndex: 0, currentTime: 12.5, duration: 80, didJustFinish: false, isBuffering: false, isLoaded: true, playing: true });
+    expect(engine.getSnapshot()).toMatchObject({ status: "playing", playing: true, currentTime: 12.5, duration: 80 });
+  });
+  it("uses stable IDs when titles collide", async () => { await engine.setQueue([track("a"), track("b")]); playlist.skipTo(1); expect(engine.getSnapshot().queue[engine.getSnapshot().currentIndex].id).toBe("b"); });
+  it("clamps seek and volume", async () => {
+    await engine.setQueue([track("a")]); playlist.emit({ currentIndex: 0, currentTime: 0, duration: 30, didJustFinish: false, isBuffering: false, isLoaded: true, playing: false });
+    await engine.seekTo(99); engine.setVolume(4); expect(playlist.currentTime).toBe(30); expect(engine.getSnapshot().volume).toBe(1);
+  });
+  it("maps repeat modes to SDK loop values", async () => {
+    engine.setRepeat("track"); await engine.setQueue([track("a")]); expect(playlist.loop).toBe("single");
+    engine.setRepeat("queue"); expect(playlist.loop).toBe("all"); engine.setRepeat("off"); expect(playlist.loop).toBe("none");
+  });
+  it("clears queue and lock-screen controls", async () => { await engine.setQueue([track("a")]); engine.clear(); expect(engine.getSnapshot()).toMatchObject({ queue: [], currentIndex: -1, status: "idle" }); expect(playlist.lockScreenActive).toBe(false); });
+  it("removes listeners and destroys runtime exactly once", async () => { await engine.setQueue([track("a")]); engine.destroy(); expect(playlist.destroyed).toBe(true); expect(engine.getSnapshot().queue).toEqual([]); });
+});
