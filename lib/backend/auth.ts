@@ -61,6 +61,13 @@ export function createSupabaseAuthRepository(): AuthRepository {
       if (error) throw error;
       return data.session ? mapSession(data.session) : null;
     },
+    async refreshSession(refreshToken) {
+      const { data, error } = await client().auth.refreshSession(
+        refreshToken ? { refresh_token: refreshToken } : undefined,
+      );
+      if (error) throw error;
+      return data.session ? mapSession(data.session) : null;
+    },
     async signOut() {
       const { error } = await client().auth.signOut();
       if (error) throw error;
@@ -92,6 +99,13 @@ export function createRegionalAuthRepository(): AuthRepository {
       return request<BackendSession | null>("/api/regional/auth/sign-up", {
         method: "POST",
         body: JSON.stringify(credentials),
+      });
+    },
+    async refreshSession(refreshToken) {
+      if (!refreshToken) return null;
+      return request<BackendSession | null>("/api/regional/auth/refresh", {
+        method: "POST",
+        body: JSON.stringify({ refreshToken }),
       });
     },
     async signOut() {
