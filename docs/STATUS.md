@@ -55,3 +55,10 @@ docs/NAVAYI_CLOUD_ROLE_AND_INSPIRATION.md (خانه‌ی یک‌طبقه‌ی س
 - Input بر اساس اولین حرف قوی (فارسی/لاتین) جهت متن را تعیین می‌کند؛ رفتار روی دستگاه تست نشده.
 - هنوز در صفحه‌ها استفاده نشده‌اند؛ مرحله‌ی بعد جایگزینی در Library، Create و Settings.
 - Avatar، Frame، AudioControl و TabBar سفارشی هنوز مانده‌اند.
+
+## بلوک مرحله ۵ — Mini Player پایدار
+- عامل: Cloud؛ SHA مبنا: 4740f2d
+- فایل‌ها: lib/player-store.ts، lib/mini-player-placement.ts، components/navayi/global-mini-player.tsx، app/_layout.tsx، app/player.tsx، حذف MiniPlayer تکراری از ۴ تب، tests/player-store.test.ts
+- رفتار: یک Mini Player در Root Layout؛ بالای تب‌بار در ۵ تب، پایین صفحه در VIP و Settings، پنهان در Player، Sleep، Voice، Memory (POV) و هنگام Intro؛ با بازشدن Player فعال می‌شود.
+- تست: check، lint (بدون خطا/هشدار)، expo export وب و ۴۵ تست موفق (اجرای محلی). تست‌ها فقط منطق store و محل نمایش را می‌پوشانند.
+- هنوز نیست: پخش صدای واقعی (فقط وضعیت UI)، deep link، رفتار دکمه‌ی Back در Android، تست روی دستگاه.

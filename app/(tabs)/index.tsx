@@ -9,7 +9,6 @@ import {
   BrandMark,
   IconButton,
   LivingLight,
-  MiniPlayer,
   NavayiScreen,
   Pill,
   RealmCard,
@@ -62,7 +61,6 @@ export default function HomeScreen() {
         <View style={[styles.row, { marginTop: 16 }]}><Pill accent="warm">12 min</Pill><Text style={[styles.tiny, { marginLeft: 10 }]}>Recommended for you</Text></View>
       </View>
 
-      <MiniPlayer />
     </NavayiScreen>
   );
 }

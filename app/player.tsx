@@ -5,12 +5,14 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { COLORS } from "@/constants/navayi";
 import { addHistory, toggleSaved } from "@/constants/navayi-state";
+import { setPlaying as setStorePlaying, startPlayback, usePlayerState } from "@/lib/player-store";
 import { AmbientBackdrop, BackHeader, IconButton, LivingLight, NavayiScreen, Pill, PrimaryButton, Waveform, styles } from "@/components/navayi/ui";
 
 export default function PlayerScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ title?: string }>();
-  const [playing, setPlaying] = useState(true);
+  const { playing } = usePlayerState();
+  const setPlaying = (update: (value: boolean) => boolean) => setStorePlaying(update(playing));
   const [mode, setMode] = useState("Immersive");
   const [ambientOn, setAmbientOn] = useState(true);
   const [volume, setVolume] = useState(0.68);
@@ -23,6 +25,7 @@ export default function PlayerScreen() {
 
   useEffect(() => {
     addHistory(displayTitle);
+    startPlayback({ title: displayTitle, subtitle: "Warm voice · Moonlit Harbor" });
   }, [displayTitle]);
 
   return (
