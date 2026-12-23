@@ -35,7 +35,7 @@ export default function HomeScreen() {
       "live-conversation": "/voice",
       sleep: "/sleep",
       "living-memory": "/memory",
-      "memories-album": "/memory",
+      "memories-album": "/album",
       vip: "/vip",
       library: "/library",
       create: "/create",
