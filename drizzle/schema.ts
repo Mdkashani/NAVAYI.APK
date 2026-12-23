@@ -1,4 +1,4 @@
-import { boolean, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { boolean, index, int, json, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 /** Core account table. */
 export const users = mysqlTable("users", {
@@ -24,6 +24,7 @@ export const audioContents = mysqlTable("audio_contents", {
   artworkKey: varchar("artworkKey", { length: 1024 }),
   mimeType: varchar("mimeType", { length: 100 }).default("audio/mpeg").notNull(),
   durationSeconds: int("durationSeconds"),
+  analysisTimeline: json("analysisTimeline"),
   isPublished: boolean("isPublished").default(false).notNull(),
   createdBy: int("createdBy").references(() => users.id, { onDelete: "set null" }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
