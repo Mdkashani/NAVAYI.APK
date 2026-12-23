@@ -37,10 +37,32 @@ export const libraryItems = mysqlTable("library_items", {
   id: varchar("id", { length: 36 }).primaryKey(),
   userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
   contentId: varchar("contentId", { length: 36 }).notNull().references(() => audioContents.id, { onDelete: "cascade" }),
+  isFavorite: boolean("isFavorite").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => ({
   userContentUnique: uniqueIndex("library_items_user_content_unique").on(table.userId, table.contentId),
   userCreatedAtIdx: index("library_items_user_created_at_idx").on(table.userId, table.createdAt),
+}));
+
+export const listeningHistory = mysqlTable("listening_history", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  contentId: varchar("contentId", { length: 36 }).notNull().references(() => audioContents.id, { onDelete: "cascade" }),
+  positionSeconds: int("positionSeconds").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  userContentUnique: uniqueIndex("listening_history_user_content_unique").on(table.userId, table.contentId),
+  userUpdatedAtIdx: index("listening_history_user_updated_at_idx").on(table.userId, table.updatedAt),
+}));
+
+export const userMemories = mysqlTable("user_memories", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 180 }).notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  userCreatedAtIdx: index("user_memories_user_created_at_idx").on(table.userId, table.createdAt),
 }));
 
 export type User = typeof users.$inferSelect;
