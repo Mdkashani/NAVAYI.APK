@@ -537,7 +537,7 @@
         },
         "title": {
           "name": "title",
-          "type": "varchar(180)",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
