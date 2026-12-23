@@ -6,7 +6,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getBackendConfig } from "./config";
 import type { BackendClient, BackendHealth, BackendRequestInit } from "./types";
 import { createRequestExecutor } from "./transport";
-import { resolveBearerToken } from "./bearer-token";
+import { createSupabaseAuthHeaders } from "./bearer-token";
 import { mergeRequestHeaders } from "./request-headers";
 
 let supabaseClient: SupabaseClient | null = null;
@@ -39,13 +39,12 @@ async function requestSupabase<T>(path: string, init: BackendRequestInit = {}): 
   }
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
-  const bearerToken = resolveBearerToken(accessToken, sessionData.session?.access_token, config.supabaseAnonKey);
+  const userAccessToken = accessToken?.trim() || sessionData.session?.access_token || null;
   const request = createRequestExecutor();
   return request<T>(`${config.supabaseUrl.replace(/\/$/, "")}/functions/v1/navayi-content-api/${path.replace(/^\//, "")}`, {
     ...requestInit,
     headers: mergeRequestHeaders({
-      apikey: config.supabaseAnonKey,
-      Authorization: `Bearer ${bearerToken}`,
+      ...createSupabaseAuthHeaders(config.supabaseAnonKey, userAccessToken),
       "Content-Type": "application/json",
     }, headers),
   });
