@@ -60,7 +60,7 @@ const publicRuntime = {
   backendMode: process.env.EXPO_PUBLIC_BACKEND_MODE ?? "auto",
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "https://jumzuzpnaxobzycrbefr.supabase.co",
   // Supabase publishable keys are public by design; never embed a service_role key in the app.
-  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "sb_publishable_6Y5sXzKz2w3Qh1J9p7Vn0aB4cD8eF2gH",
+  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "sb_publishable_nnanZ_g4ztw25eVcQ1DAvw_4ZlirIay",
   regionalApiBaseUrl: process.env.EXPO_PUBLIC_REGIONAL_API_BASE_URL ?? process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
 };
 
