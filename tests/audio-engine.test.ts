@@ -74,5 +74,35 @@ describe("AudioEngineController", () => {
     expect(engine.getSnapshot().queue.map((item) => item.id)).toEqual(["second"]);
     expect(playlist.sources).toEqual(["https://cdn.example.test/second.mp3"]);
   });
+  it("fades volume and pauses when the sleep timer expires", async () => {
+    vi.useFakeTimers();
+    try {
+      await engine.setQueue([track("sleep")], true);
+      engine.setVolume(0.8);
+      engine.setSleepTimer(30, 10);
+      await vi.advanceTimersByTimeAsync(25_000);
+      expect(engine.getSnapshot().volume).toBeCloseTo(0.4);
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(engine.getSnapshot()).toMatchObject({ playing: false, status: "paused", sleepTimerRemainingMs: null });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("cancels the sleep timer and restores the original volume", async () => {
+    vi.useFakeTimers();
+    try {
+      await engine.setQueue([track("sleep")], true);
+      engine.setVolume(0.7);
+      engine.setSleepTimer(30, 10);
+      await vi.advanceTimersByTimeAsync(25_000);
+      engine.clearSleepTimer();
+      expect(engine.getSnapshot().volume).toBeCloseTo(0.7);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(engine.getSnapshot().playing).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
 
 });
