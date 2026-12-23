@@ -5,7 +5,7 @@ This change adds the first real domain API slice needed by the Player and Librar
 - authenticated Library list/add/remove and favorite flags
 - authenticated listening history with resume position
 - authenticated private memory list/create/delete
-- authenticated list of the current user’s published audio creations
+- authenticated list of the current user’s published audio creations and generated audio
 - authenticated profile read/update
 
 It does **not** implement voice generation, avatar, character, subscription, conversation, or memory endpoints. Those service interfaces remain contracts only.
@@ -25,7 +25,7 @@ Additional account-owned routes:
 - `GET /api/content/mine`
 - `PATCH /api/library/:id` with `{ "isFavorite": boolean }`
 - `GET/POST /api/history` (records content ID and last playback position)
-- `GET/POST /api/memory`, `DELETE /api/memory/:id` (private account-owned notes; deletion is owner-scoped)
+- `GET/POST /api/memory`, `DELETE /api/memory/:id` (existing private account-owned memory entries; deletion is owner-scoped)
 
 Regional routes:
 - `GET/POST /api/content`
@@ -38,7 +38,7 @@ Regional routes:
 
 ## Global Supabase
 
-1. Apply `supabase/migrations/20261222190000_audio_library.sql` and `supabase/migrations/20261223120000_library_history_memories.sql` to the intended Supabase project.
+1. Apply `supabase/migrations/20261223023541_navayi_audio_catalog.sql` and `supabase/migrations/20261223023545_navayi_library_history_analysis.sql` to the intended Supabase project.
 2. Deploy `supabase/functions/navayi-content-api`:
    `supabase functions deploy navayi-content-api`
 3. Ensure the private buckets `navayi-audio` and `navayi-artwork` exist. The migration creates them if absent.
