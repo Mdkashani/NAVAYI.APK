@@ -1,6 +1,7 @@
 export type AudioSource = string | number | null | { uri: string; headers?: Record<string, string>; name?: string };
 export type RepeatMode = "off" | "track" | "queue";
-export type AudioTrack = { id: string; title: string; artist?: string; albumTitle?: string; artworkUrl?: string; source: AudioSource };
+export type AudioAnalysisPoint = { timeSeconds: number; rms: number; low: number; mid: number; high: number; transient: number };
+export type AudioTrack = { id: string; title: string; artist?: string; albumTitle?: string; artworkUrl?: string; source: AudioSource; analysisTimeline?: AudioAnalysisPoint[] };
 export type EngineStatus = "idle" | "loading" | "buffering" | "playing" | "paused" | "ended" | "error";
 export type PlaylistStatus = { currentIndex: number; currentTime: number; duration: number; didJustFinish: boolean; isBuffering: boolean; isLoaded: boolean; playing: boolean };
 export type PlaylistPort = {
