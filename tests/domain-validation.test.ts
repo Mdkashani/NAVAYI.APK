@@ -34,6 +34,6 @@ describe("regional domain input validation", () => {
   it("validates private memory title and body", () => {
     expect(parseMemoryInput({ title: "  Note  ", body: "  A private note. " })).toEqual({ title: "Note", body: "A private note." });
     expect(() => parseMemoryInput({ title: "", body: "text" })).toThrow("title");
-    expect(() => parseMemoryInput({ title: "Title", body: "x".repeat(10001) })).toThrow("body");
+    expect(() => parseMemoryInput({ title: "Title", body: "x".repeat(5001) })).toThrow("body");
   });
 });
