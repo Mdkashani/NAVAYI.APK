@@ -37,6 +37,12 @@ describe("AudioEngineController", () => {
     await engine.setQueue([track("a")]); playlist.emit({ currentIndex: 0, currentTime: 12.5, duration: 80, didJustFinish: false, isBuffering: false, isLoaded: true, playing: true });
     expect(engine.getSnapshot()).toMatchObject({ status: "playing", playing: true, currentTime: 12.5, duration: 80 });
   });
+  it("reflects system interruption and route-disconnect pauses from the audio runtime", async () => {
+    await engine.setQueue([track("interruption")], true);
+    playlist.emit({ currentIndex: 0, currentTime: 18, duration: 125, didJustFinish: false, isBuffering: false, isLoaded: true, playing: false });
+    expect(engine.getSnapshot()).toMatchObject({ status: "paused", playing: false, currentTime: 18 });
+  });
+
   it("uses stable IDs when titles collide", async () => { await engine.setQueue([track("a"), track("b")]); playlist.skipTo(1); expect(engine.getSnapshot().queue[engine.getSnapshot().currentIndex].id).toBe("b"); });
   it("clamps seek and volume", async () => {
     await engine.setQueue([track("a")]); playlist.emit({ currentIndex: 0, currentTime: 0, duration: 30, didJustFinish: false, isBuffering: false, isLoaded: true, playing: false });
