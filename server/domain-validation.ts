@@ -28,3 +28,18 @@ export function parseContentId(value: unknown): string {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(normalized)) throw new Error("Content ID is invalid.");
   return normalized;
 }
+
+export function parseListeningPosition(value: unknown): number {
+  const position = value === undefined ? 0 : value;
+  if (typeof position !== "number" || !Number.isInteger(position) || position < 0 || position > 86400) {
+    throw new Error("Listening position must be between 0 and 86400 seconds.");
+  }
+  return position;
+}
+export function parseMemoryInput(input: unknown): { title: string; body: string } {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Memory input must be an object.");
+  const value = input as Record<string, unknown>;
+  if (typeof value.title !== "string" || !value.title.trim() || value.title.trim().length > 180) throw new Error("Memory title must contain 1 to 180 characters.");
+  if (typeof value.body !== "string" || !value.body.trim() || value.body.trim().length > 10000) throw new Error("Memory body must contain 1 to 10000 characters.");
+  return { title: value.title.trim(), body: value.body.trim() };
+}
