@@ -139,10 +139,11 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
     const heightPx = Math.max(1, sizeRef.current.height);
     const pointer = new THREE.Vector2((target.locationX / width) * 2 - 1, -(target.locationY / heightPx) * 2 + 1);
     raycasterRef.current.setFromCamera(pointer, camera);
-    const hit = raycasterRef.current.intersectObjects(interactiveRef.current, false)[0]?.object;
+    const intersection = raycasterRef.current.intersectObjects(interactiveRef.current, false)[0];
+    const hit = intersection?.object;
     const feature = hit?.userData.feature as HouseFeature | undefined;
-    if (!hit || !feature) return;
-    const point = hit.position;
+    if (!hit || !feature || !intersection) return;
+    const point = intersection.point;
     controllerRef.current.transitionTo("OBJECT_FOCUS", {
       position: { x: point.x + 2.2, y: point.y + 1.8, z: point.z + 2.2 },
       target: { x: point.x, y: point.y, z: point.z },
