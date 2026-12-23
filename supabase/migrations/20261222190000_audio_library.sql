@@ -13,24 +13,24 @@ create table if not exists public.audio_contents (
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 create index if not exists audio_contents_published_kind_idx on public.audio_contents(is_published, kind, created_at desc);
-create table if not exists public.library_items (
+create table if not exists public.audio_library_items (
   id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
   content_id uuid not null references public.audio_contents(id) on delete cascade,
   created_at timestamptz not null default now(), unique(user_id, content_id)
 );
-create index if not exists library_items_user_created_at_idx on public.library_items(user_id, created_at desc);
+create index if not exists audio_library_items_user_created_at_idx on public.audio_library_items(user_id, created_at desc);
 alter table public.profiles enable row level security;
 alter table public.audio_contents enable row level security;
-alter table public.library_items enable row level security;
+alter table public.audio_library_items enable row level security;
 create policy "Profiles are readable by owner" on public.profiles for select to authenticated using (auth.uid() = id);
 create policy "Profiles are insertable by owner" on public.profiles for insert to authenticated with check (auth.uid() = id);
 create policy "Profiles are updatable by owner" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 create policy "Published audio is readable" on public.audio_contents for select to anon, authenticated using (is_published = true);
-create policy "Library is readable by owner" on public.library_items for select to authenticated using (auth.uid() = user_id);
-create policy "Library is insertable by owner" on public.library_items for insert to authenticated with check (
+create policy "Library is readable by owner" on public.audio_library_items for select to authenticated using (auth.uid() = user_id);
+create policy "Library is insertable by owner" on public.audio_library_items for insert to authenticated with check (
   auth.uid() = user_id and exists (select 1 from public.audio_contents c where c.id = content_id and c.is_published = true)
 );
-create policy "Library is deletable by owner" on public.library_items for delete to authenticated using (auth.uid() = user_id);
+create policy "Library is deletable by owner" on public.audio_library_items for delete to authenticated using (auth.uid() = user_id);
 insert into storage.buckets (id, name, public) values ('navayi-audio','navayi-audio',false),('navayi-artwork','navayi-artwork',false) on conflict (id) do nothing;
 create policy "Published audio storage is readable" on storage.objects for select to anon, authenticated using (
   bucket_id = 'navayi-audio' and exists (select 1 from public.audio_contents c where c.storage_path = name and c.is_published = true)
