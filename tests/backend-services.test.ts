@@ -32,7 +32,7 @@ describe("shared domain service contract", () => {
     const { backend } = client("supabase");
     const services = createBackendServices(backend, auth);
     expect(Object.keys(services).sort()).toEqual([
-      "auth", "avatar", "character", "content", "conversation", "library",
+      "auth", "avatar", "character", "content", "conversation", "history", "library",
       "memory", "profile", "soundscape", "subscription", "voice",
     ]);
   });
@@ -47,6 +47,10 @@ describe("shared domain service contract", () => {
     await b.profile.getCurrent();
     await a.library.add("track-1");
     await b.library.add("track-1");
+    await a.library.setFavorite("library-1", true);
+    await b.library.setFavorite("library-1", true);
+    await a.history.record("track-1", 42);
+    await b.history.record("track-1", 42);
     await a.memory.remove("memory-1");
     await b.memory.remove("memory-1");
 
@@ -54,6 +58,8 @@ describe("shared domain service contract", () => {
     expect(global.request.mock.calls).toEqual([
       ["/api/profile/me"],
       ["/api/library", { method: "POST", body: JSON.stringify({ contentId: "track-1" }) }],
+      ["/api/library/library-1", { method: "PATCH", body: JSON.stringify({ isFavorite: true }) }],
+      ["/api/history", { method: "POST", body: JSON.stringify({ contentId: "track-1", positionSeconds: 42 }) }],
       ["/api/memory/memory-1", { method: "DELETE" }],
     ]);
   });
@@ -73,10 +79,14 @@ describe("shared domain service contract", () => {
 
     await services.profile.update({ displayName: "Listener" });
     await services.content.list();
+    await services.content.listMine();
     await services.content.get("item/with space");
     await services.library.list();
     await services.library.add("content-1");
+    await services.library.setFavorite("library-1", false);
     await services.library.remove("library-1");
+    await services.history.list();
+    await services.history.record("content-1", 19);
     await services.voice.list();
     await services.voice.create({ name: "Voice" });
     await services.voice.remove("voice-1");
@@ -98,10 +108,14 @@ describe("shared domain service contract", () => {
     expect(request.mock.calls).toEqual([
       ["/api/profile/me", { method: "PATCH", body: JSON.stringify({ displayName: "Listener" }) }],
       ["/api/content"],
+      ["/api/content/mine"],
       ["/api/content/item%2Fwith%20space"],
       ["/api/library"],
       ["/api/library", { method: "POST", body: JSON.stringify({ contentId: "content-1" }) }],
+      ["/api/library/library-1", { method: "PATCH", body: JSON.stringify({ isFavorite: false }) }],
       ["/api/library/library-1", { method: "DELETE" }],
+      ["/api/history"],
+      ["/api/history", { method: "POST", body: JSON.stringify({ contentId: "content-1", positionSeconds: 19 }) }],
       ["/api/voice"],
       ["/api/voice", { method: "POST", body: JSON.stringify({ name: "Voice" }) }],
       ["/api/voice/voice-1", { method: "DELETE" }],
