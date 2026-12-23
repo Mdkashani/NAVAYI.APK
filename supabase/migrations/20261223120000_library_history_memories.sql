@@ -26,9 +26,23 @@ create policy "History is readable by owner" on public.listening_history for sel
 create policy "History is insertable by owner" on public.listening_history for insert to authenticated with check (
   auth.uid() = user_id and exists (select 1 from public.audio_contents c where c.id = content_id and c.is_published = true)
 );
-create policy "History is updatable by owner" on public.listening_history for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "History is updatable by owner" on public.listening_history for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check (
+    (select auth.uid()) = user_id
+    and exists (select 1 from public.audio_contents c where c.id = content_id and c.is_published = true)
+  );
 create policy "Memories are readable by owner" on public.user_memories for select to authenticated using (auth.uid() = user_id);
 create policy "Memories are insertable by owner" on public.user_memories for insert to authenticated with check (auth.uid() = user_id);
 create policy "Memories are deletable by owner" on public.user_memories for delete to authenticated using (auth.uid() = user_id);
 
 create policy "Library favorites are updatable by owner" on public.library_items for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Data API privileges are explicit and intentionally narrower than default table-wide grants.
+revoke all on public.listening_history, public.user_memories from anon, public;
+grant select, insert, update on public.listening_history to authenticated;
+grant select, insert, delete on public.user_memories to authenticated;
+
+-- The client may only toggle the favorite flag; it cannot reassign ownership or content.
+revoke update on public.library_items from anon, authenticated, public;
+grant update (is_favorite) on public.library_items to authenticated;
