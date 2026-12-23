@@ -39,7 +39,7 @@ export function parseListeningPosition(value: unknown): number {
 export function parseMemoryInput(input: unknown): { title: string; body: string } {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Memory input must be an object.");
   const value = input as Record<string, unknown>;
-  if (typeof value.title !== "string" || !value.title.trim() || value.title.trim().length > 180) throw new Error("Memory title must contain 1 to 180 characters.");
-  if (typeof value.body !== "string" || !value.body.trim() || value.body.trim().length > 10000) throw new Error("Memory body must contain 1 to 10000 characters.");
+  if (typeof value.title !== "string" || !value.title.trim() || value.title.trim().length > 120) throw new Error("Memory title must contain 1 to 120 characters.");
+  if (typeof value.body !== "string" || !value.body.trim() || value.body.trim().length > 5000) throw new Error("Memory body must contain 1 to 5000 characters.");
   return { title: value.title.trim(), body: value.body.trim() };
 }
