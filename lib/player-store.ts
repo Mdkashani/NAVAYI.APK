@@ -22,7 +22,9 @@ export function togglePlaying(): void { void audioEngine.toggle(); }
 export function skipToNext(): void { audioEngine.next(); }
 export function skipToPrevious(): void { audioEngine.previous(); }
 export function stopPlayback(): void { audioEngine.clear(); }
-export function setPlayerRepeat(mode: RepeatMode): void { audioEngine.setRepeat(mode); }\nexport function setSleepTimer(durationSeconds: number, fadeOutSeconds = 10): void { audioEngine.setSleepTimer(durationSeconds, fadeOutSeconds); }\nexport function clearSleepTimer(): void { audioEngine.clearSleepTimer(); }
+export function setPlayerRepeat(mode: RepeatMode): void { audioEngine.setRepeat(mode); }
+export function setSleepTimer(durationSeconds: number, fadeOutSeconds = 10): void { audioEngine.setSleepTimer(durationSeconds, fadeOutSeconds); }
+export function clearSleepTimer(): void { audioEngine.clearSleepTimer(); }
 export function setPlayerVolume(volume: number): void { audioEngine.setVolume(volume); }
 export function seekPlayer(seconds: number): Promise<void> { return audioEngine.seekTo(seconds); }
 export function resetPlayerForTests(): void { audioEngine.clear(); }
