@@ -59,21 +59,17 @@ describe("AudioEngineController", () => {
     await engine.setQueue([track("after")]);
     expect(configure).toHaveBeenCalledTimes(2);
   });
-  it("keeps the newest queue when concurrent audio initialization resolves out of order", async () => {
-    let resolveFirst!: () => void;
-    let resolveSecond!: () => void;
-    const firstReady = new Promise<void>((resolve) => { resolveFirst = resolve; });
-    const secondReady = new Promise<void>((resolve) => { resolveSecond = resolve; });
-    configure.mockImplementationOnce(() => firstReady).mockImplementationOnce(() => secondReady);
+  it("keeps the newest queue when concurrent calls share audio initialization", async () => {
+    let resolveInitialization!: () => void;
+    const initialization = new Promise<void>((resolve) => { resolveInitialization = resolve; });
+    configure.mockImplementationOnce(() => initialization);
 
     const first = engine.setQueue([track("first")]);
     const second = engine.setQueue([track("second")]);
     expect(configure).toHaveBeenCalledTimes(1);
 
-    resolveSecond();
-    await second;
-    resolveFirst();
-    await first;
+    resolveInitialization();
+    await Promise.all([first, second]);
 
     expect(engine.getSnapshot().queue.map((item) => item.id)).toEqual(["second"]);
     expect(playlist.sources).toEqual(["https://cdn.example.test/second.mp3"]);
