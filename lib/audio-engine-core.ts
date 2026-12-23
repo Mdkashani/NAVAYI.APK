@@ -24,7 +24,11 @@ export class AudioEngineController {
   private snapshot: EngineSnapshot = EMPTY;
   private audioModeReady = false;
   private audioModePromise: Promise<void> | null = null;
-  private generation = 0;\n  private sleepTimerHandle: ReturnType<typeof setInterval> | null = null;\n  private sleepTimerEndAt = 0;\n  private sleepTimerFadeMs = 0;\n  private sleepTimerOriginalVolume = 1;
+  private generation = 0;
+  private sleepTimerHandle: ReturnType<typeof setInterval> | null = null;
+  private sleepTimerEndAt = 0;
+  private sleepTimerFadeMs = 0;
+  private sleepTimerOriginalVolume = 1;
   constructor(private readonly createPlaylist: PlaylistFactory, private readonly configureAudioMode: AudioModeSetter) {}
   getSnapshot = (): EngineSnapshot => this.snapshot;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => this.listeners.delete(listener); };
