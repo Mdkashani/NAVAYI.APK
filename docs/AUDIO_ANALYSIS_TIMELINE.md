@@ -21,6 +21,16 @@ Each published audio item may contain an optional `analysisTimeline` JSON array.
 - The app interpolates between adjacent points using the actual audio playback time.
 - Missing/invalid timelines deliberately produce a calm base-glass state; the app does not synthesize fake music activity.
 
+## Generating a timeline
+
+The repository includes an offline generator. Install FFmpeg on the content-ingestion machine, then run:
+
+```bash
+pnpm audio:analyze ./input-track.mp3 ./analysis-timeline.json
+```
+
+The command decodes the track to mono 22.05 kHz PCM, computes 4,096-sample FFT windows (about 5.38 analysis points per second), and writes the JSON timeline. It does not upload the file or publish content. Review the output and attach it to the content record through the approved ingestion workflow.
+
 ## Storage
 
 - Regional MySQL: `audio_contents.analysisTimeline` JSON.
