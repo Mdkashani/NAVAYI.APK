@@ -2,7 +2,10 @@
 
 This change adds the first real domain API slice needed by the Player and Library:
 - published audio content and soundscape listing/details
-- authenticated Library list/add/remove
+- authenticated Library list/add/remove and favorite flags
+- authenticated listening history with resume position
+- authenticated private memory list/create/delete
+- authenticated list of the current user’s published audio creations
 - authenticated profile read/update
 
 It does **not** implement voice generation, avatar, character, subscription, conversation, or memory endpoints. Those service interfaces remain contracts only.
@@ -12,10 +15,17 @@ It does **not** implement voice generation, avatar, character, subscription, con
 1. Deploy the server with the existing production environment variables.
 2. Apply the new migration using the production database connection:
    `pnpm exec drizzle-kit migrate`
-3. Configure the server-side Forge storage variables:
+3. Apply the new Regional migration `drizzle/0003_user_library_history_memories.sql` after `0002_audio_library.sql` (the migration journal is updated).
+4. Configure the server-side Forge storage variables:
    `BUILT_IN_FORGE_API_URL` and `BUILT_IN_FORGE_API_KEY`.
-4. Upload approved audio files to private storage. Insert a row into `audio_contents` with its storage key, metadata, duration, and `isPublished=true`. No demo content is seeded.
-5. The API signs private media URLs server-side. The Forge key and database URL must never be exposed to Expo.
+5. Upload approved audio files to private storage. Insert a row into `audio_contents` with its storage key, metadata, duration, and `isPublished=true`. No demo content is seeded.
+6. The API signs private media URLs server-side. The Forge key and database URL must never be exposed to Expo.
+
+Additional account-owned routes:
+- `GET /api/content/mine`
+- `PATCH /api/library/:id` with `{ "isFavorite": boolean }`
+- `GET/POST /api/history` (records content ID and last playback position)
+- `GET/POST /api/memory`, `DELETE /api/memory/:id` (private account-owned notes; deletion is owner-scoped)
 
 Regional routes:
 - `GET/POST /api/content`
@@ -28,7 +38,7 @@ Regional routes:
 
 ## Global Supabase
 
-1. Apply `supabase/migrations/20261222190000_audio_library.sql` to the intended Supabase project.
+1. Apply `supabase/migrations/20261222190000_audio_library.sql` and `supabase/migrations/20261223120000_library_history_memories.sql` to the intended Supabase project.
 2. Deploy `supabase/functions/navayi-api`:
    `supabase functions deploy navayi-api`
 3. Ensure the private buckets `navayi-audio` and `navayi-artwork` exist. The migration creates them if absent.
