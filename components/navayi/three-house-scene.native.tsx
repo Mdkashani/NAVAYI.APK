@@ -1,0 +1,185 @@
+import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
+import * as THREE from "three";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+
+import { COLORS } from "@/constants/navayi";
+import { CameraController } from "@/lib/scene/camera-controller";
+import { HOUSE_SCENE, type HouseFeature, type HouseObject } from "@/lib/scene/house-scene";
+
+type Props = { onFeaturePress?: (feature: HouseFeature) => void; height?: number };
+
+function createGeometry(object: HouseObject): THREE.BufferGeometry {
+  if (object.geometry === "cylinder") return new THREE.CylinderGeometry(object.size.width / 2, object.size.depth / 2, object.size.height, 18);
+  if (object.geometry === "arch") {
+    const shape = new THREE.Shape();
+    const half = object.size.width / 2;
+    const base = -object.size.height / 2;
+    shape.moveTo(-half, base);
+    shape.lineTo(-half, object.size.height * 0.18);
+    shape.absarc(0, object.size.height * 0.18, half, Math.PI, 0, true);
+    shape.lineTo(half, base);
+    shape.closePath();
+    return new THREE.ExtrudeGeometry(shape, { depth: object.size.depth, bevelEnabled: false, curveSegments: 12 });
+  }
+  return new THREE.BoxGeometry(object.size.width, object.size.height, object.size.depth);
+}
+
+function createMaterial(object: HouseObject): THREE.Material {
+  const color = new THREE.Color(object.color);
+  if (object.material === "water") return new THREE.MeshPhysicalMaterial({ color, roughness: 0.16, metalness: 0.2, transparent: true, opacity: 0.78, clearcoat: 0.7 });
+  if (object.material === "stained-glass") return new THREE.MeshPhysicalMaterial({ color, roughness: 0.14, metalness: 0.08, transparent: true, opacity: 0.82, emissive: color, emissiveIntensity: 0.18, transmission: 0.22 });
+  if (object.material === "greenery") return new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
+  return new THREE.MeshStandardMaterial({ color, roughness: object.material === "metal" ? 0.35 : 0.78, metalness: object.material === "metal" ? 0.55 : 0.04, transparent: (object.opacity ?? 1) < 1, opacity: object.opacity ?? 1 });
+}
+
+export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props) {
+  const [ready, setReady] = useState(false);
+  const [renderError, setRenderError] = useState<string | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const raycasterRef = useRef(new THREE.Raycaster());
+  const interactiveRef = useRef<THREE.Object3D[]>([]);
+  const controllerRef = useRef(new CameraController());
+  const frameRef = useRef<number | null>(null);
+  const lastFrameRef = useRef(0);
+  const pendingFeatureRef = useRef<HouseFeature | null>(null);
+  const callbackRef = useRef(onFeaturePress);
+
+  useEffect(() => { callbackRef.current = onFeaturePress; }, [onFeaturePress]);
+
+  const onContextCreate = useCallback((gl: ExpoWebGLRenderingContext) => {
+    try {
+      const width = gl.drawingBufferWidth;
+      const heightPx = gl.drawingBufferHeight;
+      const canvas = {
+        width,
+        height: heightPx,
+        clientHeight: heightPx,
+        style: {},
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        getContext: () => gl,
+      } as unknown as HTMLCanvasElement;
+      const renderer = new THREE.WebGLRenderer({ canvas, context: gl as unknown as WebGLRenderingContext, antialias: false, alpha: false, powerPreference: "low-power" });
+      renderer.setPixelRatio(1);
+      renderer.setSize(width, heightPx, false);
+      renderer.setClearColor(new THREE.Color(COLORS.night), 1);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(COLORS.night);
+      scene.fog = new THREE.Fog(COLORS.night, 13, 30);
+      const camera = new THREE.PerspectiveCamera(36, width / Math.max(1, heightPx), 0.1, 80);
+      const ambient = new THREE.HemisphereLight("#EFE5D2", "#102A4D", 1.65);
+      const keyLight = new THREE.DirectionalLight("#F5DDAA", 2.0);
+      keyLight.position.set(-5, 9, 6);
+      const fillLight = new THREE.PointLight("#42C6C3", 0.7, 16);
+      fillLight.position.set(0, 3.4, 0);
+      scene.add(ambient, keyLight, fillLight);
+
+      const interactive: THREE.Object3D[] = [];
+      for (const object of HOUSE_SCENE.objects) {
+        const mesh = new THREE.Mesh(createGeometry(object), createMaterial(object));
+        mesh.position.set(object.position.x, object.position.y, object.position.z);
+        if (object.geometry === "arch") mesh.rotation.y = Math.PI;
+        mesh.userData.houseObjectId = object.id;
+        mesh.userData.feature = object.feature;
+        mesh.userData.label = object.label;
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
+        scene.add(mesh);
+        if (object.feature) interactive.push(mesh);
+        if (object.geometry === "garden") {
+          for (let index = 0; index < 5; index++) {
+            const shrub = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28 + (index % 2) * 0.08, 1), new THREE.MeshStandardMaterial({ color: index % 2 ? "#527A5A" : "#6B8C61", roughness: 0.95 }));
+            shrub.position.set(object.position.x - 0.8 + index * 0.38, 0.28, object.position.z + (index % 2 ? 0.35 : -0.25));
+            scene.add(shrub);
+          }
+        }
+      }
+
+      sceneRef.current = scene;
+      cameraRef.current = camera;
+      rendererRef.current = renderer;
+      interactiveRef.current = interactive;
+      lastFrameRef.current = Date.now();
+
+      const animate = () => {
+        const now = Date.now();
+        controllerRef.current.update(Math.min(50, now - lastFrameRef.current));
+        lastFrameRef.current = now;
+        const cameraState = controllerRef.current.getSnapshot();
+        camera.position.set(cameraState.pose.position.x, cameraState.pose.position.y, cameraState.pose.position.z);
+        camera.lookAt(cameraState.pose.target.x, cameraState.pose.target.y, cameraState.pose.target.z);
+        renderer.render(scene, camera);
+        gl.endFrameEXP();
+        if (pendingFeatureRef.current && !cameraState.isTransitioning) {
+          const feature = pendingFeatureRef.current;
+          pendingFeatureRef.current = null;
+          callbackRef.current?.(feature);
+        }
+        frameRef.current = requestAnimationFrame(animate);
+      };
+      frameRef.current = requestAnimationFrame(animate);
+      setReady(true);
+    } catch (error) {
+      setRenderError(error instanceof Error ? error.message : "The 3D scene could not be initialized.");
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback((event: { nativeEvent: { locationX: number; locationY: number; pageX: number; pageY: number } }) => {
+    const camera = cameraRef.current;
+    const scene = sceneRef.current;
+    if (!camera || !scene) return;
+    const target = event.nativeEvent;
+    const width = Math.max(1, rendererRef.current?.domElement?.clientWidth ?? 1);
+    const heightPx = Math.max(1, rendererRef.current?.domElement?.clientHeight ?? 1);
+    const pointer = new THREE.Vector2((target.locationX / width) * 2 - 1, -(target.locationY / heightPx) * 2 + 1);
+    raycasterRef.current.setFromCamera(pointer, camera);
+    const hit = raycasterRef.current.intersectObjects(interactiveRef.current, false)[0]?.object;
+    const feature = hit?.userData.feature as HouseFeature | undefined;
+    if (!hit || !feature) return;
+    const point = hit.position;
+    controllerRef.current.transitionTo("OBJECT_FOCUS", {
+      position: { x: point.x + 2.2, y: point.y + 1.8, z: point.z + 2.2 },
+      target: { x: point.x, y: point.y, z: point.z },
+    }, 520);
+    pendingFeatureRef.current = feature;
+  }, []);
+
+  useEffect(() => () => {
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    sceneRef.current?.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const material = object.material;
+        if (Array.isArray(material)) material.forEach((item) => item.dispose());
+        else material.dispose();
+      }
+    });
+    rendererRef.current?.dispose();
+    rendererRef.current = null;
+    sceneRef.current = null;
+    cameraRef.current = null;
+  }, []);
+
+  return (
+    <View style={[sceneStyles.frame, { height }]}>
+      <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} onTouchEnd={handleTouchEnd} />
+      {!ready && !renderError && <View pointerEvents="none" style={sceneStyles.loading}><Text style={sceneStyles.loadingText}>Opening the courtyard…</Text></View>}
+      {renderError && <View pointerEvents="none" style={sceneStyles.error}><Text style={sceneStyles.errorText}>3D scene unavailable: {renderError}</Text></View>}
+      <View pointerEvents="none" style={sceneStyles.caption}><Text style={sceneStyles.captionText}>NAVAYI · COURTYARD</Text></View>
+    </View>
+  );
+}
+
+const sceneStyles = StyleSheet.create({
+  frame: { width: "100%", overflow: "hidden", borderRadius: 26, backgroundColor: COLORS.night, borderWidth: 1, borderColor: COLORS.border },
+  loading: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.night },
+  loadingText: { color: COLORS.muted, fontSize: 12 },
+  error: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", padding: 18 },
+  errorText: { color: COLORS.danger, fontSize: 12, textAlign: "center" },
+  caption: { position: "absolute", bottom: 12, left: 14, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: "#040D1CCC" },
+  captionText: { color: COLORS.gold, fontSize: 9, fontWeight: "800", letterSpacing: 1.2 },
+});
