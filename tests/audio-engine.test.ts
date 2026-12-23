@@ -62,7 +62,7 @@ describe("AudioEngineController", () => {
 
     const first = engine.setQueue([track("first")]);
     const second = engine.setQueue([track("second")]);
-    expect(configure).toHaveBeenCalledTimes(2);
+    expect(configure).toHaveBeenCalledTimes(1);
 
     resolveSecond();
     await second;
