@@ -104,5 +104,19 @@ describe("AudioEngineController", () => {
     }
   });
 
+  it("cancels the sleep timer when the queue is cleared", async () => {
+    vi.useFakeTimers();
+    try {
+      await engine.setQueue([track("sleep")], true);
+      engine.setSleepTimer(30, 10);
+      engine.clear();
+      expect(engine.getSnapshot()).toMatchObject({ queue: [], sleepTimerRemainingMs: null, status: "idle" });
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(engine.getSnapshot()).toMatchObject({ queue: [], sleepTimerRemainingMs: null, status: "idle" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
 
 });
