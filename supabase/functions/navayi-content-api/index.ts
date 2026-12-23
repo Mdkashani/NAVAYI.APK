@@ -54,7 +54,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const base = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_ANON_KEY");
   if (!base || !key) return fail("Supabase function is not configured", 503);
-  const client = createClient(base, key, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
+  const authorization = req.headers.get("Authorization") ?? "";
+  const bearer = authorization.replace(/^Bearer\\s+/i, "");
+  const forwardedAuthorization = bearer.startsWith("sb_publishable_") || bearer.startsWith("sb_secret_") ? "" : authorization;
+  const client = createClient(base, key, { global: { headers: forwardedAuthorization ? { Authorization: forwardedAuthorization } : {} } });
   const url = new URL(req.url);
   const marker = "/navayi-content-api", markerIndex = url.pathname.indexOf(marker);
   const path = markerIndex >= 0 ? url.pathname.slice(markerIndex + marker.length) : url.pathname;
