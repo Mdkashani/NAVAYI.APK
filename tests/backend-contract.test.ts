@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createRequestExecutor, BackendError } from "../lib/backend/transport";
-import { extractAuthenticatedUserToken, resolveBearerToken } from "../lib/backend/bearer-token";
+import { resolveBearerToken } from "../lib/backend/bearer-token";
+import { extractAuthenticatedUserToken } from "../supabase/functions/navayi-content-api/bearer-token";
 
 afterEach(() => vi.restoreAllMocks());
 
