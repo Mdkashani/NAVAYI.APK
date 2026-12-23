@@ -30,3 +30,5 @@ create policy "History is updatable by owner" on public.listening_history for up
 create policy "Memories are readable by owner" on public.user_memories for select to authenticated using (auth.uid() = user_id);
 create policy "Memories are insertable by owner" on public.user_memories for insert to authenticated with check (auth.uid() = user_id);
 create policy "Memories are deletable by owner" on public.user_memories for delete to authenticated using (auth.uid() = user_id);
+
+create policy "Library favorites are updatable by owner" on public.library_items for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
