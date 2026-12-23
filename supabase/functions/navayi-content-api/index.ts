@@ -128,7 +128,8 @@ Deno.serve(async (req) => {
       if (parts.length === 2 && req.method === "POST") {
         const input = await req.json().catch(() => ({}));
         if (!isUuid(input.contentId)) return fail("Content ID is invalid", 400);
-        const { data: audio } = await client.from("audio_contents").select("id").eq("id", input.contentId).eq("is_published", true).maybeSingle();
+        const { data: audio, error: audioLookupError } = await client.from("audio_contents").select("id").eq("id", input.contentId).eq("is_published", true).maybeSingle();
+        if (audioLookupError) return fail("Library service unavailable", 503);
         if (audio) {
           const { data: existing, error: lookupError } = await client.from("audio_library_items").select("id, content_id").eq("user_id", user.id).eq("content_id", input.contentId).maybeSingle();
           if (lookupError) return fail("Library service unavailable", 503);
@@ -196,7 +197,8 @@ Deno.serve(async (req) => {
         if (!isUuid(input.contentId)) return fail("Content ID is invalid", 400);
         const positionSeconds = input.positionSeconds === undefined ? 0 : input.positionSeconds;
         if (!Number.isInteger(positionSeconds) || positionSeconds < 0 || positionSeconds > 86400) return fail("Listening position must be between 0 and 86400 seconds", 400);
-        const { data: audio } = await client.from("audio_contents").select("id").eq("id", input.contentId).eq("is_published", true).maybeSingle();
+        const { data: audio, error: audioLookupError } = await client.from("audio_contents").select("id").eq("id", input.contentId).eq("is_published", true).maybeSingle();
+        if (audioLookupError) return fail("History service unavailable", 503);
         const contentType = audio ? "audio" : "generated";
         if (!audio && !await findGenerated(client, user.id, input.contentId)) return fail("Audio content not found", 404);
         const { data, error } = await client.from("listening_history").upsert({
