@@ -184,8 +184,9 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
     const feature = hit?.userData.feature as HouseFeature | undefined;
     if (!hit || !feature || !intersection) return;
     const point = intersection.point;
-    controllerRef.current.transitionTo("OBJECT_FOCUS", {
-      position: { x: point.x + 2.2, y: point.y + 1.8, z: point.z + 2.2 },
+    const mode = feature === "sleep" ? "SLEEP_POV" : feature === "living-memory" || feature === "memories-album" ? "MEMORY_POV" : "OBJECT_FOCUS";
+    controllerRef.current.transitionTo(mode, {
+      position: { x: point.x + 1.3, y: point.y + (mode === "OBJECT_FOCUS" ? 1.8 : 0.8), z: point.z + 1.7 },
       target: { x: point.x, y: point.y, z: point.z },
     }, 520);
     pendingFeatureRef.current = feature;
