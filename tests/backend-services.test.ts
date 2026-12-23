@@ -64,9 +64,9 @@ describe("shared domain service contract", () => {
     ]);
   });
 
-  it("selects regional only from Persian locale, never IP", () => {
-    expect(resolveBackendRegion("auto", "fa-IR")).toBe("regional");
-    expect(resolveBackendRegion("auto", "fa")).toBe("regional");
+  it("keeps auto mode global until a trusted regional network eligibility result exists", () => {
+    expect(resolveBackendRegion("auto", "fa-IR")).toBe("global");
+    expect(resolveBackendRegion("auto", "fa")).toBe("global");
     expect(resolveBackendRegion("auto", "en-US")).toBe("global");
     expect(resolveBackendRegion("auto", undefined)).toBe("global");
     expect(resolveBackendRegion("global", "fa-IR")).toBe("global");
