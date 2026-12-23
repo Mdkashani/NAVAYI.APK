@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { audioContents, type AudioContent, type InsertUser, libraryItems, users } from "../drizzle/schema";
+import { audioContents, type AudioContent, type InsertUser, libraryItems, listeningHistory, userMemories, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -62,6 +62,12 @@ export async function listPublishedAudioContent(kind?: string, limit = 40) {
     : eq(audioContents.isPublished, true);
   return db.select().from(audioContents).where(where).orderBy(desc(audioContents.createdAt)).limit(limit);
 }
+export async function listUserCreatedAudioContent(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  return db.select().from(audioContents).where(and(eq(audioContents.createdBy, userId), eq(audioContents.isPublished, true)))
+    .orderBy(desc(audioContents.createdAt)).limit(100);
+}
 export async function getPublishedAudioContent(id: string) {
   const db = await getDb();
   if (!db) throw new Error("Database is not configured");
@@ -72,7 +78,7 @@ export async function listUserLibrary(userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database is not configured");
   return db.select({
-    id: libraryItems.id, contentId: audioContents.id, title: audioContents.title,
+    id: libraryItems.id, contentId: audioContents.id, isFavorite: libraryItems.isFavorite, title: audioContents.title,
     subtitle: audioContents.subtitle, description: audioContents.description, kind: audioContents.kind,
     storageKey: audioContents.storageKey, artworkKey: audioContents.artworkKey,
     mimeType: audioContents.mimeType, durationSeconds: audioContents.durationSeconds,
@@ -89,6 +95,53 @@ export async function addUserLibraryItem(userId: number, contentId: string) {
   if (!existing[0]) await db.insert(libraryItems).values({ id: crypto.randomUUID(), userId, contentId });
   const result = await db.select().from(libraryItems).where(and(eq(libraryItems.userId, userId), eq(libraryItems.contentId, contentId))).limit(1);
   return result[0] ?? null;
+}
+export async function setUserLibraryFavorite(userId: number, itemId: string, isFavorite: boolean) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  await db.update(libraryItems).set({ isFavorite }).where(and(eq(libraryItems.userId, userId), eq(libraryItems.id, itemId)));
+  const result = await db.select({ id: libraryItems.id, isFavorite: libraryItems.isFavorite }).from(libraryItems)
+    .where(and(eq(libraryItems.userId, userId), eq(libraryItems.id, itemId))).limit(1);
+  return result[0] ?? null;
+}
+export async function listUserListeningHistory(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  return db.select({
+    id: audioContents.id, contentId: audioContents.id, positionSeconds: listeningHistory.positionSeconds,
+    updatedAt: listeningHistory.updatedAt, title: audioContents.title, subtitle: audioContents.subtitle,
+    description: audioContents.description, kind: audioContents.kind, storageKey: audioContents.storageKey,
+    artworkKey: audioContents.artworkKey, mimeType: audioContents.mimeType, durationSeconds: audioContents.durationSeconds,
+  }).from(listeningHistory).innerJoin(audioContents, eq(listeningHistory.contentId, audioContents.id))
+    .where(and(eq(listeningHistory.userId, userId), eq(audioContents.isPublished, true)))
+    .orderBy(desc(listeningHistory.updatedAt)).limit(100);
+}
+export async function recordUserListeningHistory(userId: number, contentId: string, positionSeconds: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  const content = await getPublishedAudioContent(contentId);
+  if (!content) return null;
+  await db.insert(listeningHistory).values({ id: crypto.randomUUID(), userId, contentId, positionSeconds })
+    .onDuplicateKeyUpdate({ set: { positionSeconds, updatedAt: new Date() } });
+  return { contentId, positionSeconds };
+}
+export async function listUserMemories(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  return db.select({ id: userMemories.id, title: userMemories.title, body: userMemories.body, createdAt: userMemories.createdAt })
+    .from(userMemories).where(eq(userMemories.userId, userId)).orderBy(desc(userMemories.createdAt)).limit(100);
+}
+export async function createUserMemory(userId: number, title: string, body: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  const id = crypto.randomUUID();
+  await db.insert(userMemories).values({ id, userId, title, body });
+  return { id, title, body };
+}
+export async function removeUserMemory(userId: number, memoryId: string): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  await db.delete(userMemories).where(and(eq(userMemories.userId, userId), eq(userMemories.id, memoryId)));
 }
 export async function removeUserLibraryItem(userId: number, itemId: string): Promise<void> {
   const db = await getDb();
