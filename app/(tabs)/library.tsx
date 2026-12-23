@@ -132,8 +132,8 @@ export default function LibraryScreen() {
       {filter === "Memories" && (
         <View style={libraryStyles.memoryComposer}>
           <Text style={libraryStyles.memoryHeading}>Save a private memory</Text>
-          <TextInput value={memoryTitle} onChangeText={setMemoryTitle} placeholder="Title" placeholderTextColor={COLORS.dim} style={libraryStyles.input} maxLength={180} />
-          <TextInput value={memoryBody} onChangeText={setMemoryBody} placeholder="Write something you want to keep…" placeholderTextColor={COLORS.dim} style={[libraryStyles.input, libraryStyles.multiline]} multiline maxLength={10000} />
+          <TextInput value={memoryTitle} onChangeText={setMemoryTitle} placeholder="Title" placeholderTextColor={COLORS.dim} style={libraryStyles.input} maxLength={120} />
+          <TextInput value={memoryBody} onChangeText={setMemoryBody} placeholder="Write something you want to keep…" placeholderTextColor={COLORS.dim} style={[libraryStyles.input, libraryStyles.multiline]} multiline maxLength={5000} />
           <Pressable disabled={!memoryTitle.trim() || !memoryBody.trim()} onPress={() => void saveMemory()} style={[libraryStyles.saveButton, (!memoryTitle.trim() || !memoryBody.trim()) && { opacity: 0.45 }]}><Text style={libraryStyles.saveText}>Save memory</Text></Pressable>
           <Text style={libraryStyles.privacyNote}>Private to your account. You can delete each memory here. These notes are not used to infer emotions or generate a profile.</Text>
           {!memoriesQuery.isLoading && !memoriesQuery.isError && memoryRecords.map((memory) => (
