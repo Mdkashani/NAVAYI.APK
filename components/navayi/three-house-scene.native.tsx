@@ -2,7 +2,7 @@ import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
 import * as THREE from "three";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SensorType, useAnimatedSensor } from "react-native-reanimated";
+import { SensorType, useAnimatedSensor, useReducedMotion } from "react-native-reanimated";
 
 import { COLORS } from "@/constants/navayi";
 import { CameraController } from "@/lib/scene/camera-controller";
@@ -39,6 +39,7 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
   const [renderError, setRenderError] = useState<string | null>(null);
   const [isPov, setIsPov] = useState(false);
   const rotation = useAnimatedSensor(SensorType.ROTATION, { interval: 50, adjustToInterfaceOrientation: true });
+  const reduceMotion = useReducedMotion();
   const touchPositionRef = useRef<{ x: number; y: number } | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -53,6 +54,7 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
   const callbackRef = useRef(onFeaturePress);
 
   useEffect(() => { callbackRef.current = onFeaturePress; }, [onFeaturePress]);
+  useEffect(() => { controllerRef.current.setReduceMotion(reduceMotion); }, [reduceMotion]);
   useEffect(() => {
     controllerRef.current.setSensorAvailable(rotation.isAvailable);
     if (!rotation.isAvailable) return;
