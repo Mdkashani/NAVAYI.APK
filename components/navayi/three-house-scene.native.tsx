@@ -7,6 +7,8 @@ import { SensorType, useAnimatedSensor, useReducedMotion } from "react-native-re
 import { COLORS } from "@/constants/navayi";
 import { CameraController } from "@/lib/scene/camera-controller";
 import { HOUSE_SCENE, type HouseFeature, type HouseObject } from "@/lib/scene/house-scene";
+import { getAnalysisFrameAtTime, LivingLightEngine } from "@/lib/living-light-engine";
+import { usePlayerState } from "@/lib/player-store";
 
 type Props = { onFeaturePress?: (feature: HouseFeature) => void; height?: number };
 
@@ -35,6 +37,9 @@ function createMaterial(object: HouseObject): THREE.Material {
 }
 
 export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props) {
+  const player = usePlayerState();
+  const playerRef = useRef(player);
+  const lightEnginesRef = useRef(new Map<string, LivingLightEngine>());
   const [ready, setReady] = useState(false);
   const [renderError, setRenderError] = useState<string | null>(null);
   const [isPov, setIsPov] = useState(false);
@@ -54,6 +59,7 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
   const callbackRef = useRef(onFeaturePress);
 
   useEffect(() => { callbackRef.current = onFeaturePress; }, [onFeaturePress]);
+  useEffect(() => { playerRef.current = player; }, [player]);
   useEffect(() => { controllerRef.current.setReduceMotion(reduceMotion); }, [reduceMotion]);
   useEffect(() => {
     controllerRef.current.setSensorAvailable(rotation.isAvailable);
@@ -96,6 +102,7 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
       scene.add(ambient, keyLight, fillLight);
 
       const interactive: THREE.Object3D[] = [];
+      const glassMeshes = new Map<string, THREE.Mesh>();
       for (const object of HOUSE_SCENE.objects) {
         const mesh = new THREE.Mesh(createGeometry(object), createMaterial(object));
         mesh.position.set(object.position.x, object.position.y, object.position.z);
@@ -106,6 +113,10 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
         mesh.castShadow = false;
         mesh.receiveShadow = false;
         scene.add(mesh);
+        if (object.material === "stained-glass") {
+          lightEnginesRef.current.set(object.id, new LivingLightEngine(object.color));
+          glassMeshes.set(object.id, mesh);
+        }
         if (object.feature) interactive.push(mesh);
         if (object.geometry === "garden") {
           for (let index = 0; index < 5; index++) {
@@ -127,6 +138,22 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
         controllerRef.current.update(Math.min(50, now - lastFrameRef.current));
         lastFrameRef.current = now;
         const cameraState = controllerRef.current.getSnapshot();
+        const playerState = playerRef.current;
+        const frame = getAnalysisFrameAtTime(playerState.current?.analysisTimeline, playerState.currentTime) ?? { rms: 0, low: 0, mid: 0, high: 0, transient: 0 };
+        const timerProgress = playerState.sleepTimerRemainingMs !== null && playerState.sleepTimerFadeDurationMs > 0
+          ? Math.max(0, Math.min(1, 1 - playerState.sleepTimerRemainingMs / playerState.sleepTimerFadeDurationMs)) : 0;
+        for (const [objectId, mesh] of glassMeshes) {
+          const lightEngine = lightEnginesRef.current.get(objectId);
+          if (!lightEngine) continue;
+          const lightState = lightEngine.process(frame, timerProgress, Math.min(50, now - lastFrameRef.current));
+          const material = mesh.material as THREE.MeshPhysicalMaterial;
+          material.color.set(lightState.color);
+          material.emissive.set(lightState.color);
+          material.emissiveIntensity = lightState.intensity * 0.24;
+          material.opacity = 0.62 + lightState.intensity * 0.2;
+          fillLight.color.set(lightState.color);
+          fillLight.intensity = 0.12 + lightState.intensity * 0.55;
+        }
         camera.position.set(cameraState.pose.position.x, cameraState.pose.position.y, cameraState.pose.position.z);
         camera.lookAt(cameraState.pose.target.x, cameraState.pose.target.y, cameraState.pose.target.z);
         if (cameraState.mode === "FIRST_PERSON" || cameraState.mode === "SLEEP_POV" || cameraState.mode === "MEMORY_POV") {
