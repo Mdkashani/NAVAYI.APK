@@ -226,9 +226,9 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
 
 const sceneStyles = StyleSheet.create({
   frame: { width: "100%", overflow: "hidden", borderRadius: 26, backgroundColor: COLORS.ink, borderWidth: 1, borderColor: COLORS.border },
-  loading: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.ink },
+  loading: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.ink },
   loadingText: { color: COLORS.muted, fontSize: 12 },
-  error: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", padding: 18 },
+  error: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", padding: 18 },
   errorText: { color: COLORS.danger, fontSize: 12, textAlign: "center" },
   controls: { position: "absolute", top: 12, right: 12, flexDirection: "row", gap: 7 },
   povButton: { backgroundColor: "#040D1CDD", borderWidth: 1, borderColor: COLORS.border, borderRadius: 13, paddingHorizontal: 11, paddingVertical: 8 },
