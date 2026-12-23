@@ -1,7 +1,7 @@
 import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
 import * as THREE from "three";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { SensorType, useAnimatedSensor, useReducedMotion } from "react-native-reanimated";
 
 import { COLORS } from "@/constants/navayi";
@@ -53,6 +53,7 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
   const interactiveRef = useRef<THREE.Object3D[]>([]);
   const controllerRef = useRef(new CameraController());
   const frameRef = useRef<number | null>(null);
+  const animateRef = useRef<(() => void) | null>(null);
   const sizeRef = useRef({ width: 1, height: 1 });
   const lastFrameRef = useRef(0);
   const pendingFeatureRef = useRef<HouseFeature | null>(null);
@@ -187,7 +188,8 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
         }
         frameRef.current = requestAnimationFrame(animate);
       };
-      frameRef.current = requestAnimationFrame(animate);
+      animateRef.current = animate;
+      if (AppState.currentState === "active") frameRef.current = requestAnimationFrame(animate);
       setReady(true);
     } catch (error) {
       setRenderError(error instanceof Error ? error.message : "The 3D scene could not be initialized.");
@@ -240,8 +242,22 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
     pendingFeatureRef.current = feature;
   }, []);
 
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") {
+        if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+        frameRef.current = null;
+      } else if (frameRef.current === null && animateRef.current) {
+        lastFrameRef.current = Date.now();
+        frameRef.current = requestAnimationFrame(animateRef.current);
+      }
+    });
+    return () => subscription.remove();
+  }, []);
+
   useEffect(() => () => {
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    animateRef.current = null;
     sceneRef.current?.traverse((object) => {
       if (object instanceof THREE.Mesh) {
         object.geometry.dispose();
