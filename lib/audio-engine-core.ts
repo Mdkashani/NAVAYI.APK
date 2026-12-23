@@ -130,7 +130,7 @@ export class AudioEngineController {
   destroy(): void {
     this.generation += 1; this.removePlaylistListeners();
     if (this.playlist) { this.playlist.clearLockScreenControls(); this.playlist.destroy(); this.playlist = null; }
-    this.audioModeReady = false; this.snapshot = { ...EMPTY, repeat: this.snapshot.repeat, volume: this.snapshot.volume };
+    this.audioModeReady = false; this.audioModePromise = null; this.snapshot = { ...EMPTY, repeat: this.snapshot.repeat, volume: this.snapshot.volume };
     this.listeners.forEach((listener) => listener());
   }
 }
