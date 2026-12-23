@@ -44,7 +44,7 @@ export default function SleepScreen() {
 
   return (
     <NavayiScreen>
-      <BackHeader title="Sleep & relaxation" subtitle="A softer ending to the day" right={<IconButton icon="headphones-outline" label="Player" onPress={() => router.push("/player")} />} />
+      <BackHeader title="Sleep & relaxation" subtitle="A softer ending to the day" right={<IconButton icon="headset-outline" label="Player" onPress={() => router.push("/player")} />} />
       <AmbientBackdrop accent="lavender" secondary="teal" style={sleepStyles.hero} intensity={1.1}>
         <View style={sleepStyles.heroTop}><Pill accent="lavender">{player.current ? "CURRENT AUDIO" : "SLEEP SPACE"}</Pill><Text style={styles.tiny}>{player.status.toUpperCase()}</Text></View>
         <View style={sleepStyles.heroArt}><LivingLight accent="lavender" progress={player.duration > 0 ? player.currentTime / player.duration : 0} /><View style={sleepStyles.moon} /><View style={sleepStyles.horizon} /></View>
