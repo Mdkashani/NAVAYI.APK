@@ -135,17 +135,18 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
 
       const animate = () => {
         const now = Date.now();
-        controllerRef.current.update(Math.min(50, now - lastFrameRef.current));
+        const deltaMs = Math.min(50, now - lastFrameRef.current);
+        controllerRef.current.update(deltaMs);
         lastFrameRef.current = now;
         const cameraState = controllerRef.current.getSnapshot();
         const playerState = playerRef.current;
-        const frame = getAnalysisFrameAtTime(playerState.current?.analysisTimeline, playerState.currentTime) ?? { rms: 0, low: 0, mid: 0, high: 0, transient: 0 };
+        const frame = (playerState.playing ? getAnalysisFrameAtTime(playerState.current?.analysisTimeline, playerState.currentTime) : null) ?? { rms: 0, low: 0, mid: 0, high: 0, transient: 0 };
         const timerProgress = playerState.sleepTimerRemainingMs !== null && playerState.sleepTimerFadeDurationMs > 0
           ? Math.max(0, Math.min(1, 1 - playerState.sleepTimerRemainingMs / playerState.sleepTimerFadeDurationMs)) : 0;
         for (const [objectId, mesh] of glassMeshes) {
           const lightEngine = lightEnginesRef.current.get(objectId);
           if (!lightEngine) continue;
-          const lightState = lightEngine.process(frame, timerProgress, Math.min(50, now - lastFrameRef.current));
+          const lightState = lightEngine.process(frame, timerProgress, deltaMs);
           const material = mesh.material as THREE.MeshPhysicalMaterial;
           material.color.set(lightState.color);
           material.emissive.set(lightState.color);
