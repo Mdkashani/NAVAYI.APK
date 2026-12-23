@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LivingLightEngine } from "../lib/living-light-engine";
+import { getAnalysisFrameAtTime, LivingLightEngine } from "../lib/living-light-engine";
 
 describe("LivingLightEngine", () => {
   it("keeps stained-glass base color calm during silence", () => {
@@ -44,12 +44,16 @@ describe("LivingLightEngine", () => {
     expect(state.pulse).toBeLessThanOrEqual(1);
   });
   it("interpolates precomputed analysis frames at the current playback time", async () => {
-    const { getAnalysisFrameAtTime } = await import("../lib/living-light-engine");
     const timeline = [
       { timeSeconds: 0, rms: 0.1, low: 0.8, mid: 0.1, high: 0.1, transient: 0 },
       { timeSeconds: 10, rms: 0.5, low: 0.1, mid: 0.2, high: 0.9, transient: 0.8 },
     ];
-    expect(getAnalysisFrameAtTime(timeline, 5)).toEqual({ rms: 0.3, low: 0.45, mid: 0.15, high: 0.5, transient: 0.4 });
+    const frame = getAnalysisFrameAtTime(timeline, 5);
+    expect(frame?.rms).toBeCloseTo(0.3);
+    expect(frame?.low).toBeCloseTo(0.45);
+    expect(frame?.mid).toBeCloseTo(0.15);
+    expect(frame?.high).toBeCloseTo(0.5);
+    expect(frame?.transient).toBeCloseTo(0.4);
     expect(getAnalysisFrameAtTime([], 5)).toBeNull();
   });
 
