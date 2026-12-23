@@ -21,7 +21,7 @@ export function getBackendConfig() {
   return {
     mode: ["auto", "global", "regional"].includes(mode) ? mode : "auto",
     supabaseUrl: readPublic(runtime.supabaseUrl, process.env.EXPO_PUBLIC_SUPABASE_URL),
-    supabaseAnonKey: readPublic(runtime.supabaseAnonKey, process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY),
+    supabaseAnonKey: readPublic(runtime.supabaseAnonKey, process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY),
     regionalApiBaseUrl: readPublic(
       runtime.regionalApiBaseUrl ?? runtime.apiBaseUrl,
       process.env.EXPO_PUBLIC_REGIONAL_API_BASE_URL ?? process.env.EXPO_PUBLIC_API_BASE_URL,
