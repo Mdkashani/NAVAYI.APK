@@ -1,7 +1,8 @@
 import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
 import * as THREE from "three";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SensorType, useAnimatedSensor } from "react-native-reanimated";
 
 import { COLORS } from "@/constants/navayi";
 import { CameraController } from "@/lib/scene/camera-controller";
@@ -36,6 +37,9 @@ function createMaterial(object: HouseObject): THREE.Material {
 export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props) {
   const [ready, setReady] = useState(false);
   const [renderError, setRenderError] = useState<string | null>(null);
+  const [isPov, setIsPov] = useState(false);
+  const rotation = useAnimatedSensor(SensorType.ROTATION, { interval: 50, adjustToInterfaceOrientation: true });
+  const touchPositionRef = useRef<{ x: number; y: number } | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -49,6 +53,15 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
   const callbackRef = useRef(onFeaturePress);
 
   useEffect(() => { callbackRef.current = onFeaturePress; }, [onFeaturePress]);
+  useEffect(() => {
+    controllerRef.current.setSensorAvailable(rotation.isAvailable);
+    if (!rotation.isAvailable) return;
+    const sensorTimer = setInterval(() => {
+      const sample = rotation.sensor.value;
+      controllerRef.current.updateOrientation({ yaw: sample.yaw, pitch: sample.pitch, roll: sample.roll }, 50);
+    }, 50);
+    return () => clearInterval(sensorTimer);
+  }, [rotation.isAvailable]);
 
   const onContextCreate = useCallback((gl: ExpoWebGLRenderingContext) => {
     try {
@@ -114,6 +127,10 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
         const cameraState = controllerRef.current.getSnapshot();
         camera.position.set(cameraState.pose.position.x, cameraState.pose.position.y, cameraState.pose.position.z);
         camera.lookAt(cameraState.pose.target.x, cameraState.pose.target.y, cameraState.pose.target.z);
+        if (cameraState.mode === "FIRST_PERSON" || cameraState.mode === "SLEEP_POV" || cameraState.mode === "MEMORY_POV") {
+          camera.rotateY(cameraState.sensorYaw);
+          camera.rotateX(cameraState.sensorPitch);
+        }
         renderer.render(scene, camera);
         gl.endFrameEXP();
         if (pendingFeatureRef.current && !cameraState.isTransitioning) {
@@ -129,6 +146,29 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
       setRenderError(error instanceof Error ? error.message : "The 3D scene could not be initialized.");
     }
   }, []);
+
+  const togglePov = useCallback(() => {
+    if (isPov) {
+      controllerRef.current.transitionTo("HOUSE_OVERVIEW", undefined, 700);
+      setIsPov(false);
+      return;
+    }
+    const sample = rotation.sensor.value;
+    controllerRef.current.calibrate({ yaw: sample.yaw, pitch: sample.pitch, roll: sample.roll });
+    controllerRef.current.transitionTo("FIRST_PERSON", undefined, 700);
+    setIsPov(true);
+  }, [isPov, rotation.sensor]);
+
+  const handleTouchStart = useCallback((event: { nativeEvent: { locationX: number; locationY: number } }) => {
+    touchPositionRef.current = { x: event.nativeEvent.locationX, y: event.nativeEvent.locationY };
+  }, []);
+  const handleTouchMove = useCallback((event: { nativeEvent: { locationX: number; locationY: number } }) => {
+    if (!isPov || rotation.isAvailable || !touchPositionRef.current) return;
+    const next = { x: event.nativeEvent.locationX, y: event.nativeEvent.locationY };
+    const previous = touchPositionRef.current;
+    controllerRef.current.applyTouchDelta((next.x - previous.x) * 0.006, -(next.y - previous.y) * 0.006);
+    touchPositionRef.current = next;
+  }, [isPov, rotation.isAvailable]);
 
   const handleTouchEnd = useCallback((event: { nativeEvent: { locationX: number; locationY: number; pageX: number; pageY: number } }) => {
     const camera = cameraRef.current;
@@ -169,9 +209,16 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
 
   return (
     <View style={[sceneStyles.frame, { height }]}>
-      <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} onTouchEnd={handleTouchEnd} />
+      <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} />
       {!ready && !renderError && <View pointerEvents="none" style={sceneStyles.loading}><Text style={sceneStyles.loadingText}>Opening the courtyard…</Text></View>}
       {renderError && <View pointerEvents="none" style={sceneStyles.error}><Text style={sceneStyles.errorText}>3D scene unavailable: {renderError}</Text></View>}
+      <View pointerEvents="box-none" style={sceneStyles.controls}>
+        <Pressable onPress={togglePov} style={sceneStyles.povButton}><Text style={sceneStyles.povText}>{isPov ? "Exit POV" : "Enter POV"}</Text></Pressable>
+        {isPov && <Pressable onPress={() => {
+          const sample = rotation.sensor.value;
+          controllerRef.current.calibrate({ yaw: sample.yaw, pitch: sample.pitch, roll: sample.roll });
+        }} style={sceneStyles.povButton}><Text style={sceneStyles.povText}>Recenter</Text></Pressable>}
+      </View>
       <View pointerEvents="none" style={sceneStyles.caption}><Text style={sceneStyles.captionText}>NAVAYI · COURTYARD</Text></View>
     </View>
   );
@@ -183,6 +230,9 @@ const sceneStyles = StyleSheet.create({
   loadingText: { color: COLORS.muted, fontSize: 12 },
   error: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", padding: 18 },
   errorText: { color: COLORS.danger, fontSize: 12, textAlign: "center" },
+  controls: { position: "absolute", top: 12, right: 12, flexDirection: "row", gap: 7 },
+  povButton: { backgroundColor: "#040D1CDD", borderWidth: 1, borderColor: COLORS.border, borderRadius: 13, paddingHorizontal: 11, paddingVertical: 8 },
+  povText: { color: COLORS.text, fontSize: 10, fontWeight: "800" },
   caption: { position: "absolute", bottom: 12, left: 14, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: "#040D1CCC" },
   captionText: { color: COLORS.gold, fontSize: 9, fontWeight: "800", letterSpacing: 1.2 },
 });
