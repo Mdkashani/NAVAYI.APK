@@ -12,10 +12,10 @@ export type PlaylistPort = {
   setActiveForLockScreen(active: boolean, metadata?: { title?: string; artist?: string; albumTitle?: string; artworkUrl?: string }): void;
   clearLockScreenControls(): void; destroy(): void;
 };
-export type EngineSnapshot = { queue: AudioTrack[]; currentIndex: number; status: EngineStatus; playing: boolean; currentTime: number; duration: number; volume: number; repeat: RepeatMode; error: string | null };
+export type EngineSnapshot = { queue: AudioTrack[]; currentIndex: number; status: EngineStatus; playing: boolean; currentTime: number; duration: number; volume: number; repeat: RepeatMode; error: string | null; sleepTimerRemainingMs: number | null; sleepTimerFadeDurationMs: number };
 type PlaylistFactory = () => PlaylistPort;
 type AudioModeSetter = () => Promise<void>;
-const EMPTY: EngineSnapshot = { queue: [], currentIndex: -1, status: "idle", playing: false, currentTime: 0, duration: 0, volume: 1, repeat: "off", error: null };
+const EMPTY: EngineSnapshot = { queue: [], currentIndex: -1, status: "idle", playing: false, currentTime: 0, duration: 0, volume: 1, repeat: "off", error: null, sleepTimerRemainingMs: null, sleepTimerFadeDurationMs: 0 };
 
 export class AudioEngineController {
   private playlist: PlaylistPort | null = null;
@@ -24,7 +24,7 @@ export class AudioEngineController {
   private snapshot: EngineSnapshot = EMPTY;
   private audioModeReady = false;
   private audioModePromise: Promise<void> | null = null;
-  private generation = 0;
+  private generation = 0;\n  private sleepTimerHandle: ReturnType<typeof setInterval> | null = null;\n  private sleepTimerEndAt = 0;\n  private sleepTimerFadeMs = 0;\n  private sleepTimerOriginalVolume = 1;
   constructor(private readonly createPlaylist: PlaylistFactory, private readonly configureAudioMode: AudioModeSetter) {}
   getSnapshot = (): EngineSnapshot => this.snapshot;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => this.listeners.delete(listener); };
@@ -118,6 +118,41 @@ export class AudioEngineController {
     const safeVolume = Math.min(1, Math.max(0, volume));
     if (this.playlist) this.playlist.volume = safeVolume;
     this.publish({ volume: safeVolume });
+  }
+  setSleepTimer(durationSeconds: number, fadeOutSeconds = 10): void {
+    if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) throw new Error("Sleep timer duration must be greater than zero.");
+    if (!Number.isFinite(fadeOutSeconds) || fadeOutSeconds < 0) throw new Error("Sleep timer fade duration cannot be negative.");
+    this.clearSleepTimer();
+    const durationMs = Math.floor(durationSeconds * 1000);
+    this.sleepTimerEndAt = Date.now() + durationMs;
+    this.sleepTimerFadeMs = Math.min(durationMs, Math.floor(fadeOutSeconds * 1000));
+    this.sleepTimerOriginalVolume = this.snapshot.volume;
+    this.publish({ sleepTimerRemainingMs: durationMs, sleepTimerFadeDurationMs: this.sleepTimerFadeMs });
+    this.sleepTimerHandle = setInterval(() => {
+      const remaining = Math.max(0, this.sleepTimerEndAt - Date.now());
+      if (this.sleepTimerFadeMs > 0 && remaining <= this.sleepTimerFadeMs) {
+        const fadeProgress = 1 - remaining / this.sleepTimerFadeMs;
+        const volume = this.sleepTimerOriginalVolume * (1 - fadeProgress);
+        if (this.playlist) this.playlist.volume = volume;
+        this.publish({ volume, sleepTimerRemainingMs: remaining });
+      } else {
+        this.publish({ sleepTimerRemainingMs: remaining });
+      }
+      if (remaining === 0) {
+        if (this.sleepTimerHandle) clearInterval(this.sleepTimerHandle);
+        this.sleepTimerHandle = null;
+        this.playlist?.pause();
+        if (this.playlist) this.playlist.volume = this.sleepTimerOriginalVolume;
+        this.publish({ volume: this.sleepTimerOriginalVolume, playing: false, status: this.snapshot.queue.length ? "paused" : "idle", sleepTimerRemainingMs: null, sleepTimerFadeDurationMs: 0 });
+      }
+    }, 1000);
+  }
+  clearSleepTimer(): void {
+    if (!this.sleepTimerHandle) return;
+    clearInterval(this.sleepTimerHandle);
+    this.sleepTimerHandle = null;
+    if (this.playlist) this.playlist.volume = this.sleepTimerOriginalVolume;
+    this.publish({ volume: this.sleepTimerOriginalVolume, sleepTimerRemainingMs: null, sleepTimerFadeDurationMs: 0 });
   }
   setRepeat(mode: RepeatMode): void {
     if (this.playlist) this.playlist.loop = mode === "track" ? "single" : mode === "queue" ? "all" : "none";
