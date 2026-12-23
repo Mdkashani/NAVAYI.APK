@@ -22,6 +22,13 @@
       "when": 1797960000000,
       "tag": "0002_audio_library",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1798027200000,
+      "tag": "0003_user_library_history_memories",
+      "breakpoints": true
     }
   ]
 }
