@@ -59,7 +59,7 @@ export const listeningHistory = mysqlTable("listening_history", {
 export const userMemories = mysqlTable("user_memories", {
   id: varchar("id", { length: 36 }).primaryKey(),
   userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
-  title: varchar("title", { length: 180 }).notNull(),
+  title: varchar("title", { length: 120 }).notNull(),
   body: text("body").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => ({
