@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { COLORS } from "@/constants/navayi";
@@ -40,7 +40,7 @@ export default function HomeScreen() {
       library: "/library",
       create: "/create",
     };
-    router.push(routes[feature] as never);
+    router.push(routes[feature] as Href);
   };
 
   const play = async (record: NonNullable<typeof contentQuery.data>[number]) => {
