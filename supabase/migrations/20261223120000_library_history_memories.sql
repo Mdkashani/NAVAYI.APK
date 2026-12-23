@@ -1,6 +1,6 @@
 alter table public.audio_contents add column if not exists analysis_timeline jsonb;
 
-alter table public.library_items
+alter table public.audio_library_items
   add column if not exists is_favorite boolean not null default false;
 
 create table if not exists public.listening_history (
@@ -38,7 +38,7 @@ create policy "Memories are readable by owner" on public.user_memories for selec
 create policy "Memories are insertable by owner" on public.user_memories for insert to authenticated with check (auth.uid() = user_id);
 create policy "Memories are deletable by owner" on public.user_memories for delete to authenticated using (auth.uid() = user_id);
 
-create policy "Library favorites are updatable by owner" on public.library_items for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "Library favorites are updatable by owner" on public.audio_library_items for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- Data API privileges are explicit and intentionally narrower than default table-wide grants.
 revoke all on public.listening_history, public.user_memories from anon, public;
@@ -46,5 +46,5 @@ grant select, insert, update on public.listening_history to authenticated;
 grant select, insert, delete on public.user_memories to authenticated;
 
 -- The client may only toggle the favorite flag; it cannot reassign ownership or content.
-revoke update on public.library_items from anon, authenticated, public;
-grant update (is_favorite) on public.library_items to authenticated;
+revoke update on public.audio_library_items from anon, authenticated, public;
+grant update (is_favorite) on public.audio_library_items to authenticated;
