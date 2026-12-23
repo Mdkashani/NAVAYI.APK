@@ -40,16 +40,16 @@ Regional routes:
 
 1. Apply `supabase/migrations/20261223023541_navayi_audio_catalog.sql` and `supabase/migrations/20261223023545_navayi_library_history_analysis.sql` to the intended Supabase project.
 2. Deploy `supabase/functions/navayi-content-api`:
-   `supabase functions deploy navayi-content-api`
+   `supabase functions deploy navayi-content-api --no-verify-jwt`
 3. Ensure the private buckets `navayi-audio` and `navayi-artwork` exist. The migration creates them if absent.
 4. Upload approved media and insert published metadata rows into `audio_contents`. No demo rows are inserted.
-5. The Edge Function uses the caller's JWT and anon key; row-level security owns access checks. No service-role key is placed in the mobile app.
+5. The Edge Function uses the caller's user JWT when present and the server-side anon key; private routes call `auth.getUser()` and all table access remains RLS-protected. The app contains only the public publishable key; no service-role key is placed in the mobile app.
 
-The Expo adapter now calls `/functions/v1/navayi-content-api/api/...` for domain paths. The existing production `navayi-api` function (version 13) is reserved for AI/TTS/ambient/STT/VIP/payment actions and must not be overwritten by this domain API. The new function uses a separate `audio_library_items` table so it does not collide with the generated-content `library_items` table used by the existing function.
+The Expo adapter now calls `/functions/v1/navayi-content-api/api/...` for domain paths. The existing production `navayi-api` function (version 14) is reserved for AI/TTS/ambient/STT/VIP/payment actions and must not be overwritten by this domain API. The new function uses a separate `audio_library_items` table so it does not collide with the generated-content `library_items` table used by the existing function.
 
 ## Deployment and acceptance boundary
 
-The code and migrations are committed. The connected NAVAYI Supabase project was found paused and a restore was requested; the database remained `COMING_UP` during this review, so no production migration, new Edge Function deployment, or live API request has been performed yet. Do not deploy the domain function over the existing `navayi-api` function. Do not mark backend connectivity complete until each target is deployed and verified with authenticated and unauthenticated requests.
+The production migrations are applied and the isolated `navayi-content-api` function is deployed (version 1). The connected runtime could not make an outbound HTTP request to the project endpoint, so unauthenticated and authenticated HTTP smoke tests remain pending. Do not deploy the domain function over the existing `navayi-api` function. Do not mark backend connectivity fully accepted until both public and authenticated requests are verified.
 
 A published content row with a valid private storage object is required before the app can play real media. Empty results are expected until content is deliberately uploaded and published.
 
@@ -59,7 +59,7 @@ A published content row with a valid private storage object is required before t
 - Applied migrations: `20261223023541_navayi_audio_catalog`, `20261223023545_navayi_library_history_analysis`, `20261223023650_navayi_authenticated_privilege_hardening`, and `20261223024115_navayi_audio_library_fk_index`.
 - New catalog tables and history table are present; existing `generated_contents`, `library_items`, and `memory_entries` were preserved.
 - Authenticated roles no longer have `TRUNCATE`, `REFERENCES`, or `TRIGGER` privileges on public tables. Catalog content is read-only to client roles; user library/history privileges are narrowed and protected by RLS.
-- Existing production Edge Function `navayi-api` remains version 13 and was not overwritten. New isolated `navayi-content-api` Edge Function is deployed and ACTIVE at version 1 with `verify_jwt=false`; the handler verifies user sessions itself for all private routes. The public publishable key is not treated as a user JWT.
+- Existing production Edge Function `navayi-api` remains version 14 and was not overwritten. New isolated `navayi-content-api` Edge Function is deployed and ACTIVE at version 1 with `verify_jwt=false`; the handler verifies user sessions itself for all private routes. The public publishable key is not treated as a user JWT.
 - No production catalog rows or generated-content rows existed at the time of this check; Explore therefore returns a real empty state until approved audio is ingested. An HTTP smoke test of the deployed function could not be completed from this runtime because outbound network access to the project endpoint is unavailable; function deployment/source and database migrations were verified through the connected Supabase integration.
 - Auto routing is global by default; regional network eligibility is not yet implemented and must not be inferred from locale.
 - Supabase security linter still reports leaked-password protection disabled. This Auth setting requires a dashboard-level change; no connector action for it is available in this workflow.
