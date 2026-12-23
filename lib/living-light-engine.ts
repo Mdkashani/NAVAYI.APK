@@ -68,3 +68,29 @@ export class LivingLightEngine {
     return this.snapshot;
   }
 }
+
+export type AnalysisTimelinePoint = { timeSeconds: number; rms: number; low: number; mid: number; high: number; transient: number };
+export function getAnalysisFrameAtTime(timeline: AnalysisTimelinePoint[] | undefined, timeSeconds: number) {
+  if (!timeline?.length || !Number.isFinite(timeSeconds)) return null;
+  if (timeSeconds <= timeline[0].timeSeconds) {
+    const { rms, low, mid, high, transient } = timeline[0];
+    return { rms, low, mid, high, transient };
+  }
+  const last = timeline[timeline.length - 1];
+  if (timeSeconds >= last.timeSeconds) {
+    const { rms, low, mid, high, transient } = last;
+    return { rms, low, mid, high, transient };
+  }
+  let right = 1;
+  while (right < timeline.length && timeline[right].timeSeconds < timeSeconds) right += 1;
+  const a = timeline[right - 1], b = timeline[right];
+  const span = Math.max(0.001, b.timeSeconds - a.timeSeconds);
+  const t = clamp((timeSeconds - a.timeSeconds) / span);
+  return {
+    rms: a.rms + (b.rms - a.rms) * t,
+    low: a.low + (b.low - a.low) * t,
+    mid: a.mid + (b.mid - a.mid) * t,
+    high: a.high + (b.high - a.high) * t,
+    transient: a.transient + (b.transient - a.transient) * t,
+  };
+}
