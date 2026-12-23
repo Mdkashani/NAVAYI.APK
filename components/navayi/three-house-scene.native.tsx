@@ -185,6 +185,7 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
     if (!hit || !feature || !intersection) return;
     const point = intersection.point;
     const mode = feature === "sleep" ? "SLEEP_POV" : feature === "living-memory" || feature === "memories-album" ? "MEMORY_POV" : "OBJECT_FOCUS";
+    setIsPov(mode !== "OBJECT_FOCUS");
     controllerRef.current.transitionTo(mode, {
       position: { x: point.x + 1.3, y: point.y + (mode === "OBJECT_FOCUS" ? 1.8 : 0.8), z: point.z + 1.7 },
       target: { x: point.x, y: point.y, z: point.z },
