@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { extractAuthenticatedUserToken } from "../../../lib/backend/bearer-token.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -54,10 +55,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const base = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_ANON_KEY");
   if (!base || !key) return fail("Supabase function is not configured", 503);
-  const authorization = req.headers.get("Authorization") ?? "";
-  const bearer = authorization.replace(/^Bearer\\s+/i, "");
-  const forwardedAuthorization = bearer.startsWith("sb_publishable_") || bearer.startsWith("sb_secret_") ? "" : authorization;
-  const client = createClient(base, key, { global: { headers: forwardedAuthorization ? { Authorization: forwardedAuthorization } : {} } });
+  const userAccessToken = extractAuthenticatedUserToken(req.headers.get("Authorization"));
+  const client = createClient(base, key, { global: { headers: userAccessToken ? { Authorization: `Bearer ${userAccessToken}` } : {} } });
   const url = new URL(req.url);
   const marker = "/navayi-content-api", markerIndex = url.pathname.indexOf(marker);
   const path = markerIndex >= 0 ? url.pathname.slice(markerIndex + marker.length) : url.pathname;
