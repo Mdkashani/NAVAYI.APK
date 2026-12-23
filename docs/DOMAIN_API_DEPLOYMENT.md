@@ -52,3 +52,13 @@ The Expo adapter now calls `/functions/v1/navayi-content-api/api/...` for domain
 The code and migrations are committed. The connected NAVAYI Supabase project was found paused and a restore was requested; the database remained `COMING_UP` during this review, so no production migration, new Edge Function deployment, or live API request has been performed yet. Do not deploy the domain function over the existing `navayi-api` function. Do not mark backend connectivity complete until each target is deployed and verified with authenticated and unauthenticated requests.
 
 A published content row with a valid private storage object is required before the app can play real media. Empty results are expected until content is deliberately uploaded and published.
+
+## Production Supabase deployment snapshot (2026-12-23)
+
+- Project `jumzuzpnaxobzycrbefr` (NAVAYI, Frankfurt) was restored from the paused state.
+- Applied migrations: `20261223023541_navayi_audio_catalog`, `20261223023545_navayi_library_history_analysis`, and `20261223023650_navayi_authenticated_privilege_hardening`.
+- New catalog tables and history table are present; existing `generated_contents`, `library_items`, and `memory_entries` were preserved.
+- Authenticated roles no longer have `TRUNCATE`, `REFERENCES`, or `TRIGGER` privileges on public tables. Catalog content is read-only to client roles; user library/history privileges are narrowed and protected by RLS.
+- Existing production Edge Function `navayi-api` remains version 13 and was not overwritten. New isolated `navayi-content-api` deployment is pending final CI verification.
+- No production catalog rows or generated-content rows existed at the time of this check; Explore therefore returns a real empty state until approved audio is ingested.
+- Auto routing is global by default; regional network eligibility is not yet implemented and must not be inferred from locale.
