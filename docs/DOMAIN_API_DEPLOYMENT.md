@@ -56,9 +56,10 @@ A published content row with a valid private storage object is required before t
 ## Production Supabase deployment snapshot (2026-12-23)
 
 - Project `jumzuzpnaxobzycrbefr` (NAVAYI, Frankfurt) was restored from the paused state.
-- Applied migrations: `20261223023541_navayi_audio_catalog`, `20261223023545_navayi_library_history_analysis`, and `20261223023650_navayi_authenticated_privilege_hardening`.
+- Applied migrations: `20261223023541_navayi_audio_catalog`, `20261223023545_navayi_library_history_analysis`, `20261223023650_navayi_authenticated_privilege_hardening`, and `20261223024115_navayi_audio_library_fk_index`.
 - New catalog tables and history table are present; existing `generated_contents`, `library_items`, and `memory_entries` were preserved.
 - Authenticated roles no longer have `TRUNCATE`, `REFERENCES`, or `TRIGGER` privileges on public tables. Catalog content is read-only to client roles; user library/history privileges are narrowed and protected by RLS.
-- Existing production Edge Function `navayi-api` remains version 13 and was not overwritten. New isolated `navayi-content-api` deployment is pending final CI verification.
-- No production catalog rows or generated-content rows existed at the time of this check; Explore therefore returns a real empty state until approved audio is ingested.
+- Existing production Edge Function `navayi-api` remains version 13 and was not overwritten. New isolated `navayi-content-api` Edge Function is deployed and ACTIVE at version 1 with `verify_jwt=false`; the handler verifies user sessions itself for all private routes. The public publishable key is not treated as a user JWT.
+- No production catalog rows or generated-content rows existed at the time of this check; Explore therefore returns a real empty state until approved audio is ingested. An HTTP smoke test of the deployed function could not be completed from this runtime because outbound network access to the project endpoint is unavailable; function deployment/source and database migrations were verified through the connected Supabase integration.
 - Auto routing is global by default; regional network eligibility is not yet implemented and must not be inferred from locale.
+- Supabase security linter still reports leaked-password protection disabled. This Auth setting requires a dashboard-level change; no connector action for it is available in this workflow.
