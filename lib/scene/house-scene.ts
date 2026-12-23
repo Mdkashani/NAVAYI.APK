@@ -18,7 +18,7 @@ export const HOUSE_SCENE = {
   floors: 1,
   cutaway: true,
   courtyardCenter: { x: 0, y: 0, z: 0 },
-  inspiration: "Iranian courtyard house; Nasir al-Mulk reference is light and color only, not floor-plan reproduction or religious architectural copying.",
+  inspiration: "Iranian courtyard house; Nasir al-Mulk reference is light and color only; no floor plan or religious layout is copied.",
   objects: [
     { id: "ground", geometry: "floor", position: { x: 0, y: -0.12, z: 0 }, size: { width: 15, height: 0.24, depth: 12 }, material: "stone", color: "#B99D7D" },
     { id: "courtyard", geometry: "floor", position: { x: 0, y: 0, z: 0 }, size: { width: 7.8, height: 0.12, depth: 6.6 }, material: "tile", color: "#153C62" },
