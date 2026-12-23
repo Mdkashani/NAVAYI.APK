@@ -19,3 +19,8 @@ export function extractAuthenticatedUserToken(authorization: string | null | und
     return null;
   }
 }
+
+/** Verify that an Edge Function request carries one of this project's configured public API keys. */
+export function isAllowedSupabaseApiKey(candidate: string | null | undefined, allowedKeys: readonly string[]): boolean {
+  return typeof candidate === "string" && candidate.length > 0 && allowedKeys.includes(candidate);
+}
