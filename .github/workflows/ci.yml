@@ -18,7 +18,7 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno check supabase/functions/navayi-api/index.ts
+      - run: deno check supabase/functions/navayi-content-api/index.ts
       - run: pnpm check
       - run: pnpm lint
       - run: pnpm test
