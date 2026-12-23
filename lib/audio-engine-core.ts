@@ -120,6 +120,7 @@ export class AudioEngineController {
   setVolume(volume: number): void {
     if (!Number.isFinite(volume)) return;
     const safeVolume = Math.min(1, Math.max(0, volume));
+    if (this.sleepTimerHandle) this.sleepTimerOriginalVolume = safeVolume;
     if (this.playlist) this.playlist.volume = safeVolume;
     this.publish({ volume: safeVolume });
   }
@@ -163,10 +164,12 @@ export class AudioEngineController {
     this.publish({ repeat: mode });
   }
   clear(): void {
+    this.clearSleepTimer();
     this.generation += 1; this.removePlaylistListeners(); this.playlist?.pause(); this.playlist?.clear(); this.playlist?.clearLockScreenControls();
     this.publish({ ...EMPTY, repeat: this.snapshot.repeat, volume: this.snapshot.volume });
   }
   destroy(): void {
+    this.clearSleepTimer();
     this.generation += 1; this.removePlaylistListeners();
     if (this.playlist) { this.playlist.clearLockScreenControls(); this.playlist.destroy(); this.playlist = null; }
     this.audioModeReady = false; this.audioModePromise = null; this.snapshot = { ...EMPTY, repeat: this.snapshot.repeat, volume: this.snapshot.volume };
