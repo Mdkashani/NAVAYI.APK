@@ -100,7 +100,7 @@ describe("shared domain service contract", () => {
     await services.conversation.create({ title: "Conversation" });
     await services.conversation.get("conversation-1");
     await services.memory.list();
-    await services.memory.create({ value: "Remember" });
+    await services.memory.create({ title: "Note", body: "Remember" });
     await services.memory.remove("memory-1");
     await services.soundscape.list({ mood: "calm" });
     await services.soundscape.get("soundscape-1");
@@ -129,7 +129,7 @@ describe("shared domain service contract", () => {
       ["/api/conversations", { method: "POST", body: JSON.stringify({ title: "Conversation" }) }],
       ["/api/conversations/conversation-1"],
       ["/api/memory"],
-      ["/api/memory", { method: "POST", body: JSON.stringify({ value: "Remember" }) }],
+      ["/api/memory", { method: "POST", body: JSON.stringify({ title: "Note", body: "Remember" }) }],
       ["/api/memory/memory-1", { method: "DELETE" }],
       ["/api/soundscapes", { method: "POST", body: JSON.stringify({ mood: "calm" }) }],
       ["/api/soundscapes/soundscape-1"],
