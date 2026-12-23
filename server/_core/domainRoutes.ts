@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import * as db from "../db";
 import { storageGetSignedUrl } from "../storage";
 import { sdk } from "./sdk";
-import { parseContentId, parseContentListOptions, parseDisplayName } from "../domain-validation";
+import { parseContentId, parseContentListOptions, parseDisplayName, parseListeningPosition, parseMemoryInput } from "../domain-validation";
 
 async function signedUrl(key: string | null | undefined): Promise<string | null> {
   if (!key) return null;
@@ -11,10 +11,13 @@ async function signedUrl(key: string | null | undefined): Promise<string | null>
 async function presentContent(item: {
   id: string; contentId?: string; title: string; subtitle: string | null; description?: string | null; kind: string;
   storageKey: string; artworkKey: string | null; mimeType: string; durationSeconds: number | null;
+  isFavorite?: boolean; positionSeconds?: number; updatedAt?: Date;
 }) {
   const [audioUrl, artworkUrl] = await Promise.all([signedUrl(item.storageKey), signedUrl(item.artworkKey)]);
   return { id: item.id, contentId: item.contentId ?? item.id, title: item.title, subtitle: item.subtitle, description: item.description ?? null,
-    kind: item.kind, audioUrl, artworkUrl, mimeType: item.mimeType, durationSeconds: item.durationSeconds };
+    kind: item.kind, audioUrl, artworkUrl, mimeType: item.mimeType, durationSeconds: item.durationSeconds,
+    ...(item.isFavorite === undefined ? {} : { isFavorite: item.isFavorite }), ...(item.positionSeconds === undefined ? {} : { positionSeconds: item.positionSeconds }),
+    ...(item.updatedAt === undefined ? {} : { updatedAt: item.updatedAt }) };
 }
 async function requireUser(req: Request, res: Response) {
   try { return await sdk.authenticateRequest(req); }
@@ -37,6 +40,11 @@ export function registerDomainRoutes(app: Express) {
   };
   app.get("/api/content", (req, res) => listContent(req, res));
   app.post("/api/content", (req, res) => listContent(req, res));
+  app.get("/api/content/mine", async (req, res) => {
+    const user = await requireUser(req, res); if (!user) return;
+    try { const rows = await db.listUserCreatedAudioContent(user.id); return res.json(await Promise.all(rows.map(presentContent))); }
+    catch { return unavailable(res); }
+  });
   app.get("/api/content/:id", async (req, res) => {
     try {
       const item = await db.getPublishedAudioContent(parseContentId(req.params.id));
@@ -75,9 +83,57 @@ export function registerDomainRoutes(app: Express) {
       return unavailable(res);
     }
   });
+  app.patch("/api/library/:id", async (req, res) => {
+    const user = await requireUser(req, res); if (!user) return;
+    if (typeof req.body?.isFavorite !== "boolean") return res.status(400).json({ error: "isFavorite must be a boolean." });
+    try {
+      const item = await db.setUserLibraryFavorite(user.id, parseContentId(req.params.id), req.body.isFavorite);
+      return item ? res.json(item) : res.status(404).json({ error: "Library item not found." });
+    } catch (error) {
+      if (error instanceof Error && /invalid|required/i.test(error.message)) return res.status(400).json({ error: error.message });
+      return unavailable(res);
+    }
+  });
   app.delete("/api/library/:id", async (req, res) => {
     const user = await requireUser(req, res); if (!user) return;
     try { await db.removeUserLibraryItem(user.id, parseContentId(req.params.id)); return res.status(204).send(); }
+    catch (error) {
+      if (error instanceof Error && /invalid|required/i.test(error.message)) return res.status(400).json({ error: error.message });
+      return unavailable(res);
+    }
+  });
+  app.get("/api/history", async (req, res) => {
+    const user = await requireUser(req, res); if (!user) return;
+    try { const rows = await db.listUserListeningHistory(user.id); return res.json(await Promise.all(rows.map(presentContent))); }
+    catch { return unavailable(res); }
+  });
+  app.post("/api/history", async (req, res) => {
+    const user = await requireUser(req, res); if (!user) return;
+    try {
+      const contentId = parseContentId(req.body?.contentId);
+      const positionSeconds = parseListeningPosition(req.body?.positionSeconds);
+      const item = await db.recordUserListeningHistory(user.id, contentId, positionSeconds);
+      return item ? res.status(201).json(item) : res.status(404).json({ error: "Published content not found." });
+    } catch (error) {
+      if (error instanceof Error && /invalid|required|between/i.test(error.message)) return res.status(400).json({ error: error.message });
+      return unavailable(res);
+    }
+  });
+  app.get("/api/memory", async (req, res) => {
+    const user = await requireUser(req, res); if (!user) return;
+    try { return res.json(await db.listUserMemories(user.id)); } catch { return unavailable(res); }
+  });
+  app.post("/api/memory", async (req, res) => {
+    const user = await requireUser(req, res); if (!user) return;
+    try { const input = parseMemoryInput(req.body); return res.status(201).json(await db.createUserMemory(user.id, input.title, input.body)); }
+    catch (error) {
+      if (error instanceof Error && /memory|characters/i.test(error.message)) return res.status(400).json({ error: error.message });
+      return unavailable(res);
+    }
+  });
+  app.delete("/api/memory/:id", async (req, res) => {
+    const user = await requireUser(req, res); if (!user) return;
+    try { await db.removeUserMemory(user.id, parseContentId(req.params.id)); return res.status(204).send(); }
     catch (error) {
       if (error instanceof Error && /invalid|required/i.test(error.message)) return res.status(400).json({ error: error.message });
       return unavailable(res);
