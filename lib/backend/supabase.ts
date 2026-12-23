@@ -30,12 +30,12 @@ export function getSupabaseClient(): SupabaseClient | null {
 async function requestSupabase<T>(path: string, init: BackendRequestInit = {}): Promise<T> {
   const config = getBackendConfig();
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
-    throw new Error("Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.");
+    throw new Error("Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or the legacy anon key).");
   }
   const { accessToken, headers, ...requestInit } = init;
   const supabase = getSupabaseClient();
   if (!supabase) {
-    throw new Error("Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.");
+    throw new Error("Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or the legacy anon key).");
   }
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
