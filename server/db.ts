@@ -81,7 +81,7 @@ export async function listUserLibrary(userId: number) {
     id: libraryItems.id, contentId: audioContents.id, isFavorite: libraryItems.isFavorite, title: audioContents.title,
     subtitle: audioContents.subtitle, description: audioContents.description, kind: audioContents.kind,
     storageKey: audioContents.storageKey, artworkKey: audioContents.artworkKey,
-    mimeType: audioContents.mimeType, durationSeconds: audioContents.durationSeconds,
+    mimeType: audioContents.mimeType, durationSeconds: audioContents.durationSeconds, analysisTimeline: audioContents.analysisTimeline,
   }).from(libraryItems).innerJoin(audioContents, eq(libraryItems.contentId, audioContents.id))
     .where(and(eq(libraryItems.userId, userId), eq(audioContents.isPublished, true)))
     .orderBy(desc(libraryItems.createdAt));
@@ -111,7 +111,7 @@ export async function listUserListeningHistory(userId: number) {
     id: audioContents.id, contentId: audioContents.id, positionSeconds: listeningHistory.positionSeconds,
     updatedAt: listeningHistory.updatedAt, title: audioContents.title, subtitle: audioContents.subtitle,
     description: audioContents.description, kind: audioContents.kind, storageKey: audioContents.storageKey,
-    artworkKey: audioContents.artworkKey, mimeType: audioContents.mimeType, durationSeconds: audioContents.durationSeconds,
+    artworkKey: audioContents.artworkKey, mimeType: audioContents.mimeType, durationSeconds: audioContents.durationSeconds, analysisTimeline: audioContents.analysisTimeline,
   }).from(listeningHistory).innerJoin(audioContents, eq(listeningHistory.contentId, audioContents.id))
     .where(and(eq(listeningHistory.userId, userId), eq(audioContents.isPublished, true)))
     .orderBy(desc(listeningHistory.updatedAt)).limit(100);
