@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { extractAuthenticatedUserToken } from "./bearer-token.ts";
+import { extractAuthenticatedUserToken, isAllowedSupabaseApiKey } from "./bearer-token.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -52,10 +52,29 @@ async function findGenerated(client: SupabaseClient<any, any, any>, userId: stri
   return data;
 }
 
+function getAllowedApiKeys(): string[] {
+  const keys = new Set<string>();
+  const publishableKeysJson = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  if (publishableKeysJson) {
+    try {
+      const parsed = JSON.parse(publishableKeysJson) as Record<string, unknown>;
+      Object.values(parsed).forEach((value) => {
+        if (typeof value === "string" && value.startsWith("sb_publishable_")) keys.add(value);
+      });
+    } catch {
+      // Ignore malformed optional key configuration; the legacy key may still be active.
+    }
+  }
+  const legacyAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (legacyAnonKey) keys.add(legacyAnonKey);
+  return [...keys];
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const base = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_ANON_KEY");
   if (!base || !key) return fail("Supabase function is not configured", 503);
+  if (!isAllowedSupabaseApiKey(req.headers.get("apikey"), getAllowedApiKeys())) return fail("Invalid API key", 401);
   const userAccessToken = extractAuthenticatedUserToken(req.headers.get("Authorization"));
   const client = createClient(base, key, { global: { headers: userAccessToken ? { Authorization: `Bearer ${userAccessToken}` } : {} } });
   const url = new URL(req.url);
