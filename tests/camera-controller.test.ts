@@ -43,4 +43,10 @@ describe("CameraController", () => {
     expect(camera.getSnapshot()).toMatchObject({ sensorYaw: 0, sensorPitch: 0, sensorAvailable: false });
     expect(camera.getSnapshot().supportsTranslation).toBe(false);
   });
+  it("reports unavailable sensors so the UI can use touch fallback", () => {
+    const camera = new CameraController();
+    camera.setSensorAvailable(false);
+    expect(camera.getSnapshot().sensorAvailable).toBe(false);
+  });
+
 });
