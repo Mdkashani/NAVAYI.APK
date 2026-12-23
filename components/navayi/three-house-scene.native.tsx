@@ -43,6 +43,7 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
   const interactiveRef = useRef<THREE.Object3D[]>([]);
   const controllerRef = useRef(new CameraController());
   const frameRef = useRef<number | null>(null);
+  const sizeRef = useRef({ width: 1, height: 1 });
   const lastFrameRef = useRef(0);
   const pendingFeatureRef = useRef<HouseFeature | null>(null);
   const callbackRef = useRef(onFeaturePress);
@@ -62,14 +63,15 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
         removeEventListener: () => undefined,
         getContext: () => gl,
       } as unknown as HTMLCanvasElement;
+      sizeRef.current = { width, height: heightPx };
       const renderer = new THREE.WebGLRenderer({ canvas, context: gl as unknown as WebGLRenderingContext, antialias: false, alpha: false, powerPreference: "low-power" });
       renderer.setPixelRatio(1);
       renderer.setSize(width, heightPx, false);
-      renderer.setClearColor(new THREE.Color(COLORS.night), 1);
+      renderer.setClearColor(new THREE.Color(COLORS.ink), 1);
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(COLORS.night);
-      scene.fog = new THREE.Fog(COLORS.night, 13, 30);
+      scene.background = new THREE.Color(COLORS.ink);
+      scene.fog = new THREE.Fog(COLORS.ink, 13, 30);
       const camera = new THREE.PerspectiveCamera(36, width / Math.max(1, heightPx), 0.1, 80);
       const ambient = new THREE.HemisphereLight("#EFE5D2", "#102A4D", 1.65);
       const keyLight = new THREE.DirectionalLight("#F5DDAA", 2.0);
@@ -133,8 +135,8 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
     const scene = sceneRef.current;
     if (!camera || !scene) return;
     const target = event.nativeEvent;
-    const width = Math.max(1, rendererRef.current?.domElement?.clientWidth ?? 1);
-    const heightPx = Math.max(1, rendererRef.current?.domElement?.clientHeight ?? 1);
+    const width = Math.max(1, sizeRef.current.width);
+    const heightPx = Math.max(1, sizeRef.current.height);
     const pointer = new THREE.Vector2((target.locationX / width) * 2 - 1, -(target.locationY / heightPx) * 2 + 1);
     raycasterRef.current.setFromCamera(pointer, camera);
     const hit = raycasterRef.current.intersectObjects(interactiveRef.current, false)[0]?.object;
@@ -175,8 +177,8 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
 }
 
 const sceneStyles = StyleSheet.create({
-  frame: { width: "100%", overflow: "hidden", borderRadius: 26, backgroundColor: COLORS.night, borderWidth: 1, borderColor: COLORS.border },
-  loading: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.night },
+  frame: { width: "100%", overflow: "hidden", borderRadius: 26, backgroundColor: COLORS.ink, borderWidth: 1, borderColor: COLORS.border },
+  loading: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.ink },
   loadingText: { color: COLORS.muted, fontSize: 12 },
   error: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", padding: 18 },
   errorText: { color: COLORS.danger, fontSize: 12, textAlign: "center" },
