@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createRequestExecutor, BackendError } from "../lib/backend/transport";
-import { resolveBearerToken } from "../lib/backend/bearer-token";
-
+import { extractAuthenticatedUserToken, resolveBearerToken } from "../lib/backend/bearer-token";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -12,6 +11,18 @@ describe("bearer token precedence", () => {
     expect(resolveBearerToken(undefined, "session", "anon")).toBe("session");
     expect(resolveBearerToken(undefined, undefined, "anon")).toBe("anon");
     expect(resolveBearerToken("  ", " session ", "anon")).toBe("session");
+  });
+
+  it("forwards only a real authenticated-user JWT, never a publishable or legacy anon key", () => {
+    const makeToken = (claims: Record<string, unknown>) =>
+      `header.${btoa(JSON.stringify(claims))}.signature`;
+    const userToken = makeToken({ role: "authenticated", sub: "user-123" });
+    const anonToken = makeToken({ role: "anon" });
+
+    expect(extractAuthenticatedUserToken(`Bearer   ${userToken}  `)).toBe(userToken);
+    expect(extractAuthenticatedUserToken("Bearer sb_publishable_example")).toBeNull();
+    expect(extractAuthenticatedUserToken(`Bearer ${anonToken}`)).toBeNull();
+    expect(extractAuthenticatedUserToken("Bearer not-a-jwt")).toBeNull();
   });
 });
 
@@ -98,5 +109,4 @@ describe("shared backend transport contract", () => {
     await expect(pending).rejects.toMatchObject({ code: "ABORTED", retryable: false });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
-
 });
