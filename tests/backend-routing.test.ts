@@ -11,9 +11,10 @@ describe("NAVAYI backend routing", () => {
     expect(resolveBackendRegion("regional", "en-US")).toBe("regional");
   });
 
-  it("routes Persian locales to the regional provider in auto mode", () => {
-    expect(resolveBackendRegion("auto", "fa-IR")).toBe("regional");
-    expect(resolveBackendRegion("auto", "fa")).toBe("regional");
+  it("keeps auto mode global regardless of UI language until network eligibility is verified", () => {
+    expect(resolveBackendRegion("auto", "fa-IR")).toBe("global");
+    expect(resolveBackendRegion("auto", "fa")).toBe("global");
+    expect(resolveBackendRegion("auto", "en-US")).toBe("global");
   });
 
   it("keeps non-Persian locales on the global provider in auto mode", () => {
