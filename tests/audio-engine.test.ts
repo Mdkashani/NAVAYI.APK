@@ -53,4 +53,23 @@ describe("AudioEngineController", () => {
     expect(playlist.lockScreenActive).toBe(false);
   });
   it("removes listeners and destroys runtime exactly once", async () => { await engine.setQueue([track("a")]); engine.destroy(); expect(playlist.destroyed).toBe(true); expect(engine.getSnapshot().queue).toEqual([]); });
+  it("keeps the newest queue when concurrent audio initialization resolves out of order", async () => {
+    let resolveFirst!: () => void;
+    let resolveSecond!: () => void;
+    const firstReady = new Promise<void>((resolve) => { resolveFirst = resolve; });
+    const secondReady = new Promise<void>((resolve) => { resolveSecond = resolve; });
+    configure.mockImplementationOnce(() => firstReady).mockImplementationOnce(() => secondReady);
+
+    const first = engine.setQueue([track("first")]);
+    const second = engine.setQueue([track("second")]);
+    expect(configure).toHaveBeenCalledTimes(2);
+
+    resolveSecond();
+    await second;
+    resolveFirst();
+    await first;
+
+    expect(engine.getSnapshot().queue.map((item) => item.id)).toEqual(["second"]);
+  });
+
 });
