@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { COLORS } from "@/constants/navayi";
-import { addHistory, toggleSaved } from "@/constants/navayi-state";
+import { toggleSaved } from "@/constants/navayi-state";
 import { setPlaying, setPlayerRepeat, setPlayerVolume, skipToNext, skipToPrevious, usePlayerState } from "@/lib/player-store";
+import { getAppBackendServices } from "@/lib/backend/runtime";
 import type { RepeatMode } from "@/lib/audio-engine-core";
 import { AmbientBackdrop, BackHeader, IconButton, LivingLight, NavayiScreen, Pill, PrimaryButton, ProgressBar, styles } from "@/components/navayi/ui";
 function formatTime(seconds: number) {
@@ -17,12 +18,25 @@ export default function PlayerScreen() {
   const params = useLocalSearchParams<{ title?: string }>();
   const player = usePlayerState();
   const [saved, setSaved] = useState(false);
+  const lastHistoryCheckpoint = useRef(0);
   const title = player.current?.title ?? (typeof params.title === "string" ? params.title : "No audio selected");
   const subtitle = player.current?.subtitle || "NAVAYI Audio";
   const hasTrack = Boolean(player.current);
   const progress = player.duration > 0 ? player.currentTime / player.duration : 0;
   const repeatNext: RepeatMode = player.repeat === "off" ? "track" : player.repeat === "track" ? "queue" : "off";
-  useEffect(() => { if (player.current?.title) addHistory(player.current.title); }, [player.current?.id]);
+  useEffect(() => {
+    lastHistoryCheckpoint.current = 0;
+    if (player.current?.id) {
+      void getAppBackendServices().then((services) => services.history.record(player.current!.id, 0)).catch(() => undefined);
+    }
+  }, [player.current?.id]);
+  useEffect(() => {
+    if (!player.current?.id || !player.playing) return;
+    const checkpoint = Math.floor(player.currentTime / 15) * 15;
+    if (checkpoint < 15 || checkpoint === lastHistoryCheckpoint.current) return;
+    lastHistoryCheckpoint.current = checkpoint;
+    void getAppBackendServices().then((services) => services.history.record(player.current!.id, checkpoint)).catch(() => undefined);
+  }, [player.current?.id, player.currentTime, player.playing]);
   const adjustVolume = () => setPlayerVolume(player.volume >= 0.9 ? 0.2 : Math.min(1, player.volume + 0.2));
   return (
     <NavayiScreen>
