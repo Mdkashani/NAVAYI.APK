@@ -1,3 +1,5 @@
+alter table public.audio_contents add column if not exists analysis_timeline jsonb;
+
 alter table public.library_items
   add column if not exists is_favorite boolean not null default false;
 
