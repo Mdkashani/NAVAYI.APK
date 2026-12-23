@@ -103,6 +103,8 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
 
       const interactive: THREE.Object3D[] = [];
       const glassMeshes = new Map<string, THREE.Mesh>();
+      const glassLights = new Map<string, THREE.PointLight>();
+      let waterMesh: THREE.Mesh | null = null;
       for (const object of HOUSE_SCENE.objects) {
         const mesh = new THREE.Mesh(createGeometry(object), createMaterial(object));
         mesh.position.set(object.position.x, object.position.y, object.position.z);
@@ -116,7 +118,12 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
         if (object.material === "stained-glass") {
           lightEnginesRef.current.set(object.id, new LivingLightEngine(object.color));
           glassMeshes.set(object.id, mesh);
+          const paneLight = new THREE.PointLight(object.color, 0.2, 6.5, 2);
+          paneLight.position.set(object.position.x * 0.82, object.position.y, object.position.z);
+          scene.add(paneLight);
+          glassLights.set(object.id, paneLight);
         }
+        if (object.id === "central-pool") waterMesh = mesh;
         if (object.feature) interactive.push(mesh);
         if (object.geometry === "garden") {
           for (let index = 0; index < 5; index++) {
@@ -154,6 +161,16 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
           material.opacity = 0.62 + lightState.intensity * 0.2;
           fillLight.color.set(lightState.color);
           fillLight.intensity = 0.12 + lightState.intensity * 0.55;
+          const paneLight = glassLights.get(objectId);
+          if (paneLight) {
+            paneLight.color.set(lightState.color);
+            paneLight.intensity = 0.08 + lightState.intensity * 0.75;
+          }
+          if (waterMesh) {
+            const waterMaterial = waterMesh.material as THREE.MeshPhysicalMaterial;
+            waterMaterial.emissive.set(lightState.color);
+            waterMaterial.emissiveIntensity = lightState.intensity * 0.07;
+          }
         }
         camera.position.set(cameraState.pose.position.x, cameraState.pose.position.y, cameraState.pose.position.z);
         camera.lookAt(cameraState.pose.target.x, cameraState.pose.target.y, cameraState.pose.target.z);
