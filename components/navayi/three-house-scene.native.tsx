@@ -65,11 +65,21 @@ export default function ThreeHouseScene({ onFeaturePress, height = 340 }: Props)
   useEffect(() => {
     controllerRef.current.setSensorAvailable(rotation.isAvailable);
     if (!rotation.isAvailable) return;
-    const sensorTimer = setInterval(() => {
-      const sample = rotation.sensor.value;
-      controllerRef.current.updateOrientation({ yaw: sample.yaw, pitch: sample.pitch, roll: sample.roll }, 50);
-    }, 50);
-    return () => clearInterval(sensorTimer);
+    let sensorTimer: ReturnType<typeof setInterval> | null = null;
+    const start = () => {
+      if (sensorTimer !== null) return;
+      sensorTimer = setInterval(() => {
+        const sample = rotation.sensor.value;
+        controllerRef.current.updateOrientation({ yaw: sample.yaw, pitch: sample.pitch, roll: sample.roll }, 50);
+      }, 50);
+    };
+    const stop = () => {
+      if (sensorTimer !== null) clearInterval(sensorTimer);
+      sensorTimer = null;
+    };
+    if (AppState.currentState === "active") start();
+    const subscription = AppState.addEventListener("change", (state) => state === "active" ? start() : stop());
+    return () => { stop(); subscription.remove(); };
   }, [rotation.isAvailable]);
 
   const onContextCreate = useCallback((gl: ExpoWebGLRenderingContext) => {
