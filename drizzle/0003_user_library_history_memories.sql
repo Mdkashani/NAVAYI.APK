@@ -1,3 +1,5 @@
+ALTER TABLE `audio_contents` ADD COLUMN `analysisTimeline` json NULL;
+
 ALTER TABLE `library_items` ADD COLUMN `isFavorite` boolean NOT NULL DEFAULT false;
 
 CREATE TABLE `listening_history` (
