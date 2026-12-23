@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createRequestExecutor, BackendError } from "../lib/backend/transport";
 import { createSupabaseAuthHeaders, resolveBearerToken } from "../lib/backend/bearer-token";
-import { extractAuthenticatedUserToken } from "../supabase/functions/navayi-content-api/bearer-token";
+import { extractAuthenticatedUserToken, isAllowedSupabaseApiKey } from "../supabase/functions/navayi-content-api/bearer-token";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -36,6 +36,16 @@ describe("Supabase Edge Function request headers", () => {
       apikey: "sb_publishable_public",
       Authorization: "Bearer user-jwt",
     });
+  });
+});
+
+describe("Supabase Edge Function API-key validation", () => {
+  it("accepts only configured project API keys and rejects missing or unknown keys", () => {
+    const allowed = ["sb_publishable_public", "legacy-anon-jwt"];
+    expect(isAllowedSupabaseApiKey("sb_publishable_public", allowed)).toBe(true);
+    expect(isAllowedSupabaseApiKey("legacy-anon-jwt", allowed)).toBe(true);
+    expect(isAllowedSupabaseApiKey("sb_publishable_wrong", allowed)).toBe(false);
+    expect(isAllowedSupabaseApiKey(null, allowed)).toBe(false);
   });
 });
 
