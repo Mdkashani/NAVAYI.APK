@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createRequestExecutor, BackendError } from "../lib/backend/transport";
-import { resolveBearerToken } from "../lib/backend/bearer-token";
+import { createSupabaseAuthHeaders, resolveBearerToken } from "../lib/backend/bearer-token";
 import { extractAuthenticatedUserToken } from "../supabase/functions/navayi-content-api/bearer-token";
 
 afterEach(() => vi.restoreAllMocks());
@@ -24,6 +24,18 @@ describe("bearer token precedence", () => {
     expect(extractAuthenticatedUserToken("Bearer sb_publishable_example")).toBeNull();
     expect(extractAuthenticatedUserToken(`Bearer ${anonToken}`)).toBeNull();
     expect(extractAuthenticatedUserToken("Bearer not-a-jwt")).toBeNull();
+  });
+});
+
+describe("Supabase Edge Function request headers", () => {
+  it("sends the publishable key only as apikey and only a user JWT as Authorization", () => {
+    expect(createSupabaseAuthHeaders("sb_publishable_public")).toEqual({
+      apikey: "sb_publishable_public",
+    });
+    expect(createSupabaseAuthHeaders("sb_publishable_public", " user-jwt ")).toEqual({
+      apikey: "sb_publishable_public",
+      Authorization: "Bearer user-jwt",
+    });
   });
 });
 
