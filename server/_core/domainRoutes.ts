@@ -11,13 +11,13 @@ async function signedUrl(key: string | null | undefined): Promise<string | null>
 async function presentContent(item: {
   id: string; contentId?: string; title: string; subtitle: string | null; description?: string | null; kind: string;
   storageKey: string; artworkKey: string | null; mimeType: string; durationSeconds: number | null;
-  isFavorite?: boolean; positionSeconds?: number; updatedAt?: Date;
+  isFavorite?: boolean; positionSeconds?: number; updatedAt?: Date; analysisTimeline?: unknown;
 }) {
   const [audioUrl, artworkUrl] = await Promise.all([signedUrl(item.storageKey), signedUrl(item.artworkKey)]);
   return { id: item.id, contentId: item.contentId ?? item.id, title: item.title, subtitle: item.subtitle, description: item.description ?? null,
     kind: item.kind, audioUrl, artworkUrl, mimeType: item.mimeType, durationSeconds: item.durationSeconds,
     ...(item.isFavorite === undefined ? {} : { isFavorite: item.isFavorite }), ...(item.positionSeconds === undefined ? {} : { positionSeconds: item.positionSeconds }),
-    ...(item.updatedAt === undefined ? {} : { updatedAt: item.updatedAt }) };
+    ...(item.updatedAt === undefined ? {} : { updatedAt: item.updatedAt }), ...(Array.isArray(item.analysisTimeline) ? { analysisTimeline: item.analysisTimeline.slice(0, 10000) } : {}) };
 }
 async function requireUser(req: Request, res: Response) {
   try { return await sdk.authenticateRequest(req); }
