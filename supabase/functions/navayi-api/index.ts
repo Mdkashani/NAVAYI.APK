@@ -14,7 +14,8 @@ async function present(client: SupabaseClient<any, any, any>, row: Record<string
     audioUrl, artworkUrl, mimeType: row.mime_type, durationSeconds: row.duration_seconds,
     ...(row.is_favorite === undefined ? {} : { isFavorite: row.is_favorite }),
     ...(row.position_seconds === undefined ? {} : { positionSeconds: row.position_seconds }),
-    ...(row.updated_at === undefined ? {} : { updatedAt: row.updated_at }) };
+    ...(row.updated_at === undefined ? {} : { updatedAt: row.updated_at }),
+    ...(Array.isArray(row.analysis_timeline) ? { analysisTimeline: row.analysis_timeline.slice(0, 10000) } : {}) };
 }
 async function currentUser(client: SupabaseClient<any, any, any>) {
   const { data, error } = await client.auth.getUser();
