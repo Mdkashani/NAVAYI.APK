@@ -20,6 +20,7 @@ export default function PlayerScreen() {
   const player = usePlayerState();
   const queryClient = useQueryClient();
   const [progressWidth, setProgressWidth] = useState(0);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
   const libraryQuery = useQuery({ queryKey: ["navayi", "library"], queryFn: async () => (await getAppBackendServices()).library.list() });
   const savedEntry = (libraryQuery.data ?? []).find((item) => String(item.contentId ?? "") === player.current?.id);
   const saved = Boolean(savedEntry);
@@ -61,6 +62,7 @@ export default function PlayerScreen() {
         </View>
         <View style={styles.between}><Text style={styles.tiny}>{formatTime(player.currentTime)}</Text><Text style={styles.tiny}>{player.duration > 0 ? formatTime(player.duration) : "--:--"}</Text></View>
       </AmbientBackdrop>
+      {libraryError && <Text accessibilityRole="alert" style={playerStyles.error}>{libraryError}</Text>}
       {!hasTrack && <View style={playerStyles.notice}><Ionicons name="information-circle-outline" size={19} color={COLORS.gold} /><Text style={playerStyles.noticeText}>No playable audio source is attached to this item yet. Playback controls will become available when a real audio asset is loaded from your Library or backend.</Text></View>}
       {player.error && <Text accessibilityRole="alert" style={playerStyles.error}>{player.error}</Text>}
       <View style={playerStyles.controlRow}>
@@ -71,13 +73,14 @@ export default function PlayerScreen() {
         <IconButton icon={saved ? "heart" : "heart-outline"} tint={saved ? COLORS.warm : COLORS.text} label={saved ? "Remove from Library" : "Save to Library"} disabled={!hasTrack || libraryQuery.isLoading} onPress={() => {
           void (async () => {
             if (!player.current) return;
+            setLibraryError(null);
             try {
               const services = await getAppBackendServices();
               if (savedEntry) await services.library.remove(String(savedEntry.id));
               else await services.library.add(player.current.id);
               await queryClient.invalidateQueries({ queryKey: ["navayi", "library"] });
-            } catch {
-              // The Library screen reports backend errors with actionable detail.
+            } catch (error) {
+              setLibraryError(error instanceof Error ? error.message : "Library could not be updated.");
             }
           })();
         }} />
