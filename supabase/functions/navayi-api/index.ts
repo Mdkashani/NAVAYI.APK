@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
         if (!isUuid(input.contentId)) return fail("Content ID is invalid", 400);
         const positionSeconds = input.positionSeconds === undefined ? 0 : input.positionSeconds;
         if (!Number.isInteger(positionSeconds) || positionSeconds < 0 || positionSeconds > 86400) return fail("Listening position must be between 0 and 86400 seconds", 400);
-        const { data, error } = await client.from("listening_history").upsert({ user_id: user.id, content_id: input.contentId, position_seconds: positionSeconds }, { onConflict: "user_id,content_id" }).select("content_id, position_seconds").single();
+        const { data, error } = await client.from("listening_history").upsert({ user_id: user.id, content_id: input.contentId, position_seconds: positionSeconds, updated_at: new Date().toISOString() }, { onConflict: "user_id,content_id" }).select("content_id, position_seconds").single();
         if (error) return fail("History could not be saved", 503);
         return json({ contentId: data.content_id, positionSeconds: data.position_seconds }, 201);
       }
