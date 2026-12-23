@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseContentListOptions, parseDisplayName, parseContentId } from "../server/domain-validation";
+import { parseContentListOptions, parseDisplayName, parseContentId, parseListeningPosition, parseMemoryInput } from "../server/domain-validation";
 
 describe("regional domain input validation", () => {
   it("uses safe defaults for public content listing", () => {
@@ -24,5 +24,16 @@ describe("regional domain input validation", () => {
     expect(parseContentId("d8c8d38b-ff25-4bdb-ae58-69d1b3f0b20f")).toBe("d8c8d38b-ff25-4bdb-ae58-69d1b3f0b20f");
     expect(() => parseContentId("../users")).toThrow("invalid");
     expect(() => parseContentId("")).toThrow("required");
+  });
+  it("validates listening resume positions", () => {
+    expect(parseListeningPosition(undefined)).toBe(0);
+    expect(parseListeningPosition(42)).toBe(42);
+    expect(() => parseListeningPosition(-1)).toThrow("between 0 and 86400");
+    expect(() => parseListeningPosition(86401)).toThrow("between 0 and 86400");
+  });
+  it("validates private memory title and body", () => {
+    expect(parseMemoryInput({ title: "  Note  ", body: "  A private note. " })).toEqual({ title: "Note", body: "A private note." });
+    expect(() => parseMemoryInput({ title: "", body: "text" })).toThrow("title");
+    expect(() => parseMemoryInput({ title: "Title", body: "x".repeat(10001) })).toThrow("body");
   });
 });
