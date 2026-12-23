@@ -41,8 +41,9 @@ async function presentGenerated(client: SupabaseClient<any, any, any>, row: Reco
     ...(row.created_at === undefined ? {} : { createdAt: row.created_at }),
   };
 }
-async function currentUser(client: SupabaseClient<any, any, any>) {
-  const { data, error } = await client.auth.getUser();
+async function currentUser(client: SupabaseClient<any, any, any>, accessToken: string | null) {
+  if (!accessToken) return null;
+  const { data, error } = await client.auth.getUser(accessToken);
   return error ? null : data.user;
 }
 async function findGenerated(client: SupabaseClient<any, any, any>, userId: string, id: string) {
@@ -65,7 +66,7 @@ Deno.serve(async (req) => {
 
   try {
     if ((parts[1] === "content" || parts[1] === "soundscapes") && parts[2] === "mine" && req.method === "GET") {
-      const user = await currentUser(client);
+      const user = await currentUser(client, userAccessToken);
       if (!user) return fail("Authentication required", 401);
       const [audioResult, generatedResult] = await Promise.all([
         client.from("audio_contents").select("*").eq("created_by", user.id).eq("is_published", true).order("created_at", { ascending: false }).limit(100),
@@ -102,7 +103,7 @@ Deno.serve(async (req) => {
     }
 
     if (parts[1] === "library") {
-      const user = await currentUser(client);
+      const user = await currentUser(client, userAccessToken);
       if (!user) return fail("Authentication required", 401);
       if (parts.length === 2 && req.method === "GET") {
         const [audioItems, generatedItems] = await Promise.all([
@@ -173,7 +174,7 @@ Deno.serve(async (req) => {
     }
 
     if (parts[1] === "history") {
-      const user = await currentUser(client);
+      const user = await currentUser(client, userAccessToken);
       if (!user) return fail("Authentication required", 401);
       if (parts.length === 2 && req.method === "GET") {
         const { data, error } = await client.from("listening_history").select("content_id, content_type, position_seconds, updated_at").order("updated_at", { ascending: false }).limit(100);
@@ -213,7 +214,7 @@ Deno.serve(async (req) => {
     }
 
     if (parts[1] === "memory") {
-      const user = await currentUser(client);
+      const user = await currentUser(client, userAccessToken);
       if (!user) return fail("Authentication required", 401);
       if (parts.length === 2 && req.method === "GET") {
         const { data, error } = await client.from("memory_entries").select("id, title, note, mood, tags, created_at").order("created_at", { ascending: false }).limit(100);
@@ -238,7 +239,7 @@ Deno.serve(async (req) => {
     }
 
     if (parts[1] === "profile" && parts[2] === "me") {
-      const user = await currentUser(client);
+      const user = await currentUser(client, userAccessToken);
       if (!user) return fail("Authentication required", 401);
       if (req.method === "GET") {
         const { data, error } = await client.from("profiles").select("id, display_name").eq("id", user.id).maybeSingle();
