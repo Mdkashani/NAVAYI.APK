@@ -1,9 +1,9 @@
 # NAVAYI — Product Acceptance Specification
-Version: 1.0-draft
+Version: 1.0
 Date: 2026-12-23
-Status: Owner-approved documentation baseline; implementation not yet approved by this document alone
+Status: Frozen product acceptance baseline for implementation; unresolved commercial/legal/technology decisions remain explicitly gated
 Base branch snapshot: `navayi-expo-mobile` at `99a27268ca242f23f5871a172fad4a33123952eb`
-Prepared on: `chatgpt/navayi-product-acceptance-spec`
+Prepared on: `chatgpt/navayi-product-acceptance-spec`\nBaseline frozen: 2026-12-23 following owner instruction to finalize the product acceptance baseline.
 
 > This document consolidates the owner's product intent and existing repository decisions into testable acceptance criteria. It is a product contract, not evidence that any listed feature is implemented. Where repository code conflicts with this specification, the current code must not silently redefine the product. Record the conflict and resolve it through an explicit decision or a reviewed implementation plan.
 
