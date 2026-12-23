@@ -18,7 +18,7 @@ CREATE INDEX `listening_history_user_updated_at_idx` ON `listening_history` (`us
 CREATE TABLE `user_memories` (
   `id` varchar(36) NOT NULL,
   `userId` int NOT NULL,
-  `title` varchar(180) NOT NULL,
+  `title` varchar(120) NOT NULL,
   `body` text NOT NULL,
   `createdAt` timestamp NOT NULL DEFAULT (now()),
   CONSTRAINT `user_memories_id` PRIMARY KEY(`id`),
