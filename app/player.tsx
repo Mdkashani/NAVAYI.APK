@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { COLORS } from "@/constants/navayi";
-import { toggleSaved } from "@/constants/navayi-state";
-import { setPlaying, setPlayerRepeat, setPlayerVolume, skipToNext, skipToPrevious, usePlayerState } from "@/lib/player-store";
+
+import { seekPlayer, setPlaying, setPlayerRepeat, setPlayerVolume, skipToNext, skipToPrevious, usePlayerState } from "@/lib/player-store";
 import { getAppBackendServices } from "@/lib/backend/runtime";
 import type { RepeatMode } from "@/lib/audio-engine-core";
 import { AmbientBackdrop, BackHeader, IconButton, LivingLight, NavayiScreen, Pill, PrimaryButton, ProgressBar, styles } from "@/components/navayi/ui";
@@ -17,7 +18,11 @@ export default function PlayerScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ title?: string }>();
   const player = usePlayerState();
-  const [saved, setSaved] = useState(false);
+  const queryClient = useQueryClient();
+  const [progressWidth, setProgressWidth] = useState(0);
+  const libraryQuery = useQuery({ queryKey: ["navayi", "library"], queryFn: async () => (await getAppBackendServices()).library.list() });
+  const savedEntry = (libraryQuery.data ?? []).find((item) => String(item.contentId ?? "") === player.current?.id);
+  const saved = Boolean(savedEntry);
   const lastHistoryCheckpoint = useRef(0);
   const title = player.current?.title ?? (typeof params.title === "string" ? params.title : "No audio selected");
   const subtitle = player.current?.subtitle || "NAVAYI Audio";
@@ -46,7 +51,14 @@ export default function PlayerScreen() {
         <View style={playerStyles.artwork}><LivingLight accent="lavender" progress={progress} /><View style={playerStyles.starOne} /><View style={playerStyles.starTwo} /><View style={playerStyles.cloudLine} /></View>
         <Text style={playerStyles.title}>{title}</Text>
         <Text style={playerStyles.subtitle}>{subtitle}</Text>
-        <View style={{ marginTop: 18 }}><ProgressBar progress={progress} color={COLORS.lavender} height={5} /></View>
+        <View style={{ marginTop: 12 }} onLayout={(event) => setProgressWidth(event.nativeEvent.layout.width)}>
+          <Pressable accessibilityRole="adjustable" accessibilityLabel="Seek audio position" disabled={!hasTrack || player.duration <= 0 || progressWidth <= 0} onPress={(event) => {
+            const position = Math.max(0, Math.min(1, event.nativeEvent.locationX / progressWidth));
+            void seekPlayer(position * player.duration);
+          }} style={{ paddingVertical: 8 }}>
+            <ProgressBar progress={progress} color={COLORS.lavender} height={5} />
+          </Pressable>
+        </View>
         <View style={styles.between}><Text style={styles.tiny}>{formatTime(player.currentTime)}</Text><Text style={styles.tiny}>{player.duration > 0 ? formatTime(player.duration) : "--:--"}</Text></View>
       </AmbientBackdrop>
       {!hasTrack && <View style={playerStyles.notice}><Ionicons name="information-circle-outline" size={19} color={COLORS.gold} /><Text style={playerStyles.noticeText}>No playable audio source is attached to this item yet. Playback controls will become available when a real audio asset is loaded from your Library or backend.</Text></View>}
@@ -56,7 +68,19 @@ export default function PlayerScreen() {
         <IconButton icon="play-skip-back" label="Previous" disabled={!hasTrack || player.queueCount < 2} onPress={skipToPrevious} />
         <Pressable disabled={!hasTrack} onPress={() => setPlaying(!player.playing)} style={({ pressed }) => [playerStyles.playButton, (!hasTrack || pressed) && { opacity: 0.5 }]}><Ionicons name={player.playing ? "pause" : "play"} size={28} color={COLORS.ink} /></Pressable>
         <IconButton icon="play-skip-forward" label="Next" disabled={!hasTrack || player.queueCount < 2} onPress={skipToNext} />
-        <IconButton icon={saved ? "heart" : "heart-outline"} tint={saved ? COLORS.warm : COLORS.text} label="Save" disabled={!hasTrack} onPress={() => { if (player.current) toggleSaved(player.current.title); setSaved((value) => !value); }} />
+        <IconButton icon={saved ? "heart" : "heart-outline"} tint={saved ? COLORS.warm : COLORS.text} label={saved ? "Remove from Library" : "Save to Library"} disabled={!hasTrack || libraryQuery.isLoading} onPress={() => {
+          void (async () => {
+            if (!player.current) return;
+            try {
+              const services = await getAppBackendServices();
+              if (savedEntry) await services.library.remove(String(savedEntry.id));
+              else await services.library.add(player.current.id);
+              await queryClient.invalidateQueries({ queryKey: ["navayi", "library"] });
+            } catch {
+              // The Library screen reports backend errors with actionable detail.
+            }
+          })();
+        }} />
       </View>
       <View style={playerStyles.controlPanel}>
         <View style={styles.between}><View style={styles.row}><Ionicons name="volume-medium-outline" size={18} color={COLORS.muted} /><Text style={playerStyles.panelLabel}>Volume</Text></View><Text style={styles.tiny}>{Math.round(player.volume * 100)}%</Text></View>
