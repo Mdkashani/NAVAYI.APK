@@ -39,16 +39,16 @@ Regional routes:
 ## Global Supabase
 
 1. Apply `supabase/migrations/20261222190000_audio_library.sql` and `supabase/migrations/20261223120000_library_history_memories.sql` to the intended Supabase project.
-2. Deploy `supabase/functions/navayi-api`:
-   `supabase functions deploy navayi-api`
+2. Deploy `supabase/functions/navayi-content-api`:
+   `supabase functions deploy navayi-content-api`
 3. Ensure the private buckets `navayi-audio` and `navayi-artwork` exist. The migration creates them if absent.
 4. Upload approved media and insert published metadata rows into `audio_contents`. No demo rows are inserted.
 5. The Edge Function uses the caller's JWT and anon key; row-level security owns access checks. No service-role key is placed in the mobile app.
 
-The Expo adapter now calls `/functions/v1/navayi-api/api/...` for the shared domain paths.
+The Expo adapter now calls `/functions/v1/navayi-content-api/api/...` for domain paths. The existing production `navayi-api` function (version 13) is reserved for AI/TTS/ambient/STT/VIP/payment actions and must not be overwritten by this domain API. The new function uses a separate `audio_library_items` table so it does not collide with the generated-content `library_items` table used by the existing function.
 
 ## Deployment and acceptance boundary
 
-The code and migrations are committed, but no production database migration, Supabase function deployment, Forge storage configuration, or live API request has been performed from this environment because deployment credentials and target project access were not supplied here. Do not mark backend connectivity complete until each target is deployed and verified with authenticated and unauthenticated requests.
+The code and migrations are committed. The connected NAVAYI Supabase project was found paused and a restore was requested; the database remained `COMING_UP` during this review, so no production migration, new Edge Function deployment, or live API request has been performed yet. Do not deploy the domain function over the existing `navayi-api` function. Do not mark backend connectivity complete until each target is deployed and verified with authenticated and unauthenticated requests.
 
 A published content row with a valid private storage object is required before the app can play real media. Empty results are expected until content is deliberately uploaded and published.
