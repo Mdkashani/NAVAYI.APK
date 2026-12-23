@@ -49,7 +49,7 @@ No numerical performance result is asserted until it is measured on the target d
 
 - This branch does not contain a production GLB house asset; the spike builds the scene from low-poly primitives.
 - Gyroscope and touch control are wired, but sensor drift, device orientation, calibration UX and real-device responsiveness still require Galaxy A16 testing.
-- Live Light's mapping engine is implemented separately, but the audio-analysis source is not connected. Do not request microphone permission to analyze playback.
+- Living Light's mapping engine and playback-time timeline consumer are wired into the stained-glass meshes, window point lights and pool emissive response. The content-side analysis generator/ingestion job is not implemented yet; items without a timeline remain in their calm base-glass state. Do not request microphone permission to analyze playback.
 - The current Expo Audio playlist exposes playback status/progress, not the PCM analysis stream required by Living Light. The Expo sample-listener API is tied to AudioPlayer and Android recording permission; it is not acceptable as a shortcut for playback analysis. Use a precomputed content-analysis timeline or approve a separate audio graph before connecting it.
 - Camera movement is actual Three.js camera movement, not an opacity overlay.
 
