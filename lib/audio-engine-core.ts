@@ -23,6 +23,7 @@ export class AudioEngineController {
   private listeners = new Set<() => void>();
   private snapshot: EngineSnapshot = EMPTY;
   private audioModeReady = false;
+  private audioModePromise: Promise<void> | null = null;
   private generation = 0;
   constructor(private readonly createPlaylist: PlaylistFactory, private readonly configureAudioMode: AudioModeSetter) {}
   getSnapshot = (): EngineSnapshot => this.snapshot;
@@ -51,7 +52,18 @@ export class AudioEngineController {
       }),
     ];
   }
-  private async ensureAudioMode() { if (!this.audioModeReady) { await this.configureAudioMode(); this.audioModeReady = true; } }
+  private ensureAudioMode(): Promise<void> {
+    if (this.audioModeReady) return Promise.resolve();
+    if (!this.audioModePromise) {
+      this.audioModePromise = this.configureAudioMode().then(() => {
+        this.audioModeReady = true;
+      }).catch((error: unknown) => {
+        this.audioModePromise = null;
+        throw error;
+      });
+    }
+    return this.audioModePromise;
+  }
   private activateLockScreenFor(track?: AudioTrack) {
     if (!this.playlist || !track) return;
     this.playlist.setActiveForLockScreen(true, { title: track.title, artist: track.artist, albumTitle: track.albumTitle, artworkUrl: track.artworkUrl });
@@ -71,6 +83,7 @@ export class AudioEngineController {
     const generation = ++this.generation;
     try {
       await this.ensureAudioMode();
+      if (generation !== this.generation) return;
       const playlist = this.ensurePlaylist();
       this.removePlaylistListeners();
       playlist.pause(); playlist.clear();
