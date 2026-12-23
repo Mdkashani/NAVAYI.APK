@@ -108,6 +108,10 @@ export class CameraController {
       sensorPitch: clamp(this.snapshot.sensorPitch + pitchDelta, -1.2, 1.2),
     };
   }
+  setSensorAvailable(available: boolean): void {
+    this.snapshot = { ...this.snapshot, sensorAvailable: available };
+    if (!available) this.snapshot = { ...this.snapshot, sensorYaw: 0, sensorPitch: 0 };
+  }
   recenter(): void {
     this.baseline = { yaw: 0, pitch: 0, roll: 0 };
     this.snapshot = { ...this.snapshot, sensorYaw: 0, sensorPitch: 0 };
