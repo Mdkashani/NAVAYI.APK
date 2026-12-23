@@ -9,11 +9,13 @@ export interface ProfileService {
 }
 export interface ContentService {
   list(input?: Record<string, unknown>): Promise<EntityRecord[]>;
+  listMine(): Promise<EntityRecord[]>;
   get(id: EntityId): Promise<EntityRecord | null>;
 }
 export interface LibraryService {
   list(): Promise<EntityRecord[]>;
   add(contentId: EntityId): Promise<EntityRecord>;
+  setFavorite(itemId: EntityId, isFavorite: boolean): Promise<EntityRecord>;
   remove(itemId: EntityId): Promise<void>;
 }
 export interface VoiceService {
@@ -39,6 +41,10 @@ export interface ConversationService {
   create(input: Record<string, unknown>): Promise<EntityRecord>;
   get(id: EntityId): Promise<EntityRecord | null>;
 }
+export interface HistoryService {
+  list(): Promise<EntityRecord[]>;
+  record(contentId: EntityId, positionSeconds?: number): Promise<void>;
+}
 export interface MemoryService {
   list(): Promise<EntityRecord[]>;
   create(input: Record<string, unknown>): Promise<EntityRecord>;
@@ -53,6 +59,7 @@ export interface BackendServices {
   profile: ProfileService;
   content: ContentService;
   library: LibraryService;
+  history: HistoryService;
   voice: VoiceService;
   avatar: AvatarService;
   character: CharacterService;
@@ -80,11 +87,16 @@ export function createBackendServices(client: BackendClient, auth: AuthRepositor
       getCurrent: () => request<BackendUser | null>("/api/profile/me"),
       update: (input) => request<BackendUser>("/api/profile/me", { method: "PATCH", body: JSON.stringify(input) }),
     },
-    content: { list: (input) => list("/api/content", input), get: (id) => get("/api/content", id) },
+    content: { list: (input) => list("/api/content", input), listMine: () => request<EntityRecord[]>("/api/content/mine"), get: (id) => get("/api/content", id) },
     library: {
       list: () => list("/api/library"),
       add: (contentId) => create("/api/library", { contentId }),
+      setFavorite: (id, isFavorite) => request<EntityRecord>(`/api/library/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ isFavorite }) }),
       remove: (id) => remove("/api/library", id),
+    },
+    history: {
+      list: () => request<EntityRecord[]>("/api/history"),
+      record: async (contentId, positionSeconds = 0) => { await create("/api/history", { contentId, positionSeconds }); },
     },
     voice: {
       list: () => list("/api/voice"),
