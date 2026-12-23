@@ -4,7 +4,8 @@ import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { COLORS } from "@/constants/navayi";
-import { CourtyardHouse } from "@/components/navayi/courtyard-house";
+import ThreeHouseScene from "@/components/navayi/three-house-scene";
+import type { HouseFeature } from "@/lib/scene/house-scene";
 import { MoonLogo } from "@/components/navayi/moon-logo";
 import { AudioRow, BrandMark, IconButton, LivingLight, NavayiScreen, Pill, SectionHeader, styles } from "@/components/navayi/ui";
 import { getAppBackendServices } from "@/lib/backend/runtime";
@@ -27,6 +28,20 @@ export default function HomeScreen() {
   const now = new Date();
   const dateLabel = now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   const progress = player.duration > 0 ? Math.max(0, Math.min(1, player.currentTime / player.duration)) : 0;
+  const handleHouseFeature = (feature: HouseFeature) => {
+    const routes: Record<HouseFeature, string> = {
+      "living-light": "/lighting",
+      soundscapes: "/explore",
+      "live-conversation": "/voice",
+      sleep: "/sleep",
+      "living-memory": "/memory",
+      "memories-album": "/memory",
+      vip: "/vip",
+      library: "/library",
+      create: "/create",
+    };
+    router.push(routes[feature] as never);
+  };
 
   const play = async (record: NonNullable<typeof contentQuery.data>[number]) => {
     const track = toPlayableTrack(record);
@@ -53,7 +68,7 @@ export default function HomeScreen() {
       <Text style={[styles.body, { marginTop: 9, maxWidth: 300 }]}>Walk through the courtyard. Every object opens a quiet moment.</Text>
 
       <View style={{ marginTop: 8, marginBottom: 6 }}><MoonLogo /></View>
-      <View style={{ marginTop: 20 }}><CourtyardHouse /></View>
+      <View style={{ marginTop: 20 }}><ThreeHouseScene onFeaturePress={handleHouseFeature} height={340} /></View>
 
       <SectionHeader title="Now playing" action="Open player" onAction={() => router.push("/player")} />
       {player.current ? (
