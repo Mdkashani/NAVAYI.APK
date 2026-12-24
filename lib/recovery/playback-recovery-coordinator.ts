@@ -25,6 +25,7 @@ export type PlaybackRecoveryCoordinatorDependencies<TRecord> = {
   waitUntilReady(): Promise<boolean>;
   seekTo(seconds: number): Promise<void>;
   play(): Promise<void>;
+  clearQueue?(): void;
   now?: () => number;
   storageKey?: string;
 };
@@ -46,9 +47,19 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
 
   async function save(input: Omit<PlaybackRecoveryInput, "savedAt">): Promise<void> {
     const user = await dependencies.getCurrentUser();
-    if (!user || ownerBindingInvalidated ||
-      (ownerBindingInitialized && activeOwnerId !== user.id)) {
+    if (!user) {
+      activeOwnerId = null;
+      ownerBindingInitialized = true;
       ownerBindingInvalidated = true;
+      dependencies.clearQueue?.();
+      await clear();
+      return;
+    }
+    if (ownerBindingInvalidated || (ownerBindingInitialized && activeOwnerId !== user.id)) {
+      activeOwnerId = user.id;
+      ownerBindingInitialized = true;
+      ownerBindingInvalidated = false;
+      dependencies.clearQueue?.();
       await clear();
       return;
     }
@@ -66,6 +77,7 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
       activeOwnerId = null;
       ownerBindingInitialized = true;
       ownerBindingInvalidated = true;
+      dependencies.clearQueue?.();
       await clear();
       return null;
     }
@@ -101,6 +113,7 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
     const user = await dependencies.getCurrentUser();
     if (!user || user.id !== prepared.ownerId) {
       ownerBindingInvalidated = true;
+      dependencies.clearQueue?.();
       await clear();
       return false;
     }
