@@ -52,9 +52,9 @@ describe("weekly memory albums", () => {
     const albums = groupSavedItemsIntoWeeklyAlbums(
       [
         item("monday", "2026-12-21T00:30:00.000Z"),
-        item("sunday", "2026-12-27T23:00:00.000Z"),
+        item("sunday", "2026-12-27T18:00:00.000Z"),
         item("unsaved", "2026-12-23T12:00:00.000Z", false),
-        item("next-week-local", "2026-12-28T00:30:00.000Z"),
+        item("next-week-local", "2026-12-27T21:00:00.000Z"),
       ],
       "Asia/Tehran",
     );
