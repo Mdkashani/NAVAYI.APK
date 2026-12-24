@@ -59,7 +59,7 @@ describe("NAVAYI error reporter", () => {
     reporter.record(event({ code: "ERR_C" }));
 
     const recent = reporter.getRecent();
-    expect(recent.map((item) => item.code)).toEqual(["B", "C"]);
+    expect(recent.map((item) => item.code)).toEqual(["ERR_B", "ERR_C"]);
     recent[0].occurrences = 999;
     expect(reporter.getRecent()[0].occurrences).toBe(1);
   });
