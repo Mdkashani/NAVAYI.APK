@@ -56,10 +56,11 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
       return;
     }
     if (ownerBindingInvalidated || (ownerBindingInitialized && activeOwnerId !== user.id)) {
+      const previousOwnerId = activeOwnerId;
       activeOwnerId = user.id;
       ownerBindingInitialized = true;
       ownerBindingInvalidated = false;
-      dependencies.clearQueue?.();
+      if (previousOwnerId !== null && previousOwnerId !== user.id) dependencies.clearQueue?.();
       await clear();
       return;
     }
