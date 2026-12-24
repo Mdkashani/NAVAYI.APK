@@ -40,6 +40,28 @@ describe("AudioEngineController", () => {
     expect(errorReporter.getRecent()).toMatchObject([{ source: "audio", severity: "error", code: "AUDIO_INITIALIZATION_FAILED" }]);
     expect(JSON.stringify(errorReporter.getRecent())).not.toContain("private provider response");
   });
+  it("waits for the native playlist to become ready before restoring position", async () => {
+    await engine.setQueue([track("ready")]);
+    const ready = engine.waitUntilReady(1_000);
+    playlist.emit({ currentIndex: 0, currentTime: 0, duration: 90, didJustFinish: false, isBuffering: false, isLoaded: true, playing: false });
+    await expect(ready).resolves.toBe(true);
+  });
+  it("returns false when the native playlist does not become ready in time", async () => {
+    vi.useFakeTimers();
+    try {
+      await engine.setQueue([track("slow")]);
+      const ready = engine.waitUntilReady(500);
+      await vi.advanceTimersByTimeAsync(500);
+      await expect(ready).resolves.toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("supports restoring a saved queue index", async () => {
+    await engine.setQueue([track("first"), track("second")]);
+    engine.skipTo(1);
+    expect(engine.getSnapshot().currentIndex).toBe(1);
+  });
   it("maps runtime status to playing and real progress", async () => {
     await engine.setQueue([track("a")]); playlist.emit({ currentIndex: 0, currentTime: 12.5, duration: 80, didJustFinish: false, isBuffering: false, isLoaded: true, playing: true });
     expect(engine.getSnapshot()).toMatchObject({ status: "playing", playing: true, currentTime: 12.5, duration: 80 });
