@@ -36,6 +36,7 @@ export function createErrorPersistence(
     if (unsubscribe) return;
     try {
       const serialized = await storage.getItem(key);
+      if (generation !== lifecycleGeneration) return;
       if (serialized) {
         try {
           reporter.restore(JSON.parse(serialized), DEFAULT_RETENTION_MS, now());
