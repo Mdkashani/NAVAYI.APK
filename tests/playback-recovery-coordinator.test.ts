@@ -142,6 +142,7 @@ describe("playback recovery coordinator", () => {
 
   it("resumes only after explicit invocation and applies saved state before play", async () => {
     const storage = memoryStore();
+    await storage.setItem("navayi.playback-recovery.v1", JSON.stringify({ version: 1, ...snapshot }));
     const calls: string[] = [];
     const coordinator = createPlaybackRecoveryCoordinator({
       storage,
