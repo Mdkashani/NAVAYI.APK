@@ -21,7 +21,6 @@ import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-run
 import { IntroExperience } from "@/components/navayi/intro-experience";
 import { GlobalMiniPlayer } from "@/components/navayi/global-mini-player";
 import { PlaybackRecoveryManager } from "@/components/navayi/playback-recovery-manager";
-import { PlaybackRecoveryPrompt } from "@/components/navayi/playback-recovery-prompt";
 
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -100,7 +99,6 @@ export default function RootLayout() {
           </Stack>
           {showIntro ? null : <GlobalMiniPlayer />}
           {showIntro ? null : <PlaybackRecoveryManager />}
-          <PlaybackRecoveryPrompt visible={!showIntro} />
           {showIntro ? <IntroExperience onFinish={handleIntroFinish} /> : null}
           <StatusBar style="light" />
         </QueryClientProvider>
