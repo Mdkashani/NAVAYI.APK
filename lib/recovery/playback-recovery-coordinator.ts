@@ -10,6 +10,7 @@ import type { AudioTrack, RepeatMode } from "../audio-engine-core";
 export type PreparedPlaybackRecovery = {
   snapshot: PlaybackRecoverySnapshot;
   tracks: AudioTrack[];
+  ownerId: string;
 };
 
 export type PlaybackRecoveryCoordinatorDependencies<TRecord> = {
@@ -35,6 +36,7 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
 ) {
   const now = dependencies.now ?? Date.now;
   const key = dependencies.storageKey ?? DEFAULT_KEY;
+  let activeOwnerId: string | null = null;
 
   async function clear(): Promise<void> {
     await dependencies.storage.removeItem(key);
@@ -42,10 +44,12 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
 
   async function save(input: Omit<PlaybackRecoveryInput, "savedAt">): Promise<void> {
     const user = await dependencies.getCurrentUser();
-    if (!user) {
+    if (!user || (activeOwnerId !== null && user.id !== activeOwnerId)) {
+      activeOwnerId = user?.id ?? null;
       await clear();
       return;
     }
+    activeOwnerId = user.id;
     const snapshot: PlaybackRecoveryInput = { ...input, savedAt: now() };
     await dependencies.storage.setItem(key, serializePlaybackRecovery(snapshot));
   }
@@ -53,9 +57,11 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
   async function prepare(): Promise<PreparedPlaybackRecovery | null> {
     const user = await dependencies.getCurrentUser();
     if (!user) {
+      activeOwnerId = null;
       await clear();
       return null;
     }
+    activeOwnerId = user.id;
     const serialized = await dependencies.storage.getItem(key);
     if (!serialized) return null;
     const snapshot = parsePlaybackRecovery(serialized, now());
@@ -73,12 +79,17 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
       await clear();
       return null;
     }
-    return { snapshot, tracks: tracks as AudioTrack[] };
+    return { snapshot, tracks: tracks as AudioTrack[], ownerId: user.id };
   }
 
   async function resume(prepared: PreparedPlaybackRecovery): Promise<boolean> {
     if (!prepared || prepared.tracks.length !== prepared.snapshot.trackIds.length ||
       prepared.tracks.some((track, index) => track.id !== prepared.snapshot.trackIds[index])) {
+      return false;
+    }
+    const user = await dependencies.getCurrentUser();
+    if (!user || user.id !== prepared.ownerId) {
+      await clear();
       return false;
     }
     await dependencies.setQueue(prepared.tracks, false);
