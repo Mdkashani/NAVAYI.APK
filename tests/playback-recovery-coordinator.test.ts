@@ -119,6 +119,22 @@ describe("playback recovery coordinator", () => {
     expect(calls).toEqual(["queue:false", "volume:0.65", "repeat:queue", "index:1", "ready", "seek:42", "play"]);
   });
 
+  it("refuses a resume after the signed-in account changes", async () => {
+    const play = vi.fn();
+    const coordinator = createPlaybackRecoveryCoordinator({
+      storage: memoryStore(),
+      getCurrentUser: async () => ({ id: "different-user" }),
+      getContent: async (id: string) => ({ id }),
+      toTrack: (record: { id: string }) => track(record.id),
+      setQueue: vi.fn(), setVolume: vi.fn(), setRepeat: vi.fn(), skipTo: vi.fn(),
+      waitUntilReady: vi.fn(async () => true), seekTo: vi.fn(), play,
+      now: () => 10_500,
+    });
+    const prepared = { ownerId: "user-a", snapshot: { version: 1 as const, ...snapshot }, tracks: [track("track-a"), track("track-b")] };
+    await expect(coordinator.resume(prepared)).resolves.toBe(false);
+    expect(play).not.toHaveBeenCalled();
+  });
+
   it("does not play if the audio runtime is not ready", async () => {
     const play = vi.fn();
     const coordinator = createPlaybackRecoveryCoordinator({
@@ -130,7 +146,7 @@ describe("playback recovery coordinator", () => {
       waitUntilReady: async () => false, seekTo: vi.fn(), play,
       now: () => 10_500,
     });
-    const prepared = { snapshot: { version: 1 as const, ...snapshot }, tracks: [track("track-a"), track("track-b")] };
+    const prepared = { ownerId: "user-a", snapshot: { version: 1 as const, ...snapshot }, tracks: [track("track-a"), track("track-b")] };
     await expect(coordinator.resume(prepared)).resolves.toBe(false);
     expect(play).not.toHaveBeenCalled();
   });
