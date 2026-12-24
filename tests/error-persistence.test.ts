@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createErrorReporter } from "../lib/observability/error-reporter";
 import { createErrorPersistence } from "../lib/observability/error-persistence";
 
