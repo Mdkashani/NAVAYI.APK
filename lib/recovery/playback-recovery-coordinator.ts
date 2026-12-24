@@ -8,6 +8,7 @@ import type { RecoveryKeyValueStore } from "./playback-recovery-storage";
 import type { AudioTrack, RepeatMode } from "../audio-engine-core";
 
 export type PreparedPlaybackRecovery = {
+  ownerId: string;
   snapshot: PlaybackRecoverySnapshot;
   tracks: AudioTrack[];
   ownerId: string;
@@ -83,7 +84,13 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
   }
 
   async function resume(prepared: PreparedPlaybackRecovery): Promise<boolean> {
-    if (!prepared || prepared.tracks.length !== prepared.snapshot.trackIds.length ||
+    if (!prepared) return false;
+    const currentUser = await dependencies.getCurrentUser();
+    if (!currentUser || currentUser.id !== prepared.ownerId) {
+      await clear();
+      return false;
+    }
+    if (prepared.tracks.length !== prepared.snapshot.trackIds.length ||
       prepared.tracks.some((track, index) => track.id !== prepared.snapshot.trackIds[index])) {
       return false;
     }
