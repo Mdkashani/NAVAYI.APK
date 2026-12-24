@@ -62,6 +62,12 @@ describe("AudioEngineController", () => {
     await expect(ready).resolves.toBe(true);
     expect(performanceMonitor.getSummary("audio")).toMatchObject({ samples: 1, failures: 0 });
   });
+  it("treats a loaded but buffering stream as seek-ready", async () => {
+    await engine.setQueue([track("buffering")]);
+    const ready = engine.waitUntilReady(1_000);
+    playlist.emit({ currentIndex: 0, currentTime: 0, duration: 90, didJustFinish: false, isBuffering: true, isLoaded: true, playing: false });
+    await expect(ready).resolves.toBe(true);
+  });
   it("returns false when the native playlist does not become ready in time", async () => {
     vi.useFakeTimers();
     try {
