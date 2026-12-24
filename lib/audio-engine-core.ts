@@ -130,7 +130,8 @@ export class AudioEngineController {
   waitUntilReady(timeoutMs = 10_000): Promise<boolean> {
     const startedAt = Date.now();
     const isReady = () => this.snapshot.currentIndex >= 0 &&
-      (this.snapshot.status === "paused" || this.snapshot.status === "playing" || this.snapshot.status === "ended");
+      (this.snapshot.status === "paused" || this.snapshot.status === "playing" ||
+        this.snapshot.status === "buffering" || this.snapshot.status === "ended");
     const finishMetric = (ready: boolean) => {
       performanceMonitor.record({ category: "audio", outcome: ready ? "success" : "failure", durationMs: Date.now() - startedAt });
       return ready;
