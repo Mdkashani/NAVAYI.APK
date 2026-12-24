@@ -141,17 +141,17 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label ?? String(icon)}
       accessibilityState={{ disabled }}
-      hitSlop={hitSlopForTarget(size, size)}
       disabled={disabled}
       onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
-        localStyles.iconButton,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: filled ? COLORS.primary : COLORS.surfaceMuted },
+        { width: size + 2 * hitSlopForTarget(size, size), height: size + 2 * hitSlopForTarget(size, size), alignItems: "center", justifyContent: "center" },
         pressed && !disabled && { opacity: 0.72, transform: [{ scale: 0.96 }] },
         disabled && { opacity: 0.42 },
       ]}
     >
-      <Ionicons name={icon} size={20} color={filled ? COLORS.ink : tint} />
+      <View style={[localStyles.iconButton, { width: size, height: size, borderRadius: size / 2, backgroundColor: filled ? COLORS.primary : COLORS.surfaceMuted }]}>
+        <Ionicons name={icon} size={20} color={filled ? COLORS.ink : tint} />
+      </View>
     </Pressable>
   );
 }
