@@ -121,8 +121,6 @@ export class AudioEngineController {
   toggle(): Promise<void> { return this.snapshot.playing ? Promise.resolve(this.pause()) : this.play(); }
   next(): void { this.playlist?.next(); }
   previous(): void { this.playlist?.previous(); }
-  next(): void { this.playlist?.next(); }
-  previous(): void { this.playlist?.previous(); }
   skipTo(index: number): void {
     if (!this.playlist || !Number.isInteger(index) || index < 0 || index >= this.snapshot.queue.length) return;
     this.playlist.skipTo(index);
