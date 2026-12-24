@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AudioEngineController, type AudioSource, type PlaylistPort, type PlaylistStatus } from "../lib/audio-engine-core";
 import { errorReporter } from "../lib/observability/error-reporter";
 import { performanceMonitor } from "../lib/observability/performance-monitor";
-import { performanceMonitor } from "../lib/observability/performance-monitor";
 class FakePlaylist implements PlaylistPort {
   currentIndex = -1; currentTime = 0; duration = 0; playing = false; volume = 1; loop: "none" | "single" | "all" = "none";
   sources: AudioSource[] = []; destroyed = false; lockScreenActive = false;
