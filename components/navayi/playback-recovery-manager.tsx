@@ -86,6 +86,8 @@ export function PlaybackRecoveryManager() {
       preparedRef.current = null;
       setPrepared(null);
       setMessage(null);
+    } catch {
+      setMessage("پاک‌کردن وضعیت بازیابی ممکن نشد. دوباره تلاش کنید.");
     } finally {
       setBusy(false);
     }
@@ -111,7 +113,7 @@ export function PlaybackRecoveryManager() {
   }, [coordinator]);
 
   return (
-    <Modal visible={Boolean(prepared)} transparent animationType="fade" onRequestClose={() => void dismiss()}>
+    <Modal visible={Boolean(prepared) || Boolean(message)} transparent animationType="fade" onRequestClose={() => void dismiss()}>
       <View style={styles.overlay}>
         <View style={styles.dialog} accessibilityRole="alert">
           <Text style={styles.eyebrow}>NAVAYI · PLAYBACK RECOVERY</Text>
@@ -120,9 +122,11 @@ export function PlaybackRecoveryManager() {
             پخش قبلی شما به‌طور غیرمنتظره متوقف شده است. می‌توانید از همان موقعیت ادامه دهید.
           </Text>
           {message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null}
-          <Pressable accessibilityRole="button" accessibilityLabel="ادامه پخش قبلی" disabled={busy} onPress={() => void resume()} style={[styles.primary, busy && styles.disabled]}>
-            <Text style={styles.primaryText}>{busy ? "در حال آماده‌سازی…" : "ادامه پخش"}</Text>
-          </Pressable>
+          {prepared ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="ادامه پخش قبلی" disabled={busy} onPress={() => void resume()} style={[styles.primary, busy && styles.disabled]}>
+              <Text style={styles.primaryText}>{busy ? "در حال آماده‌سازی…" : "ادامه پخش"}</Text>
+            </Pressable>
+          ) : null}
           <Pressable accessibilityRole="button" accessibilityLabel="رد بازیابی پخش" disabled={busy} onPress={() => void dismiss()} style={styles.secondary}>
             <Text style={styles.secondaryText}>فعلاً نه</Text>
           </Pressable>
