@@ -14,10 +14,10 @@ describe("built-in narrator contract", () => {
       "young_man",
       "young_woman",
     ]);
-    expect(BUILT_IN_NARRATORS[0].description).toMatch(/maternal|mother/i);
-    expect(BUILT_IN_NARRATORS[1].description).toMatch(/paternal|father/i);
-    expect(BUILT_IN_NARRATORS[2].description).toMatch(/husky|raspy/i);
-    expect(BUILT_IN_NARRATORS[3].description).toMatch(/clear|warm/i);
+    expect(BUILT_IN_NARRATORS[0].description).toMatch(/مادرانه/);
+    expect(BUILT_IN_NARRATORS[1].description).toMatch(/پدرانه/);
+    expect(BUILT_IN_NARRATORS[2].description).toMatch(/خش‌دار|دو‌رگه/);
+    expect(BUILT_IN_NARRATORS[3].description).toMatch(/شفاف|گرم/);
   });
 });
 
