@@ -17,7 +17,12 @@ export function createErrorPersistence(storage: ErrorPersistenceStore, reporter:
       const serialized = await storage.getItem(key);
       if (serialized) {
         try {
-          reporter.restore(JSON.parse(serialized), DEFAULT_RETENTION_MS, now());
+          const stored: unknown = JSON.parse(serialized);
+          reporter.restore(
+            Array.isArray(stored) ? [...stored, ...reporter.getRecent()] : reporter.getRecent(),
+            DEFAULT_RETENTION_MS,
+            now(),
+          );
           if (reporter.getRecent().length) scheduleWrite();
           else await storage.removeItem(key);
         } catch {
@@ -28,6 +33,7 @@ export function createErrorPersistence(storage: ErrorPersistenceStore, reporter:
       // Keep in-memory diagnostics available when local storage is unavailable.
     }
     unsubscribe = reporter.subscribe(scheduleWrite);
+    if (reporter.getRecent().length) scheduleWrite();
   }
   async function flush(): Promise<void> { await pendingWrite; }
   async function stop(): Promise<void> { unsubscribe?.(); unsubscribe = null; await flush(); }
