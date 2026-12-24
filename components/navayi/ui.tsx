@@ -18,6 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { COLORS, type Accent, type AudioItem, type Mood } from "@/constants/navayi";
 import { accentColor } from "./tokens";
+import { hitSlopForTarget } from "@/lib/accessibility/metrics";
 
 export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.ink },
@@ -140,6 +141,7 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label ?? String(icon)}
       accessibilityState={{ disabled }}
+      hitSlop={hitSlopForTarget(size, size)}
       disabled={disabled}
       onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
@@ -175,7 +177,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
     <View style={[styles.between, { marginTop: 26, marginBottom: 14 }]}> 
       <Text style={styles.sectionTitle}>{title}</Text>
       {action && (
-        <Pressable onPress={onAction} style={({ pressed }) => pressed && { opacity: 0.6 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={action} hitSlop={4} onPress={onAction} style={({ pressed }) => [ { minHeight: 48, minWidth: 48, alignItems: "center", justifyContent: "center" }, pressed && { opacity: 0.6 }]}>
           <Text style={localStyles.link}>{action}</Text>
         </Pressable>
       )}
