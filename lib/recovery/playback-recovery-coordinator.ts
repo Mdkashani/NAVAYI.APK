@@ -38,6 +38,8 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
   const now = dependencies.now ?? Date.now;
   const key = dependencies.storageKey ?? DEFAULT_KEY;
   let activeOwnerId: string | null = null;
+  let ownerBindingInitialized = false;
+  let ownerBindingInvalidated = false;
 
   async function clear(): Promise<void> {
     await dependencies.storage.removeItem(key);
@@ -45,12 +47,16 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
 
   async function save(input: Omit<PlaybackRecoveryInput, "savedAt">): Promise<void> {
     const user = await dependencies.getCurrentUser();
-    if (!user || (activeOwnerId !== null && user.id !== activeOwnerId)) {
-      activeOwnerId = user?.id ?? null;
+    if (!user || ownerBindingInvalidated ||
+      (ownerBindingInitialized && activeOwnerId !== user.id)) {
+      ownerBindingInvalidated = true;
       await clear();
       return;
     }
-    activeOwnerId = user.id;
+    if (!ownerBindingInitialized) {
+      activeOwnerId = user.id;
+      ownerBindingInitialized = true;
+    }
     const snapshot: PlaybackRecoveryInput = { ...input, savedAt: now() };
     await dependencies.storage.setItem(key, serializePlaybackRecovery(snapshot));
   }
@@ -59,10 +65,14 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
     const user = await dependencies.getCurrentUser();
     if (!user) {
       activeOwnerId = null;
+      ownerBindingInitialized = true;
+      ownerBindingInvalidated = true;
       await clear();
       return null;
     }
     activeOwnerId = user.id;
+    ownerBindingInitialized = true;
+    ownerBindingInvalidated = false;
     const serialized = await dependencies.storage.getItem(key);
     if (!serialized) return null;
     const snapshot = parsePlaybackRecovery(serialized, now());
@@ -96,6 +106,7 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
     }
     const user = await dependencies.getCurrentUser();
     if (!user || user.id !== prepared.ownerId) {
+      ownerBindingInvalidated = true;
       await clear();
       return false;
     }
