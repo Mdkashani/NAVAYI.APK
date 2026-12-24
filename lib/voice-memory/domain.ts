@@ -44,7 +44,7 @@ export type SavedMemoryItem = {
   title: string;
   savedAt: string;
   isSaved: boolean;
-  contentType: "story" | "conversation" | "memory";
+  contentType: "story" | "conversation" | "memory" | "audio";
 };
 
 export type WeeklyMemoryAlbum = {
