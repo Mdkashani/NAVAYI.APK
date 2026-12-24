@@ -103,4 +103,4 @@ const styles = StyleSheet.create({
   secondary: { minHeight: 48, borderRadius: 16, marginTop: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: COLORS.border },
   secondaryText: { color: COLORS.text, fontSize: 13, fontWeight: "700" },
   disabled: { opacity: 0.55 },
-}
+});
