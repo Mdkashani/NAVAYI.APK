@@ -45,6 +45,26 @@ describe("playback recovery coordinator", () => {
     expect(storage.values.size).toBe(1);
   });
 
+  it("clears the active audio queue when the authenticated session expires", async () => {
+    const storage = memoryStore();
+    let user: { id: string } | null = { id: "user-a" };
+    const clearQueue = vi.fn();
+    const coordinator = createPlaybackRecoveryCoordinator({
+      storage,
+      getCurrentUser: async () => user,
+      getContent: vi.fn(),
+      toTrack: () => null,
+      setQueue: vi.fn(), setVolume: vi.fn(), setRepeat: vi.fn(), skipTo: vi.fn(),
+      waitUntilReady: vi.fn(), seekTo: vi.fn(), play: vi.fn(), clearQueue,
+      now: () => 10_500,
+    });
+    await coordinator.prepare();
+    user = null;
+    await coordinator.save({ trackIds: ["private-track"], currentIndex: 0, positionSeconds: 15, volume: 0.8, repeat: "off" });
+    expect(clearQueue).toHaveBeenCalledTimes(1);
+    expect(storage.values.size).toBe(0);
+  });
+
   it("does not offer recovery when the user is signed out", async () => {
     const storage = memoryStore();
     const coordinator = createPlaybackRecoveryCoordinator({
