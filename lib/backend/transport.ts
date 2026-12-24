@@ -1,4 +1,5 @@
 import type { BackendErrorCode } from "./types";
+import { errorReporter } from "../observability/error-reporter";
 
 export class BackendError extends Error {
   readonly code: BackendErrorCode;
@@ -88,6 +89,11 @@ export function createRequestExecutor(options: RequestExecutorOptions = {}) {
             cause: error,
           });
         }
+        errorReporter.record({
+          source: "backend",
+          severity: lastError.code === "ABORTED" ? "warning" : "error",
+          code: "BACKEND_" + lastError.code,
+        });
       } finally {
         clearTimeout(timeout);
         init.signal?.removeEventListener("abort", externalAbort);
