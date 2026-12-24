@@ -34,6 +34,7 @@ export function createErrorPersistence(
 
   async function start(): Promise<void> {
     if (unsubscribe) return;
+    const generation = ++lifecycleGeneration;
     try {
       const serialized = await storage.getItem(key);
       if (generation !== lifecycleGeneration) return;
@@ -47,6 +48,7 @@ export function createErrorPersistence(
     } catch {
       // Diagnostics must remain available in memory when local storage is unavailable.
     }
+    if (generation !== lifecycleGeneration) return;
     unsubscribe = reporter.subscribe(scheduleWrite);
     if (reporter.getRecent().length) scheduleWrite();
   }
