@@ -85,6 +85,28 @@ describe("playback recovery coordinator", () => {
     expect(storage.values.size).toBe(0);
   });
 
+  it("does not restore a previous account's persisted queue after process restart", async () => {
+    const storage = memoryStore();
+    await storage.setItem("navayi.playback-recovery.v1", JSON.stringify({ version: 1, ...snapshot }));
+
+    const coordinator = createPlaybackRecoveryCoordinator({
+      storage,
+      getCurrentUser: async () => ({ id: "user-b" }),
+      getContent: async (id: string) => ({ id }),
+      toTrack: (record: { id: string }) => track(record.id),
+      setQueue: vi.fn(),
+      setVolume: vi.fn(),
+      setRepeat: vi.fn(),
+      skipTo: vi.fn(),
+      waitUntilReady: vi.fn(async () => true),
+      seekTo: vi.fn(),
+      play: vi.fn(),
+      now: () => 10_500,
+    });
+
+    await expect(coordinator.prepare()).resolves.toBeNull();
+  });
+
   it("resolves all saved stable IDs before offering a resume action", async () => {
     const storage = memoryStore();
     await storage.setItem("navayi.playback-recovery.v1", JSON.stringify({ version: 1, ...snapshot }));
