@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   createErrorReporter,
   type ErrorEventInput,
@@ -54,9 +54,9 @@ describe("NAVAYI error reporter", () => {
 
   it("bounds retained events and returns defensive copies", () => {
     const reporter = createErrorReporter({ now: () => 1_000, maxEvents: 2, dedupeWindowMs: 0 });
-    reporter.record(event({ code: "A" }));
-    reporter.record(event({ code: "B" }));
-    reporter.record(event({ code: "C" }));
+    reporter.record(event({ code: "ERR_A" }));
+    reporter.record(event({ code: "ERR_B" }));
+    reporter.record(event({ code: "ERR_C" }));
 
     const recent = reporter.getRecent();
     expect(recent.map((item) => item.code)).toEqual(["B", "C"]);
