@@ -22,12 +22,13 @@
 - Repeated adjacent errors are deduplicated; retained events are capped; callers receive defensive copies.
 - lib/backend/transport.ts records normalized backend failures without endpoint URLs or response bodies.
 - lib/audio-engine-core.ts records stable codes for initialization and playback failures. Raw error text remains only in the existing UI-facing engine state and is not copied into diagnostics.
-- Tests cover privacy, validation, deduplication, bounded retention, clear behavior and backend/audio integration.
+- `lib/observability/error-persistence.ts` persists only the allowlisted diagnostic schema in AsyncStorage, restores records within a seven-day retention window, and tolerates storage failures.
+- `components/navayi/error-diagnostics-manager.tsx` starts/stops persistence at the application root.
+- Tests cover privacy, validation, deduplication, bounded retention, restore filtering, persistence lifecycle and backend/audio integration.
 
 ### Remaining acceptance work
 
-- Add an app-level diagnostics export/report surface with explicit user/developer action.
-- Decide whether local persistence is needed; if enabled, use a short retention period and the same strict allowlist.
+- Add an explicit developer-only diagnostics export/report action; no raw messages or stack traces may be included.
 - Add crash/native fatal-event capture only if a privacy-reviewed, low-cost SDK or native mechanism is justified. No third-party telemetry SDK is currently installed.
 
 ## A2 — State management and recovery
@@ -37,14 +38,14 @@
 - lib/recovery/playback-recovery.ts defines a versioned, validated playback recovery snapshot.
 - It stores stable track IDs, queue index, position, volume, repeat mode and save timestamp only. Signed URLs and audio source values are deliberately excluded.
 - Parsing rejects malformed, unsupported, future-dated and expired snapshots; default retention validity is seven days.
-- lib/recovery/playback-recovery-storage.ts provides an AsyncStorage-compatible adapter with save/restore/clear and removes invalid or expired records. The adapter is unit-tested but is not yet connected to app lifecycle or a resume prompt.
+- `components/navayi/playback-recovery-manager.tsx` connects AsyncStorage, periodic 15-second checkpoints, queue/index changes and app background transitions.
+- Recovery resolves stable IDs through the authenticated content API and binds the snapshot to the account that prepared it. Account changes invalidate recovery.
+- The app shows a Persian resume/decline dialog after the intro. Resume restores queue index, volume, repeat mode and position only after the user explicitly taps Resume; it never autoplays after process death.
 
 ### Remaining acceptance work
 
-- Connect the snapshot to AsyncStorage and lifecycle/background checkpoints.
-- Resolve saved stable IDs against the authenticated user's current Library before offering recovery.
-- Present an explicit resume prompt; never autoplay after process death.
-- Test interrupted writes, logout/account switching, deleted/unavailable tracks, offline restore and migration between snapshot versions.
+- Validate Android process-death behavior and restore on a physical Galaxy A16.
+- Test interrupted writes, offline restore, deleted/unavailable tracks, account switching and storage failures on device.
 
 ## A3 — Persian, RTL and accessibility
 
@@ -52,7 +53,8 @@
 
 - Existing lib/text-direction.ts remains the single text-direction detector.
 - lib/accessibility/metrics.ts provides WCAG contrast calculation and a 48dp minimum touch-target check.
-- Tests validate the NAVAYI text/accent palette against dark surfaces and the 48dp target baseline.
+- Tests validate the NAVAYI text/accent palette against dark surfaces, the 48dp target baseline and hit-slop calculations for compact controls.
+- Shared IconButton, Design System chips, Library filters, retry actions and the Player seek control now meet the 48dp interaction target without unnecessarily enlarging compact icon artwork.
 
 ### Remaining acceptance work
 
@@ -99,10 +101,10 @@
 
 ## Evidence status at this revision
 
-- A1: first implementation slice present; persistent diagnostic export and native crash capture remain open.
-- A2: recovery contract, AsyncStorage adapter, account-bound coordinator, Audio Engine queue-index/readiness controls and user-confirmed app-level restore are implemented; physical process-death/device validation remains open.
-- A3: reusable metrics and palette/touch-target tests present; full screen/component RTL and accessibility audit remains open.
-- A4: backend timing/payload instrumentation and aggregation present; device performance and provider cost measurement remain open.
+- A1: bounded error capture, AsyncStorage persistence and seven-day restore filtering are implemented; explicit developer export and native fatal-event capture remain open.
+- A2: account-bound, user-confirmed playback recovery is wired to app lifecycle and Audio Engine; physical process-death/device validation remains open.
+- A3: shared controls have expanded interaction targets and palette/target metrics are tested; full route-level RTL, screen-reader and enlarged-font audit remains open.
+- A4: backend and Audio Engine latency/payload instrumentation are implemented; device performance and provider cost measurement remain open.
 - A5: this operational document added; release evidence must be updated after each verified run.
 - CI run 51594938551 on commit ed0cc3fcfb4be8bf2c56dfd3df3419d3ce4c674d: Deno check, TypeScript, lint, Vitest and Expo web export all passed. Vitest: 131 passed, 1 skipped. Lint: 0 errors and 7 warnings in existing app/house files not changed by this PR.
 - Android build and physical Galaxy A16 runtime acceptance: not verified for this branch.
