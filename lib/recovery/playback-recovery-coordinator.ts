@@ -46,9 +46,17 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
 
   async function save(input: Omit<PlaybackRecoveryInput, "savedAt">): Promise<void> {
     const user = await dependencies.getCurrentUser();
-    if (!user || ownerBindingInvalidated ||
-      (ownerBindingInitialized && activeOwnerId !== user.id)) {
+    if (!user) {
+      activeOwnerId = null;
+      ownerBindingInitialized = true;
       ownerBindingInvalidated = true;
+      await clear();
+      return;
+    }
+    if (ownerBindingInvalidated || (ownerBindingInitialized && activeOwnerId !== user.id)) {
+      activeOwnerId = user.id;
+      ownerBindingInitialized = true;
+      ownerBindingInvalidated = false;
       await clear();
       return;
     }
