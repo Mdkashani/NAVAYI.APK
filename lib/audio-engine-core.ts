@@ -121,15 +121,19 @@ export class AudioEngineController {
   skipTo(index: number): void {
     if (!this.playlist || !Number.isInteger(index) || index < 0 || index >= this.snapshot.queue.length) return;
     this.playlist.skipTo(index);
+    this.publish({ currentIndex: index, currentTime: 0, duration: 0, error: null });
+    this.activateLockScreenFor(this.snapshot.queue[index]);
   }
   waitUntilReady(timeoutMs = 10_000): Promise<boolean> {
-    if (this.snapshot.status === "error") return Promise.resolve(false);
-    if (this.snapshot.status === "paused" || this.snapshot.status === "playing" || this.snapshot.status === "ended") return Promise.resolve(true);
-    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) return Promise.resolve(false);
+    const isReady = () => this.snapshot.currentIndex >= 0 &&
+      (this.snapshot.status === "paused" || this.snapshot.status === "playing" || this.snapshot.status === "ended");
+    if (isReady()) return Promise.resolve(true);
+    if (this.snapshot.status === "error" || !this.snapshot.queue.length ||
+      !Number.isFinite(timeoutMs) || timeoutMs <= 0) return Promise.resolve(false);
     return new Promise((resolve) => {
-      let settled = false;
       let timeout: ReturnType<typeof setTimeout> | null = null;
       let unsubscribe: (() => void) | null = null;
+      let settled = false;
       const finish = (ready: boolean) => {
         if (settled) return;
         settled = true;
@@ -138,43 +142,10 @@ export class AudioEngineController {
         resolve(ready);
       };
       unsubscribe = this.subscribe(() => {
-        if (this.snapshot.status === "error") finish(false);
-        else if (this.snapshot.status === "paused" || this.snapshot.status === "playing" || this.snapshot.status === "ended") finish(true);
-      });
-      timeout = setTimeout(() => finish(false), timeoutMs);
-      if (this.snapshot.status === "error") finish(false);
-      else if (this.snapshot.status === "paused" || this.snapshot.status === "playing" || this.snapshot.status === "ended") finish(true);
-    });
-  }
-  next(): void { this.playlist?.next(); }
-  previous(): void { this.playlist?.previous(); }
-  skipTo(index: number): void {
-    if (!this.playlist || !Number.isInteger(index) || index < 0 || index >= this.snapshot.queue.length) return;
-    this.playlist.skipTo(index);
-    this.publish({ currentIndex: index, currentTime: 0, duration: 0, error: null });
-    this.activateLockScreenFor(this.snapshot.queue[index]);
-  }
-  waitUntilReady(timeoutMs = 8_000): Promise<boolean> {
-    const isReady = () => {
-      const status = this.snapshot.status;
-      return this.snapshot.currentIndex >= 0 && (status === "playing" || status === "paused" || status === "buffering");
-    };
-    if (isReady()) return Promise.resolve(true);
-    if (this.snapshot.status === "error" || !this.snapshot.queue.length) return Promise.resolve(false);
-    return new Promise((resolve) => {
-      let settled = false;
-      const finish = (ready: boolean) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timeout);
-        unsubscribe();
-        resolve(ready);
-      };
-      const unsubscribe = this.subscribe(() => {
         if (isReady()) finish(true);
         else if (this.snapshot.status === "error" || !this.snapshot.queue.length) finish(false);
       });
-      const timeout = setTimeout(() => finish(isReady()), Math.max(0, timeoutMs));
+      timeout = setTimeout(() => finish(isReady()), timeoutMs);
       if (isReady()) finish(true);
     });
   }
