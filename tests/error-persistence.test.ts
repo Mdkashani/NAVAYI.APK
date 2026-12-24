@@ -39,6 +39,25 @@ describe("persistent error diagnostics", () => {
     await persistence.stop();
   });
 
+  it("does not attach a persistence listener after stop races initial hydration", async () => {
+    let finishRead!: (value: string | null) => void;
+    let writes = 0;
+    const storage = {
+      getItem: () => new Promise<string | null>((resolve) => { finishRead = resolve; }),
+      setItem: async () => { writes += 1; },
+      removeItem: async () => {},
+    };
+    const reporter = createErrorReporter();
+    const persistence = createErrorPersistence(storage, reporter);
+    const starting = persistence.start();
+    await persistence.stop();
+    finishRead(null);
+    await starting;
+    reporter.record({ source: "app", severity: "warning", code: "APP_AFTER_STOP" });
+    await persistence.flush();
+    expect(writes).toBe(0);
+  });
+
   it("does not fail error reporting when local persistence fails", async () => {
     const storage = { getItem: async () => null, setItem: async () => { throw new Error("disk unavailable"); }, removeItem: async () => {} };
     const reporter = createErrorReporter();
