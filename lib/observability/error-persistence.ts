@@ -9,7 +9,7 @@ export type ErrorPersistenceStore = {
 export type ErrorReporterPersistencePort = {
   subscribe(listener: () => void): () => void;
   getRecent(): ErrorDiagnostic[];
-  restore(value: unknown, maxAgeMs?: number): void;
+  restore(value: unknown, maxAgeMs?: number, nowOverride?: number): void;
 };
 
 const DEFAULT_KEY = "navayi.error-diagnostics.v1";
@@ -37,7 +37,7 @@ export function createErrorPersistence(
       const serialized = await storage.getItem(key);
       if (serialized) {
         try {
-          reporter.restore(JSON.parse(serialized), DEFAULT_RETENTION_MS);
+          reporter.restore(JSON.parse(serialized), DEFAULT_RETENTION_MS, now());
         } catch {
           await storage.removeItem(key);
         }
