@@ -22,6 +22,29 @@ function memoryStore() {
 const track = (id: string) => ({ id, title: id, source: "https://cdn.example.test/" + id + ".mp3" });
 
 describe("playback recovery coordinator", () => {
+  it("starts a fresh recovery binding after logout or account switching", async () => {
+    const storage = memoryStore();
+    let user: { id: string } | null = { id: "user-a" };
+    const coordinator = createPlaybackRecoveryCoordinator({
+      storage,
+      getCurrentUser: async () => user,
+      getContent: vi.fn(),
+      toTrack: () => null,
+      setQueue: vi.fn(), setVolume: vi.fn(), setRepeat: vi.fn(), skipTo: vi.fn(),
+      waitUntilReady: vi.fn(async () => true), seekTo: vi.fn(), play: vi.fn(),
+      now: () => 10_500,
+    });
+    await coordinator.prepare();
+    user = null;
+    await coordinator.save({ trackIds: ["a"], currentIndex: 0, positionSeconds: 10, volume: 1, repeat: "off" });
+    expect(storage.values.size).toBe(0);
+    user = { id: "user-b" };
+    await coordinator.save({ trackIds: ["b"], currentIndex: 0, positionSeconds: 20, volume: 1, repeat: "off" });
+    expect(storage.values.size).toBe(0);
+    await coordinator.save({ trackIds: ["b"], currentIndex: 0, positionSeconds: 25, volume: 1, repeat: "off" });
+    expect(storage.values.size).toBe(1);
+  });
+
   it("does not offer recovery when the user is signed out", async () => {
     const storage = memoryStore();
     const coordinator = createPlaybackRecoveryCoordinator({
