@@ -1,4 +1,5 @@
 import { errorReporter } from "./observability/error-reporter";
+import { performanceMonitor } from "./observability/performance-monitor";
 
 export type AudioSource = string | number | null | { uri: string; headers?: Record<string, string>; name?: string };
 export type RepeatMode = "off" | "track" | "queue";
@@ -129,11 +130,16 @@ export class AudioEngineController {
     this.activateLockScreenFor(this.snapshot.queue[index]);
   }
   waitUntilReady(timeoutMs = 10_000): Promise<boolean> {
+    const startedAt = Date.now();
     const isReady = () => this.snapshot.currentIndex >= 0 &&
       (this.snapshot.status === "paused" || this.snapshot.status === "playing" || this.snapshot.status === "ended");
-    if (isReady()) return Promise.resolve(true);
+    const finishMetric = (ready: boolean) => {
+      performanceMonitor.record({ category: "audio", outcome: ready ? "success" : "failure", durationMs: Date.now() - startedAt });
+      return ready;
+    };
+    if (isReady()) return Promise.resolve(finishMetric(true));
     if (this.snapshot.status === "error" || !this.snapshot.queue.length ||
-      !Number.isFinite(timeoutMs) || timeoutMs <= 0) return Promise.resolve(false);
+      !Number.isFinite(timeoutMs) || timeoutMs <= 0) return Promise.resolve(finishMetric(false));
     return new Promise((resolve) => {
       let timeout: ReturnType<typeof setTimeout> | null = null;
       let unsubscribe: (() => void) | null = null;
@@ -143,7 +149,7 @@ export class AudioEngineController {
         settled = true;
         if (timeout) clearTimeout(timeout);
         unsubscribe?.();
-        resolve(ready);
+        resolve(finishMetric(ready));
       };
       unsubscribe = this.subscribe(() => {
         if (isReady()) finish(true);
@@ -155,8 +161,15 @@ export class AudioEngineController {
   }
   async seekTo(seconds: number): Promise<void> {
     if (!this.playlist || !Number.isFinite(seconds)) return;
+    const startedAt = Date.now();
     const upperBound = this.snapshot.duration > 0 ? this.snapshot.duration : Math.max(0, seconds);
-    await this.playlist.seekTo(Math.min(Math.max(0, seconds), upperBound));
+    try {
+      await this.playlist.seekTo(Math.min(Math.max(0, seconds), upperBound));
+      performanceMonitor.record({ category: "audio", outcome: "success", durationMs: Date.now() - startedAt });
+    } catch (error) {
+      performanceMonitor.record({ category: "audio", outcome: "failure", durationMs: Date.now() - startedAt });
+      throw error;
+    }
   }
   setVolume(volume: number): void {
     if (!Number.isFinite(volume)) return;
