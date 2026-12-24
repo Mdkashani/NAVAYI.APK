@@ -29,6 +29,7 @@ export function PlaybackRecoveryManager() {
     waitUntilReady: () => audioEngine.waitUntilReady(8_000),
     seekTo: (seconds) => audioEngine.seekTo(seconds),
     play: () => audioEngine.play(),
+    clearQueue: () => audioEngine.clear(),
   }), []);
 
   useEffect(() => {
