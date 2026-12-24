@@ -148,6 +148,36 @@ export class AudioEngineController {
   }
   next(): void { this.playlist?.next(); }
   previous(): void { this.playlist?.previous(); }
+  skipTo(index: number): void {
+    if (!this.playlist || !Number.isInteger(index) || index < 0 || index >= this.snapshot.queue.length) return;
+    this.playlist.skipTo(index);
+    this.publish({ currentIndex: index, currentTime: 0, duration: 0, error: null });
+    this.activateLockScreenFor(this.snapshot.queue[index]);
+  }
+  waitUntilReady(timeoutMs = 8_000): Promise<boolean> {
+    const isReady = () => {
+      const status = this.snapshot.status;
+      return this.snapshot.currentIndex >= 0 && (status === "playing" || status === "paused" || status === "buffering");
+    };
+    if (isReady()) return Promise.resolve(true);
+    if (this.snapshot.status === "error" || !this.snapshot.queue.length) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (ready: boolean) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        unsubscribe();
+        resolve(ready);
+      };
+      const unsubscribe = this.subscribe(() => {
+        if (isReady()) finish(true);
+        else if (this.snapshot.status === "error" || !this.snapshot.queue.length) finish(false);
+      });
+      const timeout = setTimeout(() => finish(isReady()), Math.max(0, timeoutMs));
+      if (isReady()) finish(true);
+    });
+  }
   async seekTo(seconds: number): Promise<void> {
     if (!this.playlist || !Number.isFinite(seconds)) return;
     const upperBound = this.snapshot.duration > 0 ? this.snapshot.duration : Math.max(0, seconds);
