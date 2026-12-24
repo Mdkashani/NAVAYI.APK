@@ -118,6 +118,34 @@ export class AudioEngineController {
   }
   pause(): void { this.playlist?.pause(); this.publish({ playing: false, status: this.snapshot.queue.length ? "paused" : "idle" }); }
   toggle(): Promise<void> { return this.snapshot.playing ? Promise.resolve(this.pause()) : this.play(); }
+  skipTo(index: number): void {
+    if (!this.playlist || !Number.isInteger(index) || index < 0 || index >= this.snapshot.queue.length) return;
+    this.playlist.skipTo(index);
+  }
+  waitUntilReady(timeoutMs = 10_000): Promise<boolean> {
+    if (this.snapshot.status === "error") return Promise.resolve(false);
+    if (this.snapshot.status === "paused" || this.snapshot.status === "playing" || this.snapshot.status === "ended") return Promise.resolve(true);
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let settled = false;
+      let timeout: ReturnType<typeof setTimeout> | null = null;
+      let unsubscribe: (() => void) | null = null;
+      const finish = (ready: boolean) => {
+        if (settled) return;
+        settled = true;
+        if (timeout) clearTimeout(timeout);
+        unsubscribe?.();
+        resolve(ready);
+      };
+      unsubscribe = this.subscribe(() => {
+        if (this.snapshot.status === "error") finish(false);
+        else if (this.snapshot.status === "paused" || this.snapshot.status === "playing" || this.snapshot.status === "ended") finish(true);
+      });
+      timeout = setTimeout(() => finish(false), timeoutMs);
+      if (this.snapshot.status === "error") finish(false);
+      else if (this.snapshot.status === "paused" || this.snapshot.status === "playing" || this.snapshot.status === "ended") finish(true);
+    });
+  }
   next(): void { this.playlist?.next(); }
   previous(): void { this.playlist?.previous(); }
   async seekTo(seconds: number): Promise<void> {
