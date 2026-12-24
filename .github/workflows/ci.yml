@@ -1,9 +1,9 @@
 name: ci
 on:
   push:
-    branches: [navayi-expo-mobile, chatgpt/library-backend-integration]
+    branches: [navayi-expo-mobile, chatgpt/library-backend-integration, chatgpt/navayi-quality-ops]
   pull_request:
-    branches: [navayi-expo-mobile]
+    branches: [navayi-expo-mobile, chatgpt/library-backend-integration]
 jobs:
   verify:
     runs-on: ubuntu-latest
