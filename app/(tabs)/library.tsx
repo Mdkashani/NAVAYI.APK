@@ -156,7 +156,7 @@ export default function LibraryScreen() {
 
 const libraryStyles = StyleSheet.create({
   filterWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 22 },
-  filter: { minWidth: 48, minHeight: 48, justifyContent: "center"}, borderRadius: 20, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surfaceMuted, paddingHorizontal: 13, paddingVertical: 9 },
+  filter: { minWidth: 48, minHeight: 48, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surfaceMuted, paddingHorizontal: 13, paddingVertical: 9 },
   filterActive: { backgroundColor: COLORS.lavender, borderColor: COLORS.lavender },
   filterText: { color: COLORS.muted, fontSize: 12, fontWeight: "700" },
   state: { textAlign: "center", paddingVertical: 24 },
