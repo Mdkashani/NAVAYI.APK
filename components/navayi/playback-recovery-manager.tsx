@@ -32,20 +32,24 @@ export function PlaybackRecoveryManager() {
     clearQueue: () => audioEngine.clear(),
   }), []);
 
-  useEffect(() => {
-    let active = true;
-    void coordinator.prepare().then((result) => {
-      if (!active) return;
+  const prepareRecovery = useCallback(async () => {
+    try {
+      const result = await coordinator.prepare();
       preparedRef.current = result;
       setPrepared(result);
+      setMessage(null);
+    } catch {
+      setMessage("برای بررسی ادامه پخش، اتصال اینترنت را بررسی کنید.");
+    } finally {
       recoveryReady.current = true;
-    }).catch(() => {
-      if (!active) return;
-      recoveryReady.current = true;
-      setMessage("وضعیت پخش قبلی قابل بازیابی نیست.");
-    });
-    return () => { active = false; };
+    }
   }, [coordinator]);
+
+  useEffect(() => {
+    let active = true;
+    void prepareRecovery();
+    return () => { active = false; };
+  }, [prepareRecovery]);
 
   const persistCurrent = useCallback(async () => {
     if (!recoveryReady.current || preparedRef.current) return;
@@ -68,6 +72,7 @@ export function PlaybackRecoveryManager() {
     const interval = setInterval(() => { void persistCurrent(); }, 15_000);
     const appState = AppState.addEventListener("change", (state) => {
       if (state === "inactive" || state === "background") void persistCurrent();
+      else if (state === "active" && !preparedRef.current && message) void prepareRecovery();
     });
     const unsubscribe = audioEngine.subscribe(() => {
       if (!recoveryReady.current) return;
@@ -88,9 +93,13 @@ export function PlaybackRecoveryManager() {
       appState.remove();
       unsubscribe();
     };
-  }, [coordinator, persistCurrent]);
+  }, [coordinator, persistCurrent, prepareRecovery, message]);
 
   const dismiss = useCallback(async () => {
+    if (!preparedRef.current) {
+      setMessage(null);
+      return;
+    }
     setBusy(true);
     try {
       await coordinator.clear();
@@ -103,6 +112,16 @@ export function PlaybackRecoveryManager() {
       setBusy(false);
     }
   }, [coordinator]);
+
+  const retryPrepare = useCallback(async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await prepareRecovery();
+    } finally {
+      setBusy(false);
+    }
+  }, [prepareRecovery]);
 
   const resume = useCallback(async () => {
     if (!preparedRef.current) return;
@@ -137,6 +156,11 @@ export function PlaybackRecoveryManager() {
           {prepared ? (
             <Pressable accessibilityRole="button" accessibilityLabel="ادامه پخش قبلی" disabled={busy} onPress={() => void resume()} style={[styles.primary, busy && styles.disabled]}>
               <Text style={styles.primaryText}>{busy ? "در حال آماده‌سازی…" : "ادامه پخش"}</Text>
+            </Pressable>
+          ) : null}
+          {!prepared && message ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="تلاش دوباره برای بازیابی" disabled={busy} onPress={() => void retryPrepare()} style={[styles.primary, busy && styles.disabled]}>
+              <Text style={styles.primaryText}>{busy ? "در حال بررسی…" : "دوباره بررسی کن"}</Text>
             </Pressable>
           ) : null}
           <Pressable accessibilityRole="button" accessibilityLabel="رد بازیابی پخش" disabled={busy} onPress={() => void dismiss()} style={styles.secondary}>
