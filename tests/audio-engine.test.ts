@@ -57,6 +57,13 @@ describe("AudioEngineController", () => {
       vi.useRealTimers();
     }
   });
+  it("supports next and previous navigation within the queue", async () => {
+    await engine.setQueue([track("first"), track("second")]);
+    engine.next();
+    expect(engine.getSnapshot().currentIndex).toBe(1);
+    engine.previous();
+    expect(engine.getSnapshot().currentIndex).toBe(0);
+  });
   it("supports restoring a saved queue index", async () => {
     await engine.setQueue([track("first"), track("second")]);
     engine.skipTo(1);
