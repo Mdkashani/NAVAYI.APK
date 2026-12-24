@@ -1,8 +1,8 @@
 # NAVAYI Quality Operations — A1 to A5
 
-**Owner:** ChatGPT quality-operations workstream  
-**Branch:** chatgpt/navayi-quality-ops  
-**Base:** chatgpt/library-backend-integration  
+**Owner:** ChatGPT quality-operations workstream
+**Branch:** chatgpt/navayi-quality-ops
+**Base:** chatgpt/library-backend-integration
 **Scope boundary:** This workstream must not modify the Claude/Cloud-owned courtyard renderer, house routes, room screens, or navayi-expo-mobile branch.
 
 ## Operating rules
