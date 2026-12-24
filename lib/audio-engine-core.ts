@@ -1,3 +1,5 @@
+import { errorReporter } from "./observability/error-reporter";
+
 export type AudioSource = string | number | null | { uri: string; headers?: Record<string, string>; name?: string };
 export type RepeatMode = "off" | "track" | "queue";
 export type AudioAnalysisPoint = { timeSeconds: number; rms: number; low: number; mid: number; high: number; transient: number };
@@ -101,13 +103,18 @@ export class AudioEngineController {
     } catch (error) {
       if (generation !== this.generation) return;
       this.publish({ status: "error", playing: false, error: error instanceof Error ? error.message : "Audio initialization failed." });
+      errorReporter.record({ source: "audio", severity: "error", code: "AUDIO_INITIALIZATION_FAILED" });
       throw error;
     }
   }
   async play(): Promise<void> {
     if (!this.snapshot.queue.length) return;
     try { await this.ensureAudioMode(); const playlist = this.ensurePlaylist(); this.activateLockScreenFor(this.snapshot.queue[this.snapshot.currentIndex]); playlist.play(); }
-    catch (error) { this.publish({ status: "error", playing: false, error: error instanceof Error ? error.message : "Audio playback failed." }); throw error; }
+    catch (error) {
+      this.publish({ status: "error", playing: false, error: error instanceof Error ? error.message : "Audio playback failed." });
+      errorReporter.record({ source: "audio", severity: "error", code: "AUDIO_PLAYBACK_FAILED" });
+      throw error;
+    }
   }
   pause(): void { this.playlist?.pause(); this.publish({ playing: false, status: this.snapshot.queue.length ? "paused" : "idle" }); }
   toggle(): Promise<void> { return this.snapshot.playing ? Promise.resolve(this.pause()) : this.play(); }
