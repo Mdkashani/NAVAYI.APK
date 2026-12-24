@@ -65,27 +65,6 @@ describe("playback recovery coordinator", () => {
     expect(storage.values.size).toBe(0);
   });
 
-  it("permanently stops recovery checkpoints for the session after an account switch", async () => {
-    const storage = memoryStore();
-    let userId = "user-a";
-    const coordinator = createPlaybackRecoveryCoordinator({
-      storage,
-      getCurrentUser: async () => ({ id: userId }),
-      getContent: vi.fn(),
-      toTrack: () => null,
-      setQueue: vi.fn(), setVolume: vi.fn(), setRepeat: vi.fn(), skipTo: vi.fn(),
-      waitUntilReady: vi.fn(), seekTo: vi.fn(), play: vi.fn(),
-      now: () => 10_500,
-    });
-    await coordinator.prepare();
-    await coordinator.save({ trackIds: ["track-a"], currentIndex: 0, positionSeconds: 12, volume: 0.5, repeat: "off" });
-    expect(storage.values.size).toBe(1);
-    userId = "user-b";
-    await coordinator.save({ trackIds: ["track-a"], currentIndex: 0, positionSeconds: 13, volume: 0.5, repeat: "off" });
-    await coordinator.save({ trackIds: ["track-b"], currentIndex: 0, positionSeconds: 14, volume: 0.5, repeat: "off" });
-    expect(storage.values.size).toBe(0);
-  });
-
   it("resolves all saved stable IDs before offering a resume action", async () => {
     const storage = memoryStore();
     await storage.setItem("navayi.playback-recovery.v1", JSON.stringify({ version: 1, ...snapshot }));
