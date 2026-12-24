@@ -27,6 +27,11 @@ export function meetsMinimumTouchTarget(widthDp: number, heightDp: number): bool
     widthDp >= MIN_TOUCH_TARGET_DP && heightDp >= MIN_TOUCH_TARGET_DP;
 }
 
+export function hitSlopForTarget(widthDp: number, heightDp: number, minimumDp = MIN_TOUCH_TARGET_DP): number {
+  if (!Number.isFinite(widthDp) || !Number.isFinite(heightDp) || !Number.isFinite(minimumDp) || minimumDp <= 0) return 0;
+  return Math.max(0, (minimumDp - Math.min(widthDp, heightDp)) / 2);
+}
+
 export const ACCESSIBILITY_BASELINES = {
   minimumTouchTargetDp: MIN_TOUCH_TARGET_DP,
   minimumNormalTextContrast: 4.5,
