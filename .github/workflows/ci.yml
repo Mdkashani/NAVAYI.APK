@@ -1,7 +1,7 @@
 name: ci
 on:
   push:
-    branches: [navayi-expo-mobile, chatgpt/library-backend-integration]
+    branches: [navayi-expo-mobile, chatgpt/library-backend-integration, chatgpt/navayi-voice-memory]
   pull_request:
     branches: [navayi-expo-mobile]
 jobs:
