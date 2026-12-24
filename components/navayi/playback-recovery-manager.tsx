@@ -46,9 +46,7 @@ export function PlaybackRecoveryManager() {
   }, [coordinator]);
 
   useEffect(() => {
-    let active = true;
     void prepareRecovery();
-    return () => { active = false; };
   }, [prepareRecovery]);
 
   const persistCurrent = useCallback(async () => {
