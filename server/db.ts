@@ -78,7 +78,7 @@ export async function listUserLibrary(userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database is not configured");
   return db.select({
-    id: libraryItems.id, contentId: audioContents.id, isFavorite: libraryItems.isFavorite, title: audioContents.title,
+    id: libraryItems.id, contentId: audioContents.id, isFavorite: libraryItems.isFavorite, createdAt: libraryItems.createdAt, title: audioContents.title,
     subtitle: audioContents.subtitle, description: audioContents.description, kind: audioContents.kind,
     storageKey: audioContents.storageKey, artworkKey: audioContents.artworkKey,
     mimeType: audioContents.mimeType, durationSeconds: audioContents.durationSeconds, analysisTimeline: audioContents.analysisTimeline,
