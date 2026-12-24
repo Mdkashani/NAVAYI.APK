@@ -15,7 +15,7 @@ describe("playback recovery snapshot", () => {
   it("round-trips only stable track IDs and playback controls", () => {
     const serialized = serializePlaybackRecovery({ ...valid(), source: "https://signed.example/token" } as PlaybackRecoveryInput & { source: string });
     const restored = parsePlaybackRecovery(serialized, 10_500);
-    expect(restored).toEqual(valid());
+    expect(restored).toEqual({ version: 1, ...valid() });
     expect(serialized).not.toContain("signed.example");
   });
 
