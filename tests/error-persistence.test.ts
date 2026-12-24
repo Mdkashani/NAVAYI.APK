@@ -14,12 +14,12 @@ function store(initial?: string) {
 
 describe("persistent error diagnostics", () => {
   it("hydrates only valid, recent allowlisted diagnostics", async () => {
+    const now = 8 * 24 * 60 * 60 * 1000;
     const storage = store(JSON.stringify([
       { source: "audio", severity: "error", code: "AUDIO_FAILED", firstSeenAt: now - 500, lastSeenAt: now - 100, occurrences: 2 },
       { source: "backend", severity: "error", code: "BACKEND_FAILED", firstSeenAt: 1, lastSeenAt: 2, occurrences: 1 },
       { source: "audio", severity: "error", code: "raw provider response", firstSeenAt: 9_500, lastSeenAt: 9_900, occurrences: 1 },
     ]));
-    const now = 8 * 24 * 60 * 60 * 1000;
     const reporter = createErrorReporter({ now: () => now });
     const persistence = createErrorPersistence(storage, reporter, () => now);
     await persistence.start();
