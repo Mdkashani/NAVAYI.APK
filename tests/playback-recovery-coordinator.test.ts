@@ -38,6 +38,7 @@ describe("playback recovery coordinator", () => {
   });
   it("resumes only after explicit invocation and applies saved state before play", async () => {
     const storage = memoryStore(), calls: string[] = [];
+    await storage.setItem("navayi.playback-recovery.v1", JSON.stringify({ version: 1, ...snapshot }));
     const coordinator = createPlaybackRecoveryCoordinator({ storage, getCurrentUser: async () => ({ id: "user-a" }), getContent: async (id: string) => ({ id }),
       toTrack: (record: { id: string }) => track(record.id),
       setQueue: async (_tracks, autoplay) => { calls.push("queue:" + String(autoplay)); },
