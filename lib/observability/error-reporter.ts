@@ -31,6 +31,8 @@ export function createErrorReporter(options: ErrorReporterOptions = {}) {
   const dedupeWindowMs = Math.max(0, options.dedupeWindowMs ?? DEFAULT_DEDUPE_WINDOW_MS);
   const maxEvents = Math.max(1, Math.floor(options.maxEvents ?? DEFAULT_MAX_EVENTS));
   const events: ErrorDiagnostic[] = [];
+  const listeners = new Set<() => void>();
+  const notify = () => listeners.forEach((listener) => listener());
 
   function record(input: ErrorEventInput): void {
     if (!input || !["app", "audio", "backend"].includes(input.source)) {
@@ -59,6 +61,7 @@ export function createErrorReporter(options: ErrorReporterOptions = {}) {
     ) {
       previous.lastSeenAt = timestamp;
       previous.occurrences += 1;
+      notify();
       return;
     }
 
@@ -71,15 +74,51 @@ export function createErrorReporter(options: ErrorReporterOptions = {}) {
       occurrences: 1,
     });
     if (events.length > maxEvents) events.splice(0, events.length - maxEvents);
+    notify();
   }
 
   return {
     record,
+    subscribe(listener: () => void): () => void {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    restore(value: unknown, maxAgeMs = 7 * 24 * 60 * 60 * 1000): void {
+      events.length = 0;
+      if (!Array.isArray(value) || !Number.isFinite(maxAgeMs) || maxAgeMs < 0) {
+        notify();
+        return;
+      }
+      const timestamp = now();
+      const restored = value.flatMap((candidate): ErrorDiagnostic[] => {
+        if (!candidate || typeof candidate !== "object") return [];
+        const item = candidate as Record<string, unknown>;
+        if (!["app", "audio", "backend"].includes(String(item.source)) ||
+          !["warning", "error", "fatal"].includes(String(item.severity)) ||
+          typeof item.code !== "string" || !VALID_CODE.test(item.code) ||
+          typeof item.firstSeenAt !== "number" || !Number.isFinite(item.firstSeenAt) ||
+          typeof item.lastSeenAt !== "number" || !Number.isFinite(item.lastSeenAt) ||
+          typeof item.occurrences !== "number" || !Number.isInteger(item.occurrences) || item.occurrences < 1 ||
+          item.firstSeenAt < 0 || item.lastSeenAt < item.firstSeenAt ||
+          item.lastSeenAt > timestamp || timestamp - item.lastSeenAt > maxAgeMs) return [];
+        return [{
+          source: item.source as ErrorSource,
+          severity: item.severity as ErrorSeverity,
+          code: item.code,
+          firstSeenAt: item.firstSeenAt,
+          lastSeenAt: item.lastSeenAt,
+          occurrences: item.occurrences,
+        }];
+      });
+      events.push(...restored.slice(-maxEvents));
+      notify();
+    },
     getRecent(): ErrorDiagnostic[] {
       return events.map((event) => ({ ...event }));
     },
     clear(): void {
       events.length = 0;
+      notify();
     },
   };
 }
