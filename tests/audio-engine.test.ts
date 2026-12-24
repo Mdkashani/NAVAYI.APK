@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AudioEngineController, type AudioSource, type PlaylistPort, type PlaylistStatus } from "../lib/audio-engine-core";
+import { errorReporter } from "../lib/observability/error-reporter";
 class FakePlaylist implements PlaylistPort {
   currentIndex = -1; currentTime = 0; duration = 0; playing = false; volume = 1; loop: "none" | "single" | "all" = "none";
   sources: AudioSource[] = []; destroyed = false; lockScreenActive = false;
@@ -27,11 +28,17 @@ class FakePlaylist implements PlaylistPort {
 const track = (id: string, title = "Same title") => ({ id, title, source: `https://cdn.example.test/${id}.mp3` });
 describe("AudioEngineController", () => {
   let playlist: FakePlaylist; let engine: AudioEngineController; const configure = vi.fn(async () => {});
-  beforeEach(() => { playlist = new FakePlaylist(); configure.mockClear(); engine = new AudioEngineController(() => playlist, configure); });
+  beforeEach(() => { playlist = new FakePlaylist(); configure.mockClear(); errorReporter.clear(); engine = new AudioEngineController(() => playlist, configure); });
   it("creates one runtime and configures audio once", async () => { await engine.setQueue([track("a")], true); await engine.play(); expect(configure).toHaveBeenCalledTimes(1); });
   it("rejects duplicate IDs and missing sources", async () => {
     await expect(engine.setQueue([track("a"), track("a", "Other")])).rejects.toThrow("unique");
     await expect(engine.setQueue([{ id: "x", title: "No source", source: null }])).rejects.toThrow("source is missing");
+  });
+  it("records a privacy-safe diagnostic when audio initialization fails", async () => {
+    const failingEngine = new AudioEngineController(() => playlist, async () => { throw new Error("private provider response"); });
+    await expect(failingEngine.setQueue([track("broken")])).rejects.toThrow("private provider response");
+    expect(errorReporter.getRecent()).toMatchObject([{ source: "audio", severity: "error", code: "AUDIO_INITIALIZATION_FAILED" }]);
+    expect(JSON.stringify(errorReporter.getRecent())).not.toContain("private provider response");
   });
   it("maps runtime status to playing and real progress", async () => {
     await engine.setQueue([track("a")]); playlist.emit({ currentIndex: 0, currentTime: 12.5, duration: 80, didJustFinish: false, isBuffering: false, isLoaded: true, playing: true });
