@@ -46,8 +46,20 @@ export function PlaybackRecoveryManager() {
   }, [coordinator]);
 
   useEffect(() => {
-    void prepareRecovery();
-  }, [prepareRecovery]);
+    let active = true;
+    void coordinator.prepare().then((result) => {
+      if (!active) return;
+      preparedRef.current = result;
+      setPrepared(result);
+      setMessage(null);
+    }).catch(() => {
+      if (!active) return;
+      setMessage("برای بررسی ادامه پخش، اتصال اینترنت را بررسی کنید.");
+    }).finally(() => {
+      if (active) recoveryReady.current = true;
+    });
+    return () => { active = false; };
+  }, [coordinator]);
 
   const persistCurrent = useCallback(async () => {
     if (!recoveryReady.current || preparedRef.current) return;
