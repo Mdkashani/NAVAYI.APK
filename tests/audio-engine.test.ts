@@ -64,6 +64,13 @@ describe("AudioEngineController", () => {
     engine.previous();
     expect(engine.getSnapshot().currentIndex).toBe(0);
   });
+  it("moves to the next and previous tracks through the controller", async () => {
+    await engine.setQueue([track("first"), track("second")]);
+    engine.next();
+    expect(engine.getSnapshot().currentIndex).toBe(1);
+    engine.previous();
+    expect(engine.getSnapshot().currentIndex).toBe(0);
+  });
   it("supports restoring a saved queue index", async () => {
     await engine.setQueue([track("first"), track("second")]);
     engine.skipTo(1);
