@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AudioEngineController, type AudioSource, type PlaylistPort, type PlaylistStatus } from "../lib/audio-engine-core";
 import { errorReporter } from "../lib/observability/error-reporter";
 import { performanceMonitor } from "../lib/observability/performance-monitor";
+import { performanceMonitor } from "../lib/observability/performance-monitor";
 class FakePlaylist implements PlaylistPort {
   currentIndex = -1; currentTime = 0; duration = 0; playing = false; volume = 1; loop: "none" | "single" | "all" = "none";
   sources: AudioSource[] = []; destroyed = false; lockScreenActive = false;
@@ -59,6 +60,7 @@ describe("AudioEngineController", () => {
     const ready = engine.waitUntilReady(1_000);
     playlist.emit({ currentIndex: 0, currentTime: 0, duration: 90, didJustFinish: false, isBuffering: false, isLoaded: true, playing: false });
     await expect(ready).resolves.toBe(true);
+    expect(performanceMonitor.getSummary("audio")).toMatchObject({ samples: 1, failures: 0 });
   });
   it("returns false when the native playlist does not become ready in time", async () => {
     vi.useFakeTimers();
@@ -67,6 +69,7 @@ describe("AudioEngineController", () => {
       const ready = engine.waitUntilReady(500);
       await vi.advanceTimersByTimeAsync(500);
       await expect(ready).resolves.toBe(false);
+      expect(performanceMonitor.getSummary("audio")).toMatchObject({ samples: 1, failures: 1 });
     } finally {
       vi.useRealTimers();
     }
@@ -104,6 +107,7 @@ describe("AudioEngineController", () => {
   it("clamps seek and volume", async () => {
     await engine.setQueue([track("a")]); playlist.emit({ currentIndex: 0, currentTime: 0, duration: 30, didJustFinish: false, isBuffering: false, isLoaded: true, playing: false });
     await engine.seekTo(99); engine.setVolume(4); expect(playlist.currentTime).toBe(30); expect(engine.getSnapshot().volume).toBe(1);
+    expect(performanceMonitor.getSummary("audio").samples).toBe(1);
   });
   it("maps repeat modes to SDK loop values", async () => {
     engine.setRepeat("track"); await engine.setQueue([track("a")]); expect(playlist.loop).toBe("single");
