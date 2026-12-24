@@ -23,6 +23,7 @@ export function createErrorPersistence(
 ) {
   let unsubscribe: (() => void) | null = null;
   let pendingWrite: Promise<void> = Promise.resolve();
+  let lifecycleGeneration = 0;
 
   function scheduleWrite(): void {
     const serialized = JSON.stringify(reporter.getRecent());
@@ -54,6 +55,7 @@ export function createErrorPersistence(
   }
 
   async function stop(): Promise<void> {
+    lifecycleGeneration += 1;
     unsubscribe?.();
     unsubscribe = null;
     await flush();
