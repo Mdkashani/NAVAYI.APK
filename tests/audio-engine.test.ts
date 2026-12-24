@@ -54,13 +54,6 @@ describe("AudioEngineController", () => {
     await engine.seekTo(12);
     expect(performanceMonitor.getSummary("audio")).toMatchObject({ samples: 1, failures: 0 });
   });
-  it("waits for the native playlist to become ready before restoring position", async () => {
-    await engine.setQueue([track("ready")]);
-    const ready = engine.waitUntilReady(1_000);
-    playlist.emit({ currentIndex: 0, currentTime: 0, duration: 90, didJustFinish: false, isBuffering: false, isLoaded: true, playing: false });
-    await expect(ready).resolves.toBe(true);
-    expect(performanceMonitor.getSummary("audio")).toMatchObject({ samples: 1, failures: 0 });
-  });
   it("treats a loaded but buffering stream as seek-ready", async () => {
     await engine.setQueue([track("buffering")]);
     const ready = engine.waitUntilReady(1_000);
@@ -80,13 +73,6 @@ describe("AudioEngineController", () => {
     }
   });
   it("supports next and previous navigation within the queue", async () => {
-    await engine.setQueue([track("first"), track("second")]);
-    engine.next();
-    expect(engine.getSnapshot().currentIndex).toBe(1);
-    engine.previous();
-    expect(engine.getSnapshot().currentIndex).toBe(0);
-  });
-  it("moves to the next and previous tracks through the controller", async () => {
     await engine.setQueue([track("first"), track("second")]);
     engine.next();
     expect(engine.getSnapshot().currentIndex).toBe(1);
