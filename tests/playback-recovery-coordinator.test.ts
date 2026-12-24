@@ -77,6 +77,25 @@ describe("playback recovery coordinator", () => {
     expect(storage.values.size).toBe(0);
   });
 
+  it("refuses to resume a snapshot after the authenticated account changes", async () => {
+    const storage = memoryStore();
+    let userId = "user-a";
+    const play = vi.fn();
+    const coordinator = createPlaybackRecoveryCoordinator({
+      storage,
+      getCurrentUser: async () => ({ id: userId }),
+      getContent: async (id: string) => ({ id }),
+      toTrack: (record: { id: string }) => track(record.id),
+      setQueue: vi.fn(), setVolume: vi.fn(), setRepeat: vi.fn(), skipTo: vi.fn(),
+      waitUntilReady: async () => true, seekTo: vi.fn(), play,
+      now: () => 10_500,
+    });
+    const prepared = await coordinator.prepare();
+    userId = "user-b";
+    await expect(coordinator.resume(prepared!)).resolves.toBe(false);
+    expect(play).not.toHaveBeenCalled();
+  });
+
   it("resumes only after explicit invocation and applies saved state before play", async () => {
     const storage = memoryStore();
     const calls: string[] = [];
