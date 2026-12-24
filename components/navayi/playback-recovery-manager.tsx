@@ -15,6 +15,7 @@ export function PlaybackRecoveryManager() {
   const [message, setMessage] = useState<string | null>(null);
   const preparedRef = useRef<PreparedPlaybackRecovery | null>(null);
   const recoveryReady = useRef(false);
+  const lastQueueSignature = useRef("");
 
   const coordinator = useMemo(() => createPlaybackRecoveryCoordinator<EntityRecord>({
     storage: AsyncStorage,
@@ -68,8 +69,17 @@ export function PlaybackRecoveryManager() {
       if (state === "inactive" || state === "background") void persistCurrent();
     });
     const unsubscribe = audioEngine.subscribe(() => {
-      if (recoveryReady.current && !preparedRef.current && audioEngine.getSnapshot().queue.length === 0) {
-        void coordinator.clear().catch(() => undefined);
+      if (!recoveryReady.current) return;
+      const snapshot = audioEngine.getSnapshot();
+      const signature = snapshot.queue.length > 0 && snapshot.currentIndex >= 0
+        ? snapshot.queue.map((track) => track.id).join("|") + ":" + snapshot.currentIndex
+        : "";
+      if (signature === lastQueueSignature.current) return;
+      lastQueueSignature.current = signature;
+      if (!signature) {
+        if (!preparedRef.current) void coordinator.clear().catch(() => undefined);
+      } else {
+        void persistCurrent();
       }
     });
     return () => {
@@ -105,12 +115,13 @@ export function PlaybackRecoveryManager() {
       }
       preparedRef.current = null;
       setPrepared(null);
+      await persistCurrent();
     } catch {
       setMessage("بازیابی پخش انجام نشد. می‌توانید دوباره تلاش کنید.");
     } finally {
       setBusy(false);
     }
-  }, [coordinator]);
+  }, [coordinator, persistCurrent]);
 
   return (
     <Modal visible={Boolean(prepared) || Boolean(message)} transparent animationType="fade" onRequestClose={() => void dismiss()}>
