@@ -385,7 +385,7 @@ export function ToggleRow({ icon, title, subtitle, value, onValueChange }: { ico
         <Text style={localStyles.audioTitle}>{title}</Text>
         <Text style={localStyles.audioMeta}>{subtitle}</Text>
       </View>
-      <Switch value={value} onValueChange={onValueChange} trackColor={{ false: COLORS.border, true: `${COLORS.lavender}80` }} thumbColor={value ? COLORS.lavender : COLORS.muted} />
+      <Switch accessibilityRole="switch" accessibilityLabel={title} accessibilityHint={subtitle} accessibilityState={{ checked: value }} value={value} onValueChange={onValueChange} trackColor={{ false: COLORS.border, true: `${COLORS.lavender}80` }} thumbColor={value ? COLORS.lavender : COLORS.muted} />
     </View>
   );
 }
