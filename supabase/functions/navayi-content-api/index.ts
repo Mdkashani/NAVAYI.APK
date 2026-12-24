@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
           client.from("library_items").select("id, content_id, content_type, is_favorite, created_at").order("created_at", { ascending: false }).limit(100),
         ]);
         if (audioItems.error || generatedItems.error) return fail("Library service unavailable", 503);
-        const audioRows = (audioItems.data ?? []).flatMap((entry: any) => entry.content ? [{ ...entry.content, library_item_id: entry.id, is_favorite: entry.is_favorite }] : []);
+        const audioRows = (audioItems.data ?? []).flatMap((entry: any) => entry.content ? [{ ...entry.content, library_item_id: entry.id, is_favorite: entry.is_favorite, created_at: entry.created_at }] : []);
         const generatedIds = (generatedItems.data ?? []).map((entry: any) => entry.content_id).filter((id: string) => isUuid(id));
         const generated = generatedIds.length
           ? await client.from("generated_contents").select("*").eq("user_id", user.id).in("id", generatedIds)
