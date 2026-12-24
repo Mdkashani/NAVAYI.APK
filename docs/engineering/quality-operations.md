@@ -100,7 +100,7 @@
 ## Evidence status at this revision
 
 - A1: first implementation slice present; persistent diagnostic export and native crash capture remain open.
-- A2: recovery data contract, AsyncStorage-compatible adapter and tests present; app lifecycle persistence and user-facing restore are not wired yet.
+- A2: recovery contract, AsyncStorage adapter, account-bound coordinator, Audio Engine queue-index/readiness controls and user-confirmed app-level restore are implemented; physical process-death/device validation remains open.
 - A3: reusable metrics and palette/touch-target tests present; full screen/component RTL and accessibility audit remains open.
 - A4: backend timing/payload instrumentation and aggregation present; device performance and provider cost measurement remain open.
 - A5: this operational document added; release evidence must be updated after each verified run.
