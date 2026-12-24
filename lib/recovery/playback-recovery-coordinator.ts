@@ -11,7 +11,6 @@ export type PreparedPlaybackRecovery = {
   ownerId: string;
   snapshot: PlaybackRecoverySnapshot;
   tracks: AudioTrack[];
-  ownerId: string;
 };
 
 export type PlaybackRecoveryCoordinatorDependencies<TRecord> = {
@@ -95,11 +94,6 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
 
   async function resume(prepared: PreparedPlaybackRecovery): Promise<boolean> {
     if (!prepared) return false;
-    const currentUser = await dependencies.getCurrentUser();
-    if (!currentUser || currentUser.id !== prepared.ownerId) {
-      await clear();
-      return false;
-    }
     if (prepared.tracks.length !== prepared.snapshot.trackIds.length ||
       prepared.tracks.some((track, index) => track.id !== prepared.snapshot.trackIds[index])) {
       return false;
