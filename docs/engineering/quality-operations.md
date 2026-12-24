@@ -37,6 +37,7 @@
 - lib/recovery/playback-recovery.ts defines a versioned, validated playback recovery snapshot.
 - It stores stable track IDs, queue index, position, volume, repeat mode and save timestamp only. Signed URLs and audio source values are deliberately excluded.
 - Parsing rejects malformed, unsupported, future-dated and expired snapshots; default retention validity is seven days.
+- lib/recovery/playback-recovery-storage.ts provides an AsyncStorage-compatible adapter with save/restore/clear and removes invalid or expired records. The adapter is unit-tested but is not yet connected to app lifecycle or a resume prompt.
 
 ### Remaining acceptance work
 
@@ -99,8 +100,9 @@
 ## Evidence status at this revision
 
 - A1: first implementation slice present; persistent diagnostic export and native crash capture remain open.
-- A2: recovery data contract and tests present; app lifecycle persistence and user-facing restore are not wired yet.
+- A2: recovery data contract, AsyncStorage-compatible adapter and tests present; app lifecycle persistence and user-facing restore are not wired yet.
 - A3: reusable metrics and palette/touch-target tests present; full screen/component RTL and accessibility audit remains open.
 - A4: backend timing/payload instrumentation and aggregation present; device performance and provider cost measurement remain open.
 - A5: this operational document added; release evidence must be updated after each verified run.
-- CI/build/device acceptance: not verified for this branch at the time of writing.
+- CI run 51594938551 on commit ed0cc3fcfb4be8bf2c56dfd3df3419d3ce4c674d: Deno check, TypeScript, lint, Vitest and Expo web export all passed. Vitest: 131 passed, 1 skipped. Lint: 0 errors and 7 warnings in existing app/house files not changed by this PR.
+- Android build and physical Galaxy A16 runtime acceptance: not verified for this branch.
