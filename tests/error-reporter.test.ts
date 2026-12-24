@@ -30,7 +30,7 @@ describe("error reporter", () => {
       { source: "audio", severity: "error", code: "AUDIO_FAILED", firstSeenAt: 9_500, lastSeenAt: 9_900, occurrences: 2 },
       { source: "backend", severity: "error", code: "OLD_ERROR", firstSeenAt: 1, lastSeenAt: 2, occurrences: 1 },
       { source: "audio", severity: "error", code: "unsafe message", firstSeenAt: 9_500, lastSeenAt: 9_900, occurrences: 1 },
-    ]);
+    ], 1_000);
     expect(reporter.getRecent()).toMatchObject([{ code: "AUDIO_FAILED", occurrences: 2 }]);
   });
 });
