@@ -83,13 +83,13 @@ export function createErrorReporter(options: ErrorReporterOptions = {}) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    restore(value: unknown, maxAgeMs = 7 * 24 * 60 * 60 * 1000): void {
+    restore(value: unknown, maxAgeMs = 7 * 24 * 60 * 60 * 1000, nowOverride = now()): void {
       events.length = 0;
       if (!Array.isArray(value) || !Number.isFinite(maxAgeMs) || maxAgeMs < 0) {
         notify();
         return;
       }
-      const timestamp = now();
+      const timestamp = nowOverride;
       const restored = value.flatMap((candidate): ErrorDiagnostic[] => {
         if (!candidate || typeof candidate !== "object") return [];
         const item = candidate as Record<string, unknown>;
