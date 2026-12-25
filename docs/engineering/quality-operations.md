@@ -121,7 +121,7 @@
 - Remote CORS origins must use HTTPS. Secure-cookie detection uses Express's configured trusted-proxy policy rather than trusting a raw forwarded-proto header.
 - Regional auth inputs now validate email shape and bound email, password and display-name lengths.
 - `.gitignore` now excludes `.env` and environment-specific files while preserving example templates.
-- Production dependency versions and transitive overrides were updated after the first audit found 3 critical and 54 high advisories. The next audit found zero critical/high and 16 moderate/3 low; moderate transitive packages are now patched in the lockfile. The stricter moderate-severity audit and full CI verification are pending.
+- Production dependency versions and transitive overrides were updated after the first audit found 3 critical and 54 high advisories. The production-only audit now passes the moderate-severity gate with 2 low advisories remaining. The development toolchain was also upgraded (Vitest 4, Drizzle Kit 0.31.11, patched ESLint/Vite/Rollup dependencies; legacy `@expo/ngrok` removed). Full dependency audit and post-upgrade CI are pending.
 
 ### Open security gates — not yet cleared
 
