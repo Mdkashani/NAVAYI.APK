@@ -1,3 +1,4 @@
+import * as db from "./db";
 import {
   getSessionCookieName,
   getSessionCookieOptions,
@@ -10,7 +11,10 @@ export const appRouter = router({
   system: systemRouter,
   auth: router({
     me: publicProcedure.query((opts) => opts.ctx.user),
-    logout: publicProcedure.mutation(({ ctx }) => {
+    logout: publicProcedure.mutation(async ({ ctx }) => {
+      if (ctx.user && !ctx.user.openId.startsWith("cron_")) {
+        await db.incrementUserSessionVersion(ctx.user.openId);
+      }
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(getSessionCookieName(ctx.req), {
         ...cookieOptions,

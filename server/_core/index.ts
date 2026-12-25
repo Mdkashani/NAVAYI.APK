@@ -10,16 +10,26 @@ import { createCorsMiddleware } from "./cors";
 import { clearLegacySessionCookie } from "./cookies";
 import { registerRegionalAuthRoutes } from "./regionalAuth";
 import { registerDomainRoutes } from "./domainRoutes";
+import { ENV, validateServerEnvironment } from "./env";
+import { createSecurityHeadersMiddleware } from "./security-headers";
 
 async function startServer() {
+  const invalidEnvironment = validateServerEnvironment(ENV);
+  if (invalidEnvironment.length > 0) {
+    throw new Error("Invalid production server configuration: " + invalidEnvironment.join(", "));
+  }
   const app = express();
   const server = createServer(app);
+  app.disable("x-powered-by");
+  // Trust only the explicitly configured ingress hop count; production validation requires it.
+  app.set("trust proxy", ENV.trustProxyHops ? Number(ENV.trustProxyHops) : false);
 
+  app.use(createSecurityHeadersMiddleware(ENV.isProduction));
   app.use(createCorsMiddleware());
   app.use(clearLegacySessionCookie());
 
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  app.use(express.json({ limit: "1mb" }));
+  app.use(express.urlencoded({ limit: "100kb", extended: true, parameterLimit: 100 }));
 
   registerStorageProxy(app);
   registerOAuthRoutes(app);

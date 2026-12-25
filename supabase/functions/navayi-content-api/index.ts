@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import { extractAuthenticatedUserToken, isAllowedSupabaseApiKey } from "./bearer-token.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS" };
@@ -126,8 +126,8 @@ Deno.serve(async (req) => {
       if (!user) return fail("Authentication required", 401);
       if (parts.length === 2 && req.method === "GET") {
         const [audioItems, generatedItems] = await Promise.all([
-          client.from("audio_library_items").select("id, is_favorite, created_at, content:audio_contents(*)").order("created_at", { ascending: false }).limit(100),
-          client.from("library_items").select("id, content_id, content_type, is_favorite, created_at").order("created_at", { ascending: false }).limit(100),
+          client.from("audio_library_items").select("id, is_favorite, created_at, content:audio_contents(*)").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100),
+          client.from("library_items").select("id, content_id, content_type, is_favorite, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100),
         ]);
         if (audioItems.error || generatedItems.error) return fail("Library service unavailable", 503);
         const audioRows = (audioItems.data ?? []).flatMap((entry: any) => entry.content ? [{ ...entry.content, library_item_id: entry.id, is_favorite: entry.is_favorite }] : []);
@@ -173,10 +173,10 @@ Deno.serve(async (req) => {
         if (!isUuid(parts[2])) return fail("Library item ID is invalid", 400);
         const input = await req.json().catch(() => ({}));
         if (typeof input.isFavorite !== "boolean") return fail("isFavorite must be a boolean", 400);
-        const audio = await client.from("audio_library_items").update({ is_favorite: input.isFavorite }).eq("id", parts[2]).select("id, is_favorite").maybeSingle();
+        const audio = await client.from("audio_library_items").update({ is_favorite: input.isFavorite }).eq("id", parts[2]).eq("user_id", user.id).select("id, is_favorite").maybeSingle();
         if (audio.error) return fail("Library item could not be updated", 503);
         if (audio.data) return json({ id: audio.data.id, isFavorite: audio.data.is_favorite });
-        const generated = await client.from("library_items").update({ is_favorite: input.isFavorite }).eq("id", parts[2]).select("id, is_favorite").maybeSingle();
+        const generated = await client.from("library_items").update({ is_favorite: input.isFavorite }).eq("id", parts[2]).eq("user_id", user.id).select("id, is_favorite").maybeSingle();
         if (generated.error) return fail("Library item could not be updated", 503);
         if (!generated.data) return fail("Library item not found", 404);
         return json({ id: generated.data.id, isFavorite: generated.data.is_favorite });
@@ -184,8 +184,8 @@ Deno.serve(async (req) => {
       if (parts.length === 3 && req.method === "DELETE") {
         if (!isUuid(parts[2])) return fail("Library item ID is invalid", 400);
         const [audio, generated] = await Promise.all([
-          client.from("audio_library_items").delete().eq("id", parts[2]),
-          client.from("library_items").delete().eq("id", parts[2]),
+          client.from("audio_library_items").delete().eq("id", parts[2]).eq("user_id", user.id),
+          client.from("library_items").delete().eq("id", parts[2]).eq("user_id", user.id),
         ]);
         if (audio.error || generated.error) return fail("Library item could not be removed", 503);
         return new Response(null, { status: 204, headers: cors });
@@ -196,7 +196,7 @@ Deno.serve(async (req) => {
       const user = await currentUser(client, userAccessToken);
       if (!user) return fail("Authentication required", 401);
       if (parts.length === 2 && req.method === "GET") {
-        const { data, error } = await client.from("listening_history").select("content_id, content_type, position_seconds, updated_at").order("updated_at", { ascending: false }).limit(100);
+        const { data, error } = await client.from("listening_history").select("content_id, content_type, position_seconds, updated_at").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(100);
         if (error) return fail("History service unavailable", 503);
         const audioIds = (data ?? []).filter((row: any) => row.content_type === "audio").map((row: any) => row.content_id);
         const generatedIds = (data ?? []).filter((row: any) => row.content_type === "generated").map((row: any) => row.content_id);
@@ -236,7 +236,7 @@ Deno.serve(async (req) => {
       const user = await currentUser(client, userAccessToken);
       if (!user) return fail("Authentication required", 401);
       if (parts.length === 2 && req.method === "GET") {
-        const { data, error } = await client.from("memory_entries").select("id, title, note, mood, tags, created_at").order("created_at", { ascending: false }).limit(100);
+        const { data, error } = await client.from("memory_entries").select("id, title, note, mood, tags, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100);
         if (error) return fail("Memory service unavailable", 503);
         return json((data ?? []).map((row) => ({ id: row.id, title: row.title, body: row.note, mood: row.mood, tags: row.tags, createdAt: row.created_at })));
       }
@@ -251,7 +251,7 @@ Deno.serve(async (req) => {
       }
       if (parts.length === 3 && req.method === "DELETE") {
         if (!isUuid(parts[2])) return fail("Memory ID is invalid", 400);
-        const { error } = await client.from("memory_entries").delete().eq("id", parts[2]);
+        const { error } = await client.from("memory_entries").delete().eq("id", parts[2]).eq("user_id", user.id);
         if (error) return fail("Memory could not be deleted", 503);
         return new Response(null, { status: 204, headers: cors });
       }

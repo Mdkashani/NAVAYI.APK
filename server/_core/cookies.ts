@@ -6,14 +6,9 @@ import {
 } from "../../shared/const.js";
 
 function isSecureRequest(req: Request) {
-  if (req.protocol === "https") return true;
-
-  const forwardedProto = req.headers["x-forwarded-proto"];
-  if (!forwardedProto) return false;
-
-  const protoList = Array.isArray(forwardedProto) ? forwardedProto : forwardedProto.split(",");
-
-  return protoList.some((proto) => proto.trim().toLowerCase() === "https");
+  // req.protocol only honors X-Forwarded-Proto when Express trust-proxy is configured.
+  // Never trust the raw header directly; clients can spoof it when the API is reachable.
+  return req.protocol === "https";
 }
 
 export function getSessionCookieOptions(

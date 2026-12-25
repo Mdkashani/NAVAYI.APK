@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createRequestExecutor, BackendError } from "../lib/backend/transport";
+import { errorReporter } from "../lib/observability/error-reporter";
+import { performanceMonitor } from "../lib/observability/performance-monitor";
 import { createSupabaseAuthHeaders, resolveBearerToken } from "../lib/backend/bearer-token";
 import { extractAuthenticatedUserToken, isAllowedSupabaseApiKey } from "../supabase/functions/navayi-content-api/bearer-token";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.restoreAllMocks(); errorReporter.clear(); performanceMonitor.clear(); });
 
 describe("bearer token precedence", () => {
   it("prefers an explicit request token, then the active user session, then the public fallback", () => {
@@ -57,6 +59,8 @@ describe("shared backend transport contract", () => {
       code: "OFFLINE",
       retryable: true,
     });
+    expect(errorReporter.getRecent()).toMatchObject([{ source: "backend", code: "BACKEND_OFFLINE", occurrences: 1 }]);
+    expect(performanceMonitor.getSummary("backend")).toMatchObject({ samples: 1, failures: 1 });
   });
 
   it("times out and reports a normalized timeout error", async () => {

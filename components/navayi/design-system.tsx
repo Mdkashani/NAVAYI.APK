@@ -41,6 +41,7 @@ export function Chip({ label, selected = false, disabled = false, accent = "teal
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected, disabled }}
+      hitSlop={6}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [ds.chip, { borderColor: selected ? tint : COLORS.border, backgroundColor: selected ? alpha(accent, "22") : "transparent" }, disabled && { opacity: 0.4 }, pressed && { opacity: 0.8 }]}
@@ -128,7 +129,7 @@ export function StatePanel({ kind, title, message, onRetry }: { kind: "loading" 
 const ds = StyleSheet.create({
   card: { backgroundColor: COLORS.surface, borderColor: COLORS.border, borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg, overflow: "hidden" },
   cardBar: { position: "absolute", top: 0, bottom: 0, left: 0, width: 3, backgroundColor: COLORS.primary },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: RADII.pill, paddingHorizontal: 12, minHeight: 36 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: RADII.pill, paddingHorizontal: 12, minWidth: 48, minHeight: 48 },
   chipText: { fontSize: 13, fontWeight: "600" },
   inputLabel: { color: COLORS.muted, fontSize: 12, fontWeight: "700", marginBottom: 6 },
   input: { minHeight: 48, borderWidth: 1, borderRadius: RADII.md, paddingHorizontal: 14, color: COLORS.text, backgroundColor: COLORS.surfaceMuted, fontSize: 15, lineHeight: 22 },
@@ -141,6 +142,6 @@ const ds = StyleSheet.create({
   state: { alignItems: "center", gap: SPACING.sm, padding: SPACING.xxl },
   stateTitle: { color: COLORS.text, fontSize: 16, fontWeight: "700" },
   stateMessage: { color: COLORS.muted, fontSize: 13, lineHeight: 20, textAlign: "center" },
-  retry: { marginTop: SPACING.sm, minHeight: 40, paddingHorizontal: 18, borderRadius: RADII.pill, backgroundColor: COLORS.primary, alignItems: "center", justifyContent: "center" },
+  retry: { marginTop: SPACING.sm, minHeight: 48, paddingHorizontal: 18, borderRadius: RADII.pill, backgroundColor: COLORS.primary, alignItems: "center", justifyContent: "center" },
   retryText: { color: COLORS.ink, fontWeight: "800", fontSize: 13 },
 });

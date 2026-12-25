@@ -1,4 +1,6 @@
 import type { BackendErrorCode } from "./types";
+import { errorReporter } from "../observability/error-reporter";
+import { performanceMonitor } from "../observability/performance-monitor";
 
 export class BackendError extends Error {
   readonly code: BackendErrorCode;
@@ -36,6 +38,8 @@ export function createRequestExecutor(options: RequestExecutorOptions = {}) {
 
     let lastError: BackendError | undefined;
     for (let attempt = 0; attempt <= retries; attempt += 1) {
+      const startedAt = Date.now();
+      const requestBytes = typeof init.body === "string" ? new TextEncoder().encode(init.body).byteLength : 0;
       if (init.signal?.aborted) {
         throw new BackendError("ABORTED", "Backend request was cancelled.", { retryable: false });
       }
@@ -64,11 +68,20 @@ export function createRequestExecutor(options: RequestExecutorOptions = {}) {
             retryable: mayRetry && transient,
           });
         }
-        if (response.status === 204) return undefined as T;
+        if (response.status === 204) {
+          performanceMonitor.record({ category: "backend", outcome: "success", durationMs: Date.now() - startedAt, requestBytes });
+          return undefined as T;
+        }
         const text = await response.text();
-        if (!text) return undefined as T;
+        const responseBytes = new TextEncoder().encode(text).byteLength;
+        if (!text) {
+          performanceMonitor.record({ category: "backend", outcome: "success", durationMs: Date.now() - startedAt, requestBytes, responseBytes });
+          return undefined as T;
+        }
         try {
-          return JSON.parse(text) as T;
+          const parsed = JSON.parse(text) as T;
+          performanceMonitor.record({ category: "backend", outcome: "success", durationMs: Date.now() - startedAt, requestBytes, responseBytes });
+          return parsed;
         } catch {
           throw new BackendError("INVALID_RESPONSE", "Backend returned invalid JSON.");
         }
@@ -88,6 +101,12 @@ export function createRequestExecutor(options: RequestExecutorOptions = {}) {
             cause: error,
           });
         }
+        errorReporter.record({
+          source: "backend",
+          severity: lastError.code === "ABORTED" ? "warning" : "error",
+          code: "BACKEND_" + lastError.code,
+        });
+        performanceMonitor.record({ category: "backend", outcome: "failure", durationMs: Date.now() - startedAt, requestBytes });
       } finally {
         clearTimeout(timeout);
         init.signal?.removeEventListener("abort", externalAbort);

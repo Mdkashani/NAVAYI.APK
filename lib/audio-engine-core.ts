@@ -1,3 +1,6 @@
+import { errorReporter } from "./observability/error-reporter";
+import { performanceMonitor } from "./observability/performance-monitor";
+
 export type AudioSource = string | number | null | { uri: string; headers?: Record<string, string>; name?: string };
 export type RepeatMode = "off" | "track" | "queue";
 export type AudioAnalysisPoint = { timeSeconds: number; rms: number; low: number; mid: number; high: number; transient: number };
@@ -101,22 +104,71 @@ export class AudioEngineController {
     } catch (error) {
       if (generation !== this.generation) return;
       this.publish({ status: "error", playing: false, error: error instanceof Error ? error.message : "Audio initialization failed." });
+      errorReporter.record({ source: "audio", severity: "error", code: "AUDIO_INITIALIZATION_FAILED" });
       throw error;
     }
   }
   async play(): Promise<void> {
     if (!this.snapshot.queue.length) return;
     try { await this.ensureAudioMode(); const playlist = this.ensurePlaylist(); this.activateLockScreenFor(this.snapshot.queue[this.snapshot.currentIndex]); playlist.play(); }
-    catch (error) { this.publish({ status: "error", playing: false, error: error instanceof Error ? error.message : "Audio playback failed." }); throw error; }
+    catch (error) {
+      this.publish({ status: "error", playing: false, error: error instanceof Error ? error.message : "Audio playback failed." });
+      errorReporter.record({ source: "audio", severity: "error", code: "AUDIO_PLAYBACK_FAILED" });
+      throw error;
+    }
   }
   pause(): void { this.playlist?.pause(); this.publish({ playing: false, status: this.snapshot.queue.length ? "paused" : "idle" }); }
   toggle(): Promise<void> { return this.snapshot.playing ? Promise.resolve(this.pause()) : this.play(); }
   next(): void { this.playlist?.next(); }
   previous(): void { this.playlist?.previous(); }
+  skipTo(index: number): void {
+    if (!this.playlist || !Number.isInteger(index) || index < 0 || index >= this.snapshot.queue.length) return;
+    this.playlist.skipTo(index);
+    this.publish({ currentIndex: index, currentTime: 0, duration: 0, error: null });
+    this.activateLockScreenFor(this.snapshot.queue[index]);
+  }
+  waitUntilReady(timeoutMs = 10_000): Promise<boolean> {
+    const startedAt = Date.now();
+    const isReady = () => this.snapshot.currentIndex >= 0 &&
+      (this.snapshot.status === "paused" || this.snapshot.status === "playing" ||
+        this.snapshot.status === "buffering" || this.snapshot.status === "ended");
+    const finishMetric = (ready: boolean) => {
+      performanceMonitor.record({ category: "audio", outcome: ready ? "success" : "failure", durationMs: Date.now() - startedAt });
+      return ready;
+    };
+    if (isReady()) return Promise.resolve(finishMetric(true));
+    if (this.snapshot.status === "error" || !this.snapshot.queue.length ||
+      !Number.isFinite(timeoutMs) || timeoutMs <= 0) return Promise.resolve(finishMetric(false));
+    return new Promise((resolve) => {
+      let timeout: ReturnType<typeof setTimeout> | null = null;
+      let unsubscribe: (() => void) | null = null;
+      let settled = false;
+      const finish = (ready: boolean) => {
+        if (settled) return;
+        settled = true;
+        if (timeout) clearTimeout(timeout);
+        unsubscribe?.();
+        resolve(finishMetric(ready));
+      };
+      unsubscribe = this.subscribe(() => {
+        if (isReady()) finish(true);
+        else if (this.snapshot.status === "error" || !this.snapshot.queue.length) finish(false);
+      });
+      timeout = setTimeout(() => finish(isReady()), timeoutMs);
+      if (isReady()) finish(true);
+    });
+  }
   async seekTo(seconds: number): Promise<void> {
     if (!this.playlist || !Number.isFinite(seconds)) return;
+    const startedAt = Date.now();
     const upperBound = this.snapshot.duration > 0 ? this.snapshot.duration : Math.max(0, seconds);
-    await this.playlist.seekTo(Math.min(Math.max(0, seconds), upperBound));
+    try {
+      await this.playlist.seekTo(Math.min(Math.max(0, seconds), upperBound));
+      performanceMonitor.record({ category: "audio", outcome: "success", durationMs: Date.now() - startedAt });
+    } catch (error) {
+      performanceMonitor.record({ category: "audio", outcome: "failure", durationMs: Date.now() - startedAt });
+      throw error;
+    }
   }
   setVolume(volume: number): void {
     if (!Number.isFinite(volume)) return;

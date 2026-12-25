@@ -1,4 +1,4 @@
-import { AXIOS_TIMEOUT_MS, ONE_YEAR_MS } from "../../shared/const.js";
+import { AXIOS_TIMEOUT_MS } from "../../shared/const.js";
 import { ForbiddenError } from "../../shared/_core/errors.js";
 import axios, { type AxiosInstance } from "axios";
 import type { Request } from "express";
@@ -6,6 +6,7 @@ import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
 import * as db from "../db";
 import { ENV } from "./env";
+import { isSessionVersionCurrent } from "./session-version";
 import { currentSessionCookie } from "./cookies";
 import type {
   ExchangeTokenRequest,
@@ -22,7 +23,10 @@ export type SessionPayload = {
   openId: string;
   appId: string;
   name: string;
+  sessionVersion?: number;
 };
+
+const DEFAULT_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
@@ -140,11 +144,13 @@ class SDKServer {
     openId: string,
     options: { expiresInMs?: number; name?: string } = {},
   ): Promise<string> {
+    const user = await db.getUserByOpenId(openId);
     return this.signSession(
       {
         openId,
         appId: ENV.appId,
         name: options.name || "",
+        sessionVersion: user?.sessionVersion ?? 0,
       },
       options,
     );
@@ -155,7 +161,7 @@ class SDKServer {
     options: { expiresInMs?: number } = {},
   ): Promise<string> {
     const issuedAt = Date.now();
-    const expiresInMs = options.expiresInMs ?? ONE_YEAR_MS;
+    const expiresInMs = options.expiresInMs ?? DEFAULT_SESSION_TTL_MS;
     const expirationSeconds = Math.floor((issuedAt + expiresInMs) / 1000);
     const secretKey = this.getSessionSecret();
 
@@ -163,6 +169,7 @@ class SDKServer {
       openId: payload.openId,
       appId: payload.appId,
       name: payload.name,
+      sessionVersion: payload.sessionVersion ?? 0,
     })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
       .setExpirationTime(expirationSeconds)
@@ -171,7 +178,7 @@ class SDKServer {
 
   async verifySession(
     cookieValue: string | undefined | null,
-  ): Promise<{ openId: string; appId: string; name: string } | null> {
+  ): Promise<{ openId: string; appId: string; name: string; sessionVersion: number } | null> {
     if (!cookieValue) {
       console.warn("[Auth] Missing session cookie");
       return null;
@@ -183,8 +190,10 @@ class SDKServer {
         algorithms: ["HS256"],
       });
       const { openId, appId, name } = payload as Record<string, unknown>;
+      const sessionVersion = payload.sessionVersion === undefined ? 0 : payload.sessionVersion;
 
-      if (!isNonEmptyString(openId) || !isNonEmptyString(appId) || !isNonEmptyString(name)) {
+      if (!isNonEmptyString(openId) || !isNonEmptyString(appId) || !isNonEmptyString(name) ||
+        typeof sessionVersion !== "number" || !Number.isInteger(sessionVersion) || sessionVersion < 0) {
         console.warn("[Auth] Session payload missing required fields");
         return null;
       }
@@ -193,6 +202,7 @@ class SDKServer {
         openId,
         appId,
         name,
+        sessionVersion,
       };
     } catch {
       console.warn("[Auth] Session verification failed");
@@ -271,6 +281,9 @@ class SDKServer {
     if (!user) {
       throw ForbiddenError("User not found");
     }
+    if (!isSessionVersionCurrent(session.sessionVersion, user.sessionVersion ?? 0)) {
+      throw ForbiddenError("Session has been revoked");
+    }
 
     await db.upsertUser({
       openId: user.openId,
@@ -298,6 +311,7 @@ function buildCronUser(userInfo: GetUserInfoWithJwtResponse): AuthenticatedUser 
     email: null,
     loginMethod: null,
     role: "user",
+    sessionVersion: 0,
     createdAt: now,
     updatedAt: now,
     lastSignedIn: now,

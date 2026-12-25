@@ -18,6 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { COLORS, type Accent, type AudioItem, type Mood } from "@/constants/navayi";
 import { accentColor } from "./tokens";
+import { hitSlopForTarget } from "@/lib/accessibility/metrics";
 
 export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.ink },
@@ -143,13 +144,14 @@ export function IconButton({
       disabled={disabled}
       onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
-        localStyles.iconButton,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: filled ? COLORS.primary : COLORS.surfaceMuted },
+        { width: size + 2 * hitSlopForTarget(size, size), height: size + 2 * hitSlopForTarget(size, size), alignItems: "center", justifyContent: "center" },
         pressed && !disabled && { opacity: 0.72, transform: [{ scale: 0.96 }] },
         disabled && { opacity: 0.42 },
       ]}
     >
-      <Ionicons name={icon} size={20} color={filled ? COLORS.ink : tint} />
+      <View style={[localStyles.iconButton, { width: size, height: size, borderRadius: size / 2, backgroundColor: filled ? COLORS.primary : COLORS.surfaceMuted }]}>
+        <Ionicons name={icon} size={20} color={filled ? COLORS.ink : tint} />
+      </View>
     </Pressable>
   );
 }
@@ -175,7 +177,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
     <View style={[styles.between, { marginTop: 26, marginBottom: 14 }]}> 
       <Text style={styles.sectionTitle}>{title}</Text>
       {action && (
-        <Pressable onPress={onAction} style={({ pressed }) => pressed && { opacity: 0.6 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={action} hitSlop={4} onPress={onAction} style={({ pressed }) => [ { minHeight: 48, minWidth: 48, alignItems: "center", justifyContent: "center" }, pressed && { opacity: 0.6 }]}>
           <Text style={localStyles.link}>{action}</Text>
         </Pressable>
       )}
@@ -383,7 +385,7 @@ export function ToggleRow({ icon, title, subtitle, value, onValueChange }: { ico
         <Text style={localStyles.audioTitle}>{title}</Text>
         <Text style={localStyles.audioMeta}>{subtitle}</Text>
       </View>
-      <Switch value={value} onValueChange={onValueChange} trackColor={{ false: COLORS.border, true: `${COLORS.lavender}80` }} thumbColor={value ? COLORS.lavender : COLORS.muted} />
+      <Switch accessibilityRole="switch" accessibilityLabel={title} accessibilityHint={subtitle} accessibilityState={{ checked: value }} value={value} onValueChange={onValueChange} trackColor={{ false: COLORS.border, true: `${COLORS.lavender}80` }} thumbColor={value ? COLORS.lavender : COLORS.muted} />
     </View>
   );
 }

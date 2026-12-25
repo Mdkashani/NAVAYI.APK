@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - chatgpt/library-backend-integration
+      - chatgpt/navayi-quality-ops
   workflow_dispatch:
 
 permissions:

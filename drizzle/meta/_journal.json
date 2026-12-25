@@ -29,6 +29,13 @@
       "when": 1798027200000,
       "tag": "0003_user_library_history_memories",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1798156800000,
+      "tag": "0004_user_session_version",
+      "breakpoints": true
     }
   ]
 }

@@ -156,7 +156,7 @@ export default function LibraryScreen() {
 
 const libraryStyles = StyleSheet.create({
   filterWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 22 },
-  filter: { borderRadius: 20, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surfaceMuted, paddingHorizontal: 13, paddingVertical: 9 },
+  filter: { minWidth: 48, minHeight: 48, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surfaceMuted, paddingHorizontal: 13, paddingVertical: 9 },
   filterActive: { backgroundColor: COLORS.lavender, borderColor: COLORS.lavender },
   filterText: { color: COLORS.muted, fontSize: 12, fontWeight: "700" },
   state: { textAlign: "center", paddingVertical: 24 },
@@ -169,7 +169,7 @@ const libraryStyles = StyleSheet.create({
   memoryHeading: { color: COLORS.text, fontSize: 15, fontWeight: "800", marginBottom: 10 },
   input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11, color: COLORS.text, marginTop: 8, fontSize: 13 },
   multiline: { minHeight: 94, textAlignVertical: "top" },
-  saveButton: { backgroundColor: COLORS.teal, borderRadius: 13, alignItems: "center", padding: 12, marginTop: 10 },
+  saveButton: { minHeight: 48, backgroundColor: COLORS.teal, borderRadius: 13, alignItems: "center", justifyContent: "center", paddingHorizontal: 12, marginTop: 10 },
   saveText: { color: COLORS.ink, fontWeight: "800" },
   privacyNote: { color: COLORS.muted, fontSize: 10, lineHeight: 15, marginTop: 9 },
   memoryCard: { borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 12, marginTop: 12, gap: 6 },

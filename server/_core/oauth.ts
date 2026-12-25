@@ -1,7 +1,8 @@
 import { ONE_YEAR_MS } from "../../shared/const.js";
 import type { Express, Request, Response } from "express";
-import { getUserByOpenId, upsertUser } from "../db";
+import { getUserByOpenId, incrementUserSessionVersion, upsertUser } from "../db";
 import {
+  currentSessionCookie,
   getSessionCookieName,
   getSessionCookieOptions,
 } from "./cookies";
@@ -137,7 +138,20 @@ export function registerOAuthRoutes(app: Express) {
     }
   });
 
-  app.post("/api/auth/logout", (req: Request, res: Response) => {
+  app.post("/api/auth/logout", async (req: Request, res: Response) => {
+    const authHeader = req.headers.authorization || req.headers.Authorization;
+    const token = typeof authHeader === "string" && authHeader.startsWith("Bearer ")
+      ? authHeader.slice("Bearer ".length).trim()
+      : currentSessionCookie(req);
+    const session = await sdk.verifySession(token);
+    if (session && !session.openId.startsWith("cron_")) {
+      try {
+        await incrementUserSessionVersion(session.openId);
+      } catch {
+        res.status(503).json({ error: "Session revocation unavailable" });
+        return;
+      }
+    }
     const cookieOptions = getSessionCookieOptions(req);
     res.clearCookie(getSessionCookieName(req), {
       ...cookieOptions,

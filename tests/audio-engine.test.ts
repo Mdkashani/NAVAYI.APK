@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AudioEngineController, type AudioSource, type PlaylistPort, type PlaylistStatus } from "../lib/audio-engine-core";
+import { errorReporter } from "../lib/observability/error-reporter";
+import { performanceMonitor } from "../lib/observability/performance-monitor";
 class FakePlaylist implements PlaylistPort {
   currentIndex = -1; currentTime = 0; duration = 0; playing = false; volume = 1; loop: "none" | "single" | "all" = "none";
   sources: AudioSource[] = []; destroyed = false; lockScreenActive = false;
@@ -27,11 +29,60 @@ class FakePlaylist implements PlaylistPort {
 const track = (id: string, title = "Same title") => ({ id, title, source: `https://cdn.example.test/${id}.mp3` });
 describe("AudioEngineController", () => {
   let playlist: FakePlaylist; let engine: AudioEngineController; const configure = vi.fn(async () => {});
-  beforeEach(() => { playlist = new FakePlaylist(); configure.mockClear(); engine = new AudioEngineController(() => playlist, configure); });
+  beforeEach(() => { playlist = new FakePlaylist(); configure.mockClear(); errorReporter.clear(); performanceMonitor.clear(); engine = new AudioEngineController(() => playlist, configure); });
   it("creates one runtime and configures audio once", async () => { await engine.setQueue([track("a")], true); await engine.play(); expect(configure).toHaveBeenCalledTimes(1); });
   it("rejects duplicate IDs and missing sources", async () => {
     await expect(engine.setQueue([track("a"), track("a", "Other")])).rejects.toThrow("unique");
     await expect(engine.setQueue([{ id: "x", title: "No source", source: null }])).rejects.toThrow("source is missing");
+  });
+  it("records a privacy-safe diagnostic when audio initialization fails", async () => {
+    const failingEngine = new AudioEngineController(() => playlist, async () => { throw new Error("private provider response"); });
+    await expect(failingEngine.setQueue([track("broken")])).rejects.toThrow("private provider response");
+    expect(errorReporter.getRecent()).toMatchObject([{ source: "audio", severity: "error", code: "AUDIO_INITIALIZATION_FAILED" }]);
+    expect(JSON.stringify(errorReporter.getRecent())).not.toContain("private provider response");
+  });
+  it("records audio readiness latency without track metadata", async () => {
+    await engine.setQueue([track("private-track-id")]);
+    const ready = engine.waitUntilReady(1_000);
+    playlist.emit({ currentIndex: 0, currentTime: 0, duration: 90, didJustFinish: false, isBuffering: false, isLoaded: true, playing: false });
+    await expect(ready).resolves.toBe(true);
+    expect(performanceMonitor.getSummary("audio")).toMatchObject({ samples: 1, failures: 0 });
+    expect(JSON.stringify(performanceMonitor.getSummary("audio"))).not.toContain("private-track-id");
+  });
+  it("records seek latency and failure outcome", async () => {
+    await engine.setQueue([track("seek")]);
+    await engine.seekTo(12);
+    expect(performanceMonitor.getSummary("audio")).toMatchObject({ samples: 1, failures: 0 });
+  });
+  it("treats a loaded but buffering stream as seek-ready", async () => {
+    await engine.setQueue([track("buffering")]);
+    const ready = engine.waitUntilReady(1_000);
+    playlist.emit({ currentIndex: 0, currentTime: 0, duration: 90, didJustFinish: false, isBuffering: true, isLoaded: true, playing: false });
+    await expect(ready).resolves.toBe(true);
+  });
+  it("returns false when the native playlist does not become ready in time", async () => {
+    vi.useFakeTimers();
+    try {
+      await engine.setQueue([track("slow")]);
+      const ready = engine.waitUntilReady(500);
+      await vi.advanceTimersByTimeAsync(500);
+      await expect(ready).resolves.toBe(false);
+      expect(performanceMonitor.getSummary("audio")).toMatchObject({ samples: 1, failures: 1 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("supports next and previous navigation within the queue", async () => {
+    await engine.setQueue([track("first"), track("second")]);
+    engine.next();
+    expect(engine.getSnapshot().currentIndex).toBe(1);
+    engine.previous();
+    expect(engine.getSnapshot().currentIndex).toBe(0);
+  });
+  it("supports restoring a saved queue index", async () => {
+    await engine.setQueue([track("first"), track("second")]);
+    engine.skipTo(1);
+    expect(engine.getSnapshot().currentIndex).toBe(1);
   });
   it("maps runtime status to playing and real progress", async () => {
     await engine.setQueue([track("a")]); playlist.emit({ currentIndex: 0, currentTime: 12.5, duration: 80, didJustFinish: false, isBuffering: false, isLoaded: true, playing: true });
@@ -47,6 +98,7 @@ describe("AudioEngineController", () => {
   it("clamps seek and volume", async () => {
     await engine.setQueue([track("a")]); playlist.emit({ currentIndex: 0, currentTime: 0, duration: 30, didJustFinish: false, isBuffering: false, isLoaded: true, playing: false });
     await engine.seekTo(99); engine.setVolume(4); expect(playlist.currentTime).toBe(30); expect(engine.getSnapshot().volume).toBe(1);
+    expect(performanceMonitor.getSummary("audio").samples).toBe(1);
   });
   it("maps repeat modes to SDK loop values", async () => {
     engine.setRepeat("track"); await engine.setQueue([track("a")]); expect(playlist.loop).toBe("single");

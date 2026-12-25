@@ -56,7 +56,7 @@ export default function PlayerScreen() {
           <Pressable accessibilityRole="adjustable" accessibilityLabel="Seek audio position" disabled={!hasTrack || player.duration <= 0 || progressWidth <= 0} onPress={(event) => {
             const position = Math.max(0, Math.min(1, event.nativeEvent.locationX / progressWidth));
             void seekPlayer(position * player.duration);
-          }} style={{ paddingVertical: 8 }}>
+          }} style={{ minHeight: 48, justifyContent: "center", paddingVertical: 8 }}>
             <ProgressBar progress={progress} color={COLORS.lavender} height={5} />
           </Pressable>
         </View>

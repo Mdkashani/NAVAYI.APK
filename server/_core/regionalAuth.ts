@@ -9,15 +9,25 @@ const scrypt = promisify(scryptCallback);
 
 type Credentials = { email?: unknown; password?: unknown; name?: unknown };
 
-function readCredentials(req: Request): { email: string; password: string; name: string } {
-  const body = (req.body ?? {}) as Credentials;
+export function parseRegionalCredentials(input: unknown): { email: string; password: string; name: string } {
+  const body = input && typeof input === "object" && !Array.isArray(input) ? input as Credentials : {};
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  const name = typeof body.name === "string" && body.name.trim() ? body.name.trim() : email.split("@")[0] || "NAVAYI listener";
-  if (!email || !email.includes("@") || password.length < 8) {
-    throw new Error("A valid email and a password with at least 8 characters are required.");
+  const name = typeof body.name === "string" && body.name.trim()
+    ? body.name.trim()
+    : email.split("@")[0] || "NAVAYI listener";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
+    throw new Error("A valid email address is required.");
   }
+  if (password.length < 8 || password.length > 128) {
+    throw new Error("Password must contain 8 to 128 characters.");
+  }
+  if (name.length > 80) throw new Error("Display name must be 80 characters or fewer.");
   return { email, password, name };
+}
+
+function readCredentials(req: Request): { email: string; password: string; name: string } {
+  return parseRegionalCredentials(req.body);
 }
 
 async function hashPassword(password: string) {
@@ -102,7 +112,17 @@ export function registerRegionalAuthRoutes(app: Express) {
     }
   });
 
-  app.post("/api/regional/auth/sign-out", (_req: Request, res: Response) => {
-    res.status(204).send();
+  app.post("/api/regional/auth/sign-out", async (req: Request, res: Response) => {
+    const session = await sdk.verifySession(bearerToken(req));
+    if (!session) {
+      res.status(204).send();
+      return;
+    }
+    try {
+      await db.incrementUserSessionVersion(session.openId);
+      res.status(204).send();
+    } catch {
+      res.status(503).json({ error: "Session revocation unavailable" });
+    }
   });
 }

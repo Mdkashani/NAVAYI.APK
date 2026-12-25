@@ -76,6 +76,12 @@ describe("Mobile API origin and cookie isolation", () => {
     ]);
   });
 
+  it("does not trust remote HTTP preview origins", () => {
+    vi.stubEnv("EXPO_PACKAGER_PROXY_URL", "http://8081-sandbox.remote.example.test");
+    vi.stubEnv("EXPO_WEB_PREVIEW_URL", "http://8328-sandbox.remote.example.test");
+    expect([...trustedExpoWebOrigins()]).toEqual([]);
+  });
+
   it.each(["GET", "POST", "OPTIONS"])(
     "rejects credentialed %s from an unpaired web origin",
     async (method) => {
@@ -179,6 +185,16 @@ describe("Mobile API origin and cookie isolation", () => {
     const native = await fetch(`${base}/write`, { method: "POST" });
     expect(native.status).toBe(200);
     expect(native.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("does not trust an unverified forwarded-proto header for secure cookies", () => {
+    const options = getSessionCookieOptions({
+      protocol: "http",
+      headers: { "x-forwarded-proto": "https" },
+      hostname: "api.example.test",
+    } as unknown as Request);
+    expect(options.secure).toBe(false);
+    expect(options.sameSite).toBe("lax");
   });
 
   it("keeps session cookies host-only across different sandbox API hosts", () => {
