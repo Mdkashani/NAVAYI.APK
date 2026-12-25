@@ -117,8 +117,7 @@ export function registerRegionalAuthRoutes(app: Express) {
     try {
       user = await sdk.authenticateRequest(req);
     } catch {
-      // Idempotent logout: an expired or missing token is already unusable.
-      res.status(204).send();
+      res.status(401).json({ error: "Session is not valid" });
       return;
     }
     try {
