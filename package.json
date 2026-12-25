@@ -120,7 +120,7 @@
       "qs": "6.16.1",
       "yaml": "2.8.3",
       "postcss-selector-parser": "6.1.6",
-      "minimatch@^10": "11.0.8",
+      "minimatch@^10": "11.0.10",
       "terser": "5.51.3",
       "css-select": "6.0.0",
       "css-what": "8.1.0",
@@ -136,7 +136,8 @@
       "esbuild@^0.18.20": "0.25.12",
       "@expo/cli": "58.1.27",
       "vite": "6.4.6",
-      "esbuild@^0.21.0": "0.25.12"
+      "esbuild@^0.21.0": "0.25.12",
+      "@babel/core": "7.29.6"
     }
   },
   "engines": {
