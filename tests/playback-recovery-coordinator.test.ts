@@ -107,6 +107,26 @@ describe("playback recovery coordinator", () => {
     await expect(coordinator.prepare()).resolves.toBeNull();
   });
 
+  it("isolates persisted recovery snapshots between accounts across coordinator instances", async () => {
+    const storage = memoryStore();
+    const makeCoordinator = (userId: string) => createPlaybackRecoveryCoordinator({
+      storage,
+      getCurrentUser: async () => ({ id: userId }),
+      getContent: async (id: string) => ({ id }),
+      toTrack: (record: { id: string }) => track(record.id),
+      setQueue: vi.fn(), setVolume: vi.fn(), setRepeat: vi.fn(), skipTo: vi.fn(),
+      waitUntilReady: vi.fn(async () => true), seekTo: vi.fn(), play: vi.fn(),
+      now: () => 10_500,
+    });
+    await makeCoordinator("user-a").save({
+      trackIds: ["private-a"], currentIndex: 0, positionSeconds: 12, volume: 0.7, repeat: "off",
+    });
+    await expect(makeCoordinator("user-b").prepare()).resolves.toBeNull();
+    await expect(makeCoordinator("user-a").prepare()).resolves.toMatchObject({
+      snapshot: { trackIds: ["private-a"] },
+    });
+  });
+
   it("resolves all saved stable IDs before offering a resume action", async () => {
     const storage = memoryStore();
     await storage.setItem("navayi.playback-recovery.v1", JSON.stringify({ version: 1, ...snapshot }));
