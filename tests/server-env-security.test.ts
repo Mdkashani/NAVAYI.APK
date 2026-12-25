@@ -6,6 +6,7 @@ const validProduction = {
   cookieSecret: "a-production-secret-with-at-least-32-characters",
   databaseUrl: "mysql://navayi:secret@db.example.test/navayi",
   appId: "navayi-production",
+  trustProxyHops: "1",
   forgeApiUrl: "https://forge.example.test",
   forgeApiKey: "server-only-key",
 };
@@ -18,6 +19,11 @@ describe("production server environment validation", () => {
   it("rejects missing or weak JWT signing secrets", () => {
     expect(validateServerEnvironment({ ...validProduction, cookieSecret: "" })).toContain("cookieSecret");
     expect(validateServerEnvironment({ ...validProduction, cookieSecret: "short" })).toContain("cookieSecret");
+  });
+
+  it("rejects missing or invalid trusted proxy hop configuration", () => {
+    expect(validateServerEnvironment({ ...validProduction, trustProxyHops: "" })).toContain("trustProxyHops");
+    expect(validateServerEnvironment({ ...validProduction, trustProxyHops: "not-a-number" })).toContain("trustProxyHops");
   });
 
   it("rejects missing database and project identity configuration", () => {
