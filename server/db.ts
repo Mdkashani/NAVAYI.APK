@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { audioContents, type AudioContent, type InsertUser, libraryItems, listeningHistory, userMemories, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -154,4 +154,18 @@ export async function updateUserDisplayName(userId: number, displayName: string)
   await db.update(users).set({ name: displayName }).where(eq(users.id, userId));
   const result = await db.select().from(users).where(eq(users.id, userId)).limit(1);
   return result[0] ?? null;
+}
+
+
+/** Only published catalog assets or assets owned by the authenticated user may be signed. */
+export async function canAccessStorageKey(userId: number, key: string): Promise<boolean> {
+  const database = await getDb();
+  if (!database) throw new Error("Database is not configured");
+  const result = await database.select({ id: audioContents.id }).from(audioContents)
+    .where(and(
+      or(eq(audioContents.storageKey, key), eq(audioContents.artworkKey, key)),
+      or(eq(audioContents.isPublished, true), eq(audioContents.createdBy, userId)),
+    ))
+    .limit(1);
+  return result.length > 0;
 }
