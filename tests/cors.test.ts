@@ -76,6 +76,12 @@ describe("Mobile API origin and cookie isolation", () => {
     ]);
   });
 
+  it("does not trust remote HTTP preview origins", () => {
+    vi.stubEnv("EXPO_PACKAGER_PROXY_URL", "http://8081-sandbox.remote.example.test");
+    vi.stubEnv("EXPO_WEB_PREVIEW_URL", "http://8328-sandbox.remote.example.test");
+    expect([...trustedExpoWebOrigins()]).toEqual([]);
+  });
+
   it.each(["GET", "POST", "OPTIONS"])(
     "rejects credentialed %s from an unpaired web origin",
     async (method) => {
