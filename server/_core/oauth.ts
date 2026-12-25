@@ -1,6 +1,6 @@
 import { ONE_YEAR_MS } from "../../shared/const.js";
 import type { Express, Request, Response } from "express";
-import { getUserByOpenId, upsertUser } from "../db";
+import { getUserByOpenId, incrementUserSessionVersion, upsertUser } from "../db";
 import {
   getSessionCookieName,
   getSessionCookieOptions,
@@ -137,7 +137,17 @@ export function registerOAuthRoutes(app: Express) {
     }
   });
 
-  app.post("/api/auth/logout", (req: Request, res: Response) => {
+  app.post("/api/auth/logout", async (req: Request, res: Response) => {
+    try {
+      const user = await sdk.authenticateRequest(req);
+      if (!user.isCron) await incrementUserSessionVersion(user.openId);
+    } catch (error) {
+      // An absent or already-expired session can still be cleared locally.
+      if (error instanceof Error && error.message.includes("Database")) {
+        res.status(503).json({ error: "Session revocation unavailable" });
+        return;
+      }
+    }
     const cookieOptions = getSessionCookieOptions(req);
     res.clearCookie(getSessionCookieName(req), {
       ...cookieOptions,
