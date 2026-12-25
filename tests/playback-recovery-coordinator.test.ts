@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPlaybackRecoveryCoordinator } from "../lib/recovery/playback-recovery-coordinator";
+import { createPlaybackRecoveryCoordinator, playbackRecoveryStorageKey } from "../lib/recovery/playback-recovery-coordinator";
 import type { PlaybackRecoveryInput } from "../lib/recovery/playback-recovery";
 
 const snapshot: PlaybackRecoveryInput = {
@@ -129,7 +129,7 @@ describe("playback recovery coordinator", () => {
 
   it("resolves all saved stable IDs before offering a resume action", async () => {
     const storage = memoryStore();
-    await storage.setItem("navayi.playback-recovery.v1", JSON.stringify({ version: 1, ...snapshot }));
+    await storage.setItem(playbackRecoveryStorageKey("user-a"), JSON.stringify({ version: 1, ...snapshot }));
     const getContent = vi.fn(async (id: string) => ({ id }));
     const coordinator = createPlaybackRecoveryCoordinator({
       storage,
@@ -148,7 +148,7 @@ describe("playback recovery coordinator", () => {
 
   it("clears recovery if any saved item is no longer available", async () => {
     const storage = memoryStore();
-    await storage.setItem("navayi.playback-recovery.v1", JSON.stringify({ version: 1, ...snapshot }));
+    await storage.setItem(playbackRecoveryStorageKey("user-a"), JSON.stringify({ version: 1, ...snapshot }));
     const coordinator = createPlaybackRecoveryCoordinator({
       storage,
       getCurrentUser: async () => ({ id: "user-a" }),
@@ -183,7 +183,7 @@ describe("playback recovery coordinator", () => {
 
   it("resumes only after explicit invocation and applies saved state before play", async () => {
     const storage = memoryStore();
-    await storage.setItem("navayi.playback-recovery.v1", JSON.stringify({ version: 1, ...snapshot }));
+    await storage.setItem(playbackRecoveryStorageKey("user-a"), JSON.stringify({ version: 1, ...snapshot }));
     const calls: string[] = [];
     const coordinator = createPlaybackRecoveryCoordinator({
       storage,
