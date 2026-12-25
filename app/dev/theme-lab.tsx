@@ -81,7 +81,7 @@ export default function ThemeLabScreen() {
       <InfoBanner icon="shield-checkmark-outline" accent="teal" title="Prototype boundary" body="Voice generation and memory processing are represented as product surfaces; no permanent recording is implied here." />
 
       <Text style={[styles.eyebrow, labStyles.sectionEyebrow]}>PLAYER CONTEXT</Text>
-      <MiniPlayer playing={playing} onPlayingChange={setPlaying} />
+      <MiniPlayer title="Preview audio" subtitle="Visual test only · no playback" playing={playing} onPlayingChange={setPlaying} />
     </NavayiScreen>
   );
 }
