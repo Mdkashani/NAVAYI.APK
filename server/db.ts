@@ -1,4 +1,4 @@
-import { and, desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { audioContents, type AudioContent, type InsertUser, libraryItems, listeningHistory, userMemories, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -168,4 +168,18 @@ export async function canAccessStorageKey(userId: number, key: string): Promise<
     ))
     .limit(1);
   return result.length > 0;
+}
+
+
+/** Invalidate all previously issued server JWTs for this account. */
+export async function incrementUserSessionVersion(openId: string): Promise<number> {
+  const database = await getDb();
+  if (!database) throw new Error("Database is not configured");
+  await database.update(users)
+    .set({ sessionVersion: sql`${users.sessionVersion} + 1` })
+    .where(eq(users.openId, openId));
+  const result = await database.select({ sessionVersion: users.sessionVersion })
+    .from(users).where(eq(users.openId, openId)).limit(1);
+  if (!result[0]) throw new Error("User not found while revoking sessions");
+  return result[0].sessionVersion;
 }
