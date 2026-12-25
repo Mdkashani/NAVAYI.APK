@@ -309,6 +309,7 @@ function buildCronUser(userInfo: GetUserInfoWithJwtResponse): AuthenticatedUser 
     email: null,
     loginMethod: null,
     role: "user",
+    sessionVersion: 0,
     createdAt: now,
     updatedAt: now,
     lastSignedIn: now,
