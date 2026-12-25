@@ -18,6 +18,7 @@ import {
   SectionHeader,
   styles,
 } from "@/components/navayi/ui";
+import { HouseScene, type HouseHotspot } from "@/components/navayi/house-scene";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -28,6 +29,19 @@ export default function HomeScreen() {
     Focus: "/explore",
     "Feel close": "/voice",
     Explore: "/explore",
+  };
+  const openHouseHotspot = (hotspot: HouseHotspot) => {
+    const routes: Partial<Record<HouseHotspot, "/explore" | "/voice" | "/sleep" | "/vip" | "/memory">> = {
+      courtyard: "/explore",
+      window: "/explore",
+      garden: "/explore",
+      gramophone: "/voice",
+      bed: "/sleep",
+      chest: "/vip",
+      library: "/memory",
+    };
+    const route = routes[hotspot];
+    if (route) router.push(route);
   };
   return (
     <NavayiScreen>
@@ -54,6 +68,8 @@ export default function HomeScreen() {
           <LivingLight accent={selectedMood.accent} progress={0.18} />
         </View>
       </AmbientBackdrop>
+
+      <HouseScene onHotspot={openHouseHotspot} />
 
       <SectionHeader title="How are you arriving?" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 18 }}>
