@@ -36,8 +36,6 @@ export function playbackRecoveryStorageKey(ownerId: string, storageKey = DEFAULT
   return `${storageKey}.account.${ownerNamespace(ownerId)}`;
 }
 
-function ownerNamespace(ownerId: string): string {
-
 /**
  * Produces a stable, non-reversible namespace fingerprint for a server-issued account ID.
  * This is an isolation key, not an authentication or cryptographic integrity mechanism.
