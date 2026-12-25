@@ -108,3 +108,29 @@
 - A5: this operational document added; release evidence must be updated after each verified run.
 - CI run 51594938551 on commit ed0cc3fcfb4be8bf2c56dfd3df3419d3ce4c674d: Deno check, TypeScript, lint, Vitest and Expo web export all passed. Vitest: 131 passed, 1 skipped. Lint: 0 errors and 7 warnings in existing app/house files not changed by this PR.
 - Android build and physical Galaxy A16 runtime acceptance: not verified for this branch.
+
+
+## Pre-launch security audit — in progress
+
+### Code-level controls added in this branch
+
+- `server/_core/storageProxy.ts` now requires an authenticated user and checks the requested key against published catalog assets or assets owned by that user before issuing a signed URL.
+- `supabase/functions/navayi-content-api/index.ts` now scopes Library, History and Memory reads, updates and deletes to the authenticated user ID in addition to relying on Supabase RLS.
+- `server/_core/env.ts` rejects Production startup when the JWT signing secret is shorter than 32 characters, database URL or app ID is missing, storage credentials are incomplete, configured service URLs are not HTTPS, or trusted proxy hops are not explicitly configured.
+- Express request bodies are bounded (1 MB JSON, 100 KB URL-encoded); baseline security response headers are applied and `X-Powered-By` is disabled.
+- Remote CORS origins must use HTTPS. Secure-cookie detection uses Express's configured trusted-proxy policy rather than trusting a raw forwarded-proto header.
+- Regional auth inputs now validate email shape and bound email, password and display-name lengths.
+- `.gitignore` now excludes `.env` and environment-specific files while preserving example templates.
+- Production dependency versions and transitive overrides were updated after the first audit found 3 critical and 54 high advisories. Final post-update audit and full CI verification are pending.
+
+### Open security gates — not yet cleared
+
+- Regional JWTs are long-lived and server-side revocation is not implemented; sign-out currently clears client credentials but does not revoke a stolen token.
+- Regional sign-in/sign-up and Supabase Edge endpoints have no verified distributed rate limiter.
+- OAuth state is an encoded redirect value; a cryptographically random, session-bound anti-CSRF state flow has not been demonstrated.
+- Password-reset flow is not implemented; there are no reset links whose expiry can be verified.
+- No general upload endpoint with enforced MIME/type and size policy is present in the reviewed API. Supabase Storage bucket policies and limits require dashboard verification.
+- TLS termination, ingress isolation, database TLS/firewall/backups, trusted proxy hop count, production debug settings, RLS policy deployment, Git-history secret scanning and key rotation require infrastructure/owner verification.
+- No production payment flow was found in the reviewed API; price/payment verification is not applicable until billing is introduced.
+
+Do not mark this audit complete or release-ready until the open gates are resolved or explicitly accepted by the owner, and all final CI/security scans pass.
