@@ -28,4 +28,6 @@ jobs:
       - run: pnpm check
       - run: pnpm lint
       - run: pnpm test
+      - name: Build server bundle
+        run: pnpm build
       - run: pnpm exec expo export --platform web
