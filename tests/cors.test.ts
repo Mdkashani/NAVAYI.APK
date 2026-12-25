@@ -187,6 +187,16 @@ describe("Mobile API origin and cookie isolation", () => {
     expect(native.headers.get("access-control-allow-origin")).toBeNull();
   });
 
+  it("does not trust an unverified forwarded-proto header for secure cookies", () => {
+    const options = getSessionCookieOptions({
+      protocol: "http",
+      headers: { "x-forwarded-proto": "https" },
+      hostname: "api.example.test",
+    } as Request);
+    expect(options.secure).toBe(false);
+    expect(options.sameSite).toBe("lax");
+  });
+
   it("keeps session cookies host-only across different sandbox API hosts", () => {
     for (const hostname of [
       "3000-sandbox-a.preview.example.test",
