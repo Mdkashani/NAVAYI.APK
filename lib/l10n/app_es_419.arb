@@ -167,5 +167,6 @@
   "generationFailed": "Error al generar",
   "playerRestart": "Reiniciar reproducción",
   "retry": "Reintentar",
-  "librarySubtitle": "Tus experiencias y audios guardados."
+  "librarySubtitle": "Tus experiencias y audios guardados.",
+  "playerNoSavedAudio": "Todavía no hay audio reproducible guardado. Primero crea una experiencia en el Estudio Creativo."
 }

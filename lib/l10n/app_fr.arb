@@ -167,5 +167,6 @@
   "generationFailed": "Échec de la génération",
   "playerRestart": "Recommencer la lecture",
   "retry": "Réessayer",
-  "librarySubtitle": "Vos expériences et fichiers audio enregistrés."
+  "librarySubtitle": "Vos expériences et fichiers audio enregistrés.",
+  "playerNoSavedAudio": "Aucun audio lisible n’est encore enregistré. Créez d’abord une expérience dans le studio créatif."
 }

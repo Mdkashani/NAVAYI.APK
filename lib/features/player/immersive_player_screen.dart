@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../core/backend/navayi_backend.dart';
+import '../../core/content/navayi_content_service.dart';
 import '../../core/theme/navayi_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 
@@ -22,6 +23,8 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
   int? _sleepMinutes;
   double _volume = .72;
   String? _sessionId;
+  String? _selectedContentId;
+  String _selectedContentType = 'ambient';
   DateTime? _sessionStartedAt;
   StreamSubscription<PlayerState>? _stateSubscription;
 
@@ -44,14 +47,39 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
 
   Future<void> _prepareAudio() async {
     try {
-      await _player.setLoopMode(LoopMode.one);
+      final items = await NavayiContentService.loadLibrary();
+      Map<String, dynamic>? selectedContent;
+      for (final item in items) {
+        final candidate = item['content'];
+        if (candidate is! Map) continue;
+        final content = Map<String, dynamic>.from(candidate);
+        final path = content['audio_path'];
+        if (path is String && path.trim().isNotEmpty) {
+          selectedContent = content;
+          break;
+        }
+      }
+
+      if (selectedContent == null) {
+        if (mounted) {
+          setState(() => _error = AppLocalizations.of(context)!.playerNoSavedAudio);
+        }
+        return;
+      }
+
+      final path = selectedContent['audio_path'] as String;
+      _selectedContentId = selectedContent['id']?.toString();
+      _selectedContentType = selectedContent['content_type']?.toString() ?? 'ambient';
+      final audioUrl = await NavayiContentService.signedAudioUrl(path);
+      await _player.setLoopMode(
+        _selectedContentType == 'ambient' ? LoopMode.one : LoopMode.off,
+      );
       await _player.setVolume(_volume);
-      await _player.setAsset('assets/audio/1000006329 (1).mp3');
-    } catch (_) {
+      await _player.setUrl(audioUrl);
+    } catch (error) {
+      debugPrint('NAVAYI player preparation failed: $error');
       if (mounted) {
-        setState(() {
-          _error = AppLocalizations.of(context)!.playerAssetMissing;
-        });
+        setState(() => _error = AppLocalizations.of(context)!.playerPlaybackFailed);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -77,13 +105,13 @@ class _ImmersivePlayerScreenState extends State<ImmersivePlayerScreen> with Sing
     if (_sessionId != null) return;
     final db = NavayiBackend.client;
     final user = NavayiBackend.currentUser;
-    if (db == null || user == null) return;
+    if (db == null || user == null || _selectedContentId == null) return;
     try {
       final locale = Localizations.localeOf(context).toLanguageTag();
       final row = await db.from('audio_sessions').insert({
         'user_id': user.id,
-        'content_id': 'navayi_signature',
-        'content_type': 'ambient',
+        'content_id': _selectedContentId,
+        'content_type': _selectedContentType == 'story' ? 'voice' : _selectedContentType,
         'narrator_locale': locale,
         'duration_seconds': 0,
         'completed': false,
