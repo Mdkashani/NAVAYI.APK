@@ -37,8 +37,8 @@ export function playbackRecoveryStorageKey(ownerId: string, storageKey = DEFAULT
 }
 
 /**
- * Produces a stable, non-reversible namespace fingerprint for a server-issued account ID.
- * This is an isolation key, not an authentication or cryptographic integrity mechanism.
+ * Produces a stable namespace fingerprint for a server-issued account ID.
+ * This is a storage namespace only, not an authentication, cryptographic hash, or integrity mechanism.
  * Two independent 32-bit hashes make accidental collisions between random account IDs
  * negligibly likely while keeping the raw account ID out of AsyncStorage keys.
  */
