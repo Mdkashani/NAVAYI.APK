@@ -34,11 +34,12 @@ export function trustedExpoWebOrigins(): Set<string> {
   // Loopback origins are request-local below. Never put one in this process-wide set: the
   // same starter can also be reached through a remote API host.
   for (const configured of [packager, preview]) {
-    if (configured && !originHasLoopbackHostname(configured)) origins.add(configured);
+    if (!configured || originHasLoopbackHostname(configured)) continue;
+    if (new URL(configured).protocol === "https:") origins.add(configured);
   }
-  // Backward-compatible production fallback while every runtime starts injecting the explicit
-  // 8328 origin. Localhost cannot use hostname prefix derivation and is handled only by exact env.
-  if (packager && !originHasLoopbackHostname(packager)) {
+  // Remote web origins must use HTTPS. Loopback HTTP is handled separately and only
+  // for a loopback API request with an exact configured local origin.
+  if (packager && !originHasLoopbackHostname(packager) && new URL(packager).protocol === "https:") {
     const paired = pairedPreviewOrigin(packager);
     if (paired) origins.add(paired);
   }
