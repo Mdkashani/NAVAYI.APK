@@ -32,6 +32,12 @@ export type PlaybackRecoveryCoordinatorDependencies<TRecord> = {
 
 const DEFAULT_KEY = "navayi.playback-recovery.v1";
 
+export function playbackRecoveryStorageKey(ownerId: string, storageKey = DEFAULT_KEY): string {
+  return `${storageKey}.account.${ownerNamespace(ownerId)}`;
+}
+
+function ownerNamespace(ownerId: string): string {
+
 /**
  * Produces a stable, non-reversible namespace fingerprint for a server-issued account ID.
  * This is an isolation key, not an authentication or cryptographic integrity mechanism.
@@ -56,8 +62,9 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
   const legacyKey = dependencies.storageKey ?? DEFAULT_KEY;
   let activeOwnerId: string | null = null;
   let activeOwnerKey: string | null = null;
+  let ownerBindingInvalidated = false;
 
-  const keyForOwner = (ownerId: string) => `${legacyKey}.account.${ownerNamespace(ownerId)}`;
+  const keyForOwner = (ownerId: string) => playbackRecoveryStorageKey(ownerId, legacyKey);
 
   async function clearLegacy(): Promise<void> {
     await dependencies.storage.removeItem(legacyKey);
@@ -68,6 +75,7 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
     await clearLegacy();
     activeOwnerId = null;
     activeOwnerKey = null;
+    ownerBindingInvalidated = false;
   }
 
   async function bindOwner(ownerId: string): Promise<string> {
@@ -88,6 +96,18 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
     if (!user) {
       dependencies.clearQueue?.();
       await clear();
+      ownerBindingInvalidated = true;
+      return;
+    }
+    if (ownerBindingInvalidated || (activeOwnerId !== null && activeOwnerId !== user.id)) {
+      const key = keyForOwner(user.id);
+      if (activeOwnerKey) await dependencies.storage.removeItem(activeOwnerKey);
+      await dependencies.storage.removeItem(key);
+      await clearLegacy();
+      dependencies.clearQueue?.();
+      activeOwnerId = user.id;
+      activeOwnerKey = key;
+      ownerBindingInvalidated = false;
       return;
     }
     const key = await bindOwner(user.id);
@@ -103,6 +123,7 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
       return null;
     }
     const key = await bindOwner(user.id);
+    ownerBindingInvalidated = false;
     const serialized = await dependencies.storage.getItem(key);
     if (!serialized) return null;
     const snapshot = parsePlaybackRecovery(serialized, now());
@@ -133,6 +154,7 @@ export function createPlaybackRecoveryCoordinator<TRecord>(
     if (!user || user.id !== prepared.ownerId) {
       dependencies.clearQueue?.();
       if (activeOwnerId === prepared.ownerId) await clear();
+      ownerBindingInvalidated = true;
       return false;
     }
     await dependencies.setQueue(prepared.tracks, false);
