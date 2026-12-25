@@ -125,7 +125,7 @@
 
 ### Open security gates — not yet cleared
 
-- Regional JWTs are long-lived and server-side revocation is not implemented; sign-out currently clears client credentials but does not revoke a stolen token.
+- Server-side session revocation is now implemented through the per-account `sessionVersion` claim and `drizzle/0004_user_session_version.sql`; the migration must be applied before deployment. Logout invalidates all existing server JWTs for that account.
 - Regional sign-in/sign-up and Supabase Edge endpoints have no verified distributed rate limiter.
 - OAuth state is an encoded redirect value; a cryptographically random, session-bound anti-CSRF state flow has not been demonstrated.
 - Password-reset flow is not implemented; there are no reset links whose expiry can be verified.
