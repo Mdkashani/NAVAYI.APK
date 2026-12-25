@@ -12,7 +12,7 @@ export const appRouter = router({
   auth: router({
     me: publicProcedure.query((opts) => opts.ctx.user),
     logout: publicProcedure.mutation(async ({ ctx }) => {
-      if (ctx.user && !ctx.user.isCron) {
+      if (ctx.user && !ctx.user.openId.startsWith("cron_")) {
         await db.incrementUserSessionVersion(ctx.user.openId);
       }
       const cookieOptions = getSessionCookieOptions(ctx.req);
