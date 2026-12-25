@@ -21,5 +21,5 @@ export function createBackendAuthRepository(options: { mode?: BackendMode; prefe
   const config = getBackendConfig();
   const mode = options.mode ?? config.mode;
   const region = resolveBackendRegion(mode, options.preferredLocale);
-  return createAuthRepository(region);
+  return createAuthRepository(region, config.globalProvider);
 }

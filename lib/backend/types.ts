@@ -1,6 +1,6 @@
 export type BackendMode = "auto" | "global" | "regional";
 export type BackendRegion = "global" | "regional";
-export type BackendProvider = "supabase" | "regional-api";
+export type BackendProvider = "supabase" | "nhost" | "regional-api";
 
 export type BackendUser = {
   id: string;

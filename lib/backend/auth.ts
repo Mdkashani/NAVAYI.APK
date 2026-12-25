@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "./supabase";
 import { createRegionalBackendClient } from "./regional";
+import { createNhostAuthRepository } from "./nhost";
 import type { Session } from "@supabase/supabase-js";
 import type {
   AuthCredentials,
@@ -100,6 +101,10 @@ export function createRegionalAuthRepository(): AuthRepository {
   };
 }
 
-export function createAuthRepository(region: "global" | "regional"): AuthRepository {
-  return region === "regional" ? createRegionalAuthRepository() : createSupabaseAuthRepository();
+export function createAuthRepository(
+  region: "global" | "regional",
+  globalProvider: "supabase" | "nhost" = "supabase",
+): AuthRepository {
+  if (region === "regional") return createRegionalAuthRepository();
+  return globalProvider === "nhost" ? createNhostAuthRepository() : createSupabaseAuthRepository();
 }

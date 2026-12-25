@@ -58,8 +58,11 @@ const publicRuntime = {
     "",
   apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
   backendMode: process.env.EXPO_PUBLIC_BACKEND_MODE ?? "auto",
+  globalProvider: process.env.EXPO_PUBLIC_GLOBAL_PROVIDER ?? "supabase",
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
+  nhostSubdomain: process.env.EXPO_PUBLIC_NHOST_SUBDOMAIN ?? "",
+  nhostRegion: process.env.EXPO_PUBLIC_NHOST_REGION ?? "",
   regionalApiBaseUrl: process.env.EXPO_PUBLIC_REGIONAL_API_BASE_URL ?? process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
 };
 
