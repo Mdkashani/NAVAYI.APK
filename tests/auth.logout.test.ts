@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as db from "../server/db";
 import { appRouter } from "../server/routers";
 import type { TrpcContext } from "../server/_core/context";
 import { getSessionCookieName } from "../server/_core/cookies";
@@ -45,13 +46,15 @@ function createAuthContext(): { ctx: TrpcContext; clearedCookies: CookieCall[] }
 
 // TODO: Remove `.skip` below once you implement user authentication
 describe("auth.logout", () => {
-  it("clears the session cookie and reports success", async () => {
+  it("revokes the account sessions and clears the session cookie", async () => {
+    const revoke = vi.spyOn(db, "incrementUserSessionVersion").mockResolvedValue(1);
     const { ctx, clearedCookies } = createAuthContext();
     const caller = appRouter.createCaller(ctx);
 
     const result = await caller.auth.logout();
 
     expect(result).toEqual({ success: true });
+    expect(revoke).toHaveBeenCalledWith("sample-user");
     expect(clearedCookies).toHaveLength(1);
     expect(clearedCookies[0]?.name).toBe(getSessionCookieName(ctx.req));
     expect(clearedCookies[0]?.options).toMatchObject({
