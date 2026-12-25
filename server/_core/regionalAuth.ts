@@ -113,15 +113,13 @@ export function registerRegionalAuthRoutes(app: Express) {
   });
 
   app.post("/api/regional/auth/sign-out", async (req: Request, res: Response) => {
-    let user;
-    try {
-      user = await sdk.authenticateRequest(req);
-    } catch {
-      res.status(401).json({ error: "Session is not valid" });
+    const session = await sdk.verifySession(bearerToken(req));
+    if (!session) {
+      res.status(204).send();
       return;
     }
     try {
-      await db.incrementUserSessionVersion(user.openId);
+      await db.incrementUserSessionVersion(session.openId);
       res.status(204).send();
     } catch {
       res.status(503).json({ error: "Session revocation unavailable" });
