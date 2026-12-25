@@ -91,7 +91,8 @@
     "tsx": "^4.21.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12",
-    "@types/three": "0.186.0"
+    "@types/three": "0.186.0",
+    "vite": "^6.4.6"
   },
   "packageManager": "pnpm@9.12.0",
   "pnpm": {
@@ -133,7 +134,9 @@
       "ajv@^6": "6.14.0",
       "@humanfs/node": "0.16.8",
       "esbuild@^0.18.20": "0.25.12",
-      "@expo/cli": "58.1.27"
+      "@expo/cli": "58.1.27",
+      "vite": "6.4.6",
+      "esbuild@^0.21.0": "0.25.12"
     }
   },
   "engines": {
