@@ -21,6 +21,8 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
   app.disable("x-powered-by");
+  // Production is deployed behind one trusted TLS-terminating ingress proxy.
+  app.set("trust proxy", 1);
 
   app.use(createSecurityHeadersMiddleware(ENV.isProduction));
   app.use(createCorsMiddleware());
