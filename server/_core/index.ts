@@ -10,8 +10,13 @@ import { createCorsMiddleware } from "./cors";
 import { clearLegacySessionCookie } from "./cookies";
 import { registerRegionalAuthRoutes } from "./regionalAuth";
 import { registerDomainRoutes } from "./domainRoutes";
+import { ENV, validateServerEnvironment } from "./env";
 
 async function startServer() {
+  const invalidEnvironment = validateServerEnvironment(ENV);
+  if (invalidEnvironment.length > 0) {
+    throw new Error("Invalid production server configuration: " + invalidEnvironment.join(", "));
+  }
   const app = express();
   const server = createServer(app);
 
