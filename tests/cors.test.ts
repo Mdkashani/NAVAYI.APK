@@ -192,7 +192,7 @@ describe("Mobile API origin and cookie isolation", () => {
       protocol: "http",
       headers: { "x-forwarded-proto": "https" },
       hostname: "api.example.test",
-    } as Request);
+    } as unknown as Request);
     expect(options.secure).toBe(false);
     expect(options.sameSite).toBe("lax");
   });
