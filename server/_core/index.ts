@@ -11,6 +11,7 @@ import { clearLegacySessionCookie } from "./cookies";
 import { registerRegionalAuthRoutes } from "./regionalAuth";
 import { registerDomainRoutes } from "./domainRoutes";
 import { ENV, validateServerEnvironment } from "./env";
+import { createSecurityHeadersMiddleware } from "./security-headers";
 
 async function startServer() {
   const invalidEnvironment = validateServerEnvironment(ENV);
@@ -19,7 +20,9 @@ async function startServer() {
   }
   const app = express();
   const server = createServer(app);
+  app.disable("x-powered-by");
 
+  app.use(createSecurityHeadersMiddleware(ENV.isProduction));
   app.use(createCorsMiddleware());
   app.use(clearLegacySessionCookie());
 
