@@ -138,12 +138,16 @@ export function registerOAuthRoutes(app: Express) {
   });
 
   app.post("/api/auth/logout", async (req: Request, res: Response) => {
+    let user;
     try {
-      const user = await sdk.authenticateRequest(req);
-      if (!user.isCron) await incrementUserSessionVersion(user.openId);
-    } catch (error) {
-      // An absent or already-expired session can still be cleared locally.
-      if (error instanceof Error && error.message.includes("Database")) {
+      user = await sdk.authenticateRequest(req);
+    } catch {
+      user = null;
+    }
+    if (user && !user.isCron) {
+      try {
+        await incrementUserSessionVersion(user.openId);
+      } catch {
         res.status(503).json({ error: "Session revocation unavailable" });
         return;
       }
