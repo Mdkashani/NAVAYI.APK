@@ -111,12 +111,21 @@
       "js-yaml": "4.3.2",
       "path-to-regexp@0.1.12": "0.1.13",
       "picomatch": "2.3.2",
-      "postcss": "8.5.18",
+      "postcss": "8.5.23",
       "proxy-addr": "2.0.8",
       "shell-quote": "1.11.0",
       "source-map-js": "1.2.2",
       "ws@^7": "7.5.14",
-      "ws@^8": "8.23.0"
+      "ws@^8": "8.23.0",
+      "qs": "6.16.1",
+      "yaml": "2.8.3",
+      "postcss-selector-parser": "6.1.6",
+      "minimatch@^10": "11.0.8",
+      "terser": "5.51.3",
+      "css-select": "6.0.0",
+      "css-what": "8.1.0",
+      "semver@^7": "7.8.6",
+      "semver@^6": "6.3.2"
     }
   },
   "engines": {
