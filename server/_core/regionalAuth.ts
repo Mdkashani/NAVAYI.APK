@@ -112,7 +112,20 @@ export function registerRegionalAuthRoutes(app: Express) {
     }
   });
 
-  app.post("/api/regional/auth/sign-out", (_req: Request, res: Response) => {
-    res.status(204).send();
+  app.post("/api/regional/auth/sign-out", async (req: Request, res: Response) => {
+    let user;
+    try {
+      user = await sdk.authenticateRequest(req);
+    } catch {
+      // Idempotent logout: an expired or missing token is already unusable.
+      res.status(204).send();
+      return;
+    }
+    try {
+      await db.incrementUserSessionVersion(user.openId);
+      res.status(204).send();
+    } catch {
+      res.status(503).json({ error: "Session revocation unavailable" });
+    }
   });
 }
