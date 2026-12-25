@@ -78,3 +78,10 @@ docs/NAVAYI_CLOUD_ROLE_AND_INSPIRATION.md (خانه‌ی یک‌طبقه‌ی س
 - هم‌پوشانی: PR #8 با کار Cloud روی Mini Player/Player؛ PR #9 با Home و صحنه‌ی خانه. بنا بر قاعده‌ی عدم دوباره‌کاری، Cloud موتور صوتی را موازی پیاده نکرد و منتظر تصمیم مالک است.
 - A1 تا A5 فقط ChatGPT؛ Cloud وارد نمی‌شود.
 - سند طراحی خانه: docs/house/NAVAYI_HOUSE_DESIGN.md (پیش‌نویس ۱).
+
+## بلوک مرحله ۸ — تصمیم معماری خانه و قرارداد Living Light (۲۰۲۶-۱۲-۲۵)
+- پایه: 8d7dd32؛ CI آن موفق (51732870324). PR #8=0fe52d6، PR #9=36530e8، هر دو باز.
+- فایل‌ها: lib/house/living-light.ts، tests/living-light.test.ts، docs/house/LIVING_LIGHT_CONTRACT.md، docs/house/NAVAYI_HOUSE_DESIGN.md (پیش‌نویس ۲).
+- تست محلی: check و lint بدون خطا؛ test: 50 موفق، 1 رد‌شده. Build وب در این مرحله اجرا نشد (فقط منطق خالص و سند).
+- وابستگی: موتور PR #8 سطح صدا ندارد (درخواست به ChatGPT ثبت شد).
+- دستگاه: هیچ اجرای Android/iOS/ژیروسکوپ/Galaxy A16 انجام نشده.
