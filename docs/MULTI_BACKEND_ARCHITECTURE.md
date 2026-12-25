@@ -3,8 +3,8 @@
 NAVAYI یک اپ واحد و یک frontend واحد دارد، اما دو مسیر backend قابل انتخاب دارد:
 
 ```text
-English / global users       → Supabase
-Persian / regional users     → NAVAYI Regional API
+Global users                 → Supabase (Frankfurt / eu-central-1)
+Eligible Iran-region users   → NAVAYI Regional API (Node.js / MySQL)
 ```
 
 این دو مسیر از طریق یک قرارداد مشترک در Expo مصرف می‌شوند. صفحات نباید مستقیماً به Supabase یا provider منطقه‌ای وابسته شوند.
@@ -13,37 +13,36 @@ Persian / regional users     → NAVAYI Regional API
 
 ### Global: Supabase
 
-Supabase برای کاربران بین‌المللی، Auth، Database، Storage و Realtime را ارائه می‌کند. Expo فقط URL و `anon key` عمومی را می‌گیرد؛ service-role key و هر secret دیگر فقط در backend باقی می‌ماند.
+Supabase برای کاربران بین‌المللی، Auth، Database، Storage و Edge Functions را ارائه می‌کند. اپ فقط URL و publishable key عمومی را می‌گیرد؛ service-role/secret key و هر secret دیگر فقط در backend باقی می‌ماند.
 
 ### Regional: NAVAYI Regional API روی Node.js/MySQL
 
-مسیر نهایی منطقه‌ای روی Node.js API فعلی با MySQL/Drizzle اجرا می‌شود. Appwrite و PocketBase به‌عنوان گزینه‌های آینده کنار گذاشته نشده‌اند، اما برای نسخه‌ی فعلی انتخاب نمی‌شوند تا auth، session و migrationها تحت کنترل مستقیم NAVAYI باشند. adapter با `EXPO_PUBLIC_REGIONAL_API_BASE_URL` کار می‌کند و UI به implementation وابسته نیست.
+مسیر منطقه‌ای روی Node.js API فعلی با MySQL/Drizzle اجرا می‌شود. adapter با `EXPO_PUBLIC_REGIONAL_API_BASE_URL` کار می‌کند و UI به implementation وابسته نیست. مسیر منطقه‌ای باید قبل از استفاده عمومی، با health check، احراز هویت، TLS، migration و آزمون دسترسی از داخل ایران تأیید شود.
 
 ## انتخاب مسیر
 
 سه mode وجود دارد:
 
 - `global`: همیشه Supabase
-- `regional`: همیشه API منطقه‌ای
-- `auto`: اگر locale با `fa` شروع شود regional، در غیر این صورت global
+- `regional`: همیشه API منطقه‌ای؛ فقط برای override صریح و deployment کنترل‌شده
+- `auto`: فعلاً Supabase جهانی
 
-`auto` از IP geolocation استفاده نمی‌کند؛ چون ممکن است کاربر فارسی‌زبان خارج از ایران باشد یا کاربر انگلیسی‌زبان داخل ایران. در مرحله‌ی بعد Settings باید اجازه‌ی override صریح به کاربر بدهد.
+**قاعده مهم:** زبان رابط کاربری به‌تنهایی معیار محل استقرار یا صلاحیت شبکه‌ای کاربر نیست. کاربر فارسی‌زبان ممکن است خارج از ایران باشد و کاربر غیرفارسی‌زبان ممکن است داخل ایران باشد. بنابراین `auto` تا زمانی که یک eligibility result معتبر از سمت سرور و مسیر region آماده نشده، به Supabase جهانی می‌رود. هرگز فقط بر اساس locale، IP حدس‌زده‌شده یا زبان، کاربر را به Regional API نفرستید.
 
 ## Environment
-
-فایل `.env.example` فقط نام متغیرها را نشان می‌دهد:
 
 ```env
 EXPO_PUBLIC_BACKEND_MODE=auto
 EXPO_PUBLIC_SUPABASE_URL=
-EXPO_PUBLIC_SUPABASE_ANON_KEY=
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 EXPO_PUBLIC_REGIONAL_API_BASE_URL=
 ```
 
-موارد زیر هرگز نباید در Expo قرار بگیرند:
+موارد زیر هرگز نباید در Expo یا اپ موبایل قرار بگیرند:
 
 ```text
 SUPABASE_SERVICE_ROLE_KEY
+SUPABASE_SECRET_KEY
 DATABASE_URL
 OPENAI_API_KEY
 TTS_PROVIDER_SECRET
@@ -52,7 +51,7 @@ PAYMENT_SECRET
 
 ## API contract مشترک
 
-مرحله‌ی اول فقط transport و health check را استاندارد می‌کند. در مرحله‌ی بعد domain repositoryهای زیر روی هر دو adapter ساخته می‌شوند:
+صفحات فقط از domain serviceها استفاده می‌کنند:
 
 ```text
 AuthRepository
@@ -66,18 +65,23 @@ VipRepository
 
 هر repository باید خروجی domain یکسان بدهد. برای مثال صفحه‌ی Library نباید بداند item از Supabase آمده یا API منطقه‌ای.
 
-## ترتیب پیاده‌سازی
+## ترتیب راه‌اندازی Regional
 
-1. تنظیم URL و public keys در environmentهای جداگانه.
-2. اجرای migration و استقرار Regional API روی Node.js/MySQL.
-3. ساخت Auth repository با session persistence برای هر provider.
-4. ساخت Profile و Preferences repository.
-5. ساخت Content و Library repository.
+1. تنظیم URL و کلیدهای عمومی در environmentهای جداگانه.
+2. استقرار Regional API روی Node.js/MySQL و اجرای migrationها.
+3. health check عمومی و authenticated از شبکه‌های داخل ایران و خارج ایران.
+4. یکسان‌سازی Auth/session و API contract با Supabase.
+5. آزمون RLS/مالکیت داده در Supabase و مجوزهای معادل در Regional API.
 6. اتصال Storage با signed URL و retention policy.
-7. اتصال Player به audio URL واقعی.
-8. اتصال TTS، Living Memory و VIP فقط از backend امن.
-9. اضافه‌کردن provider override به Settings.
+7. آزمون failover/timeout/retry و جلوگیری از تغییر provider در میانه‌ی session.
+8. فعال‌کردن eligibility سمت سرور و سپس `auto` منطقه‌ای؛ تا آن زمان auto جهانی می‌ماند.
 
 ## وضعیت فعلی
 
-client، factory، AuthRepository مشترک، endpointهای auth منطقه‌ای و provider override ذخیره‌شونده در Settings ساخته شده‌اند. به‌دلیل نداشتن credentials واقعی و دامنه‌ی production، migration و health check production هنوز از این Sandbox اجرا نشده‌اند. UI محتوایی فعلی همچنان با داده‌ی prototype کار می‌کند و بعد از آماده‌شدن repositoryهای domain می‌تواند بدون تغییر اساسی به backend متصل شود. جزئیات استقرار در `docs/REGIONAL_API_DEPLOYMENT.md` است.
+- Supabase production در Frankfurt فعال است و Edge Function مستقل `navayi-content-api` مستقر شده است.
+- قرارداد frontend برای Supabase و Regional API وجود دارد؛ اما health check واقعی Regional API و آزمون شبکه‌ای داخل ایران هنوز مدرک production ندارد.
+- `resolveBackendRegion("auto", locale)` فعلاً مستقل از locale، `global` برمی‌گرداند.
+- `navayi-content-api` در Supabase مستقر است، اما در پنجره‌ی لاگ بررسی‌شده invocation ثبت نشده؛ بنابراین deployment تأیید شده، نه end-to-end traffic.
+- کاتالوگ صوتی و داده‌های تولیدشده هنوز خالی‌اند؛ Explore باید empty state واقعی نشان دهد.
+- leaked-password protection در Supabase Auth خاموش است و باید از Auth settings فعال شود.
+- Regional نباید برای کاربران واقعی فعال شود تا health check، احراز هویت و آزمون شبکه‌ای آن تأیید شود.

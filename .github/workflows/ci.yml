@@ -1,7 +1,7 @@
 name: ci
 on:
   push:
-    branches: [navayi-expo-mobile]
+    branches: [navayi-expo-mobile, chatgpt/library-backend-integration]
   pull_request:
     branches: [navayi-expo-mobile]
 jobs:
@@ -15,6 +15,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/navayi-content-api/index.ts
       - run: pnpm check
       - run: pnpm lint
       - run: pnpm test

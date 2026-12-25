@@ -292,16 +292,18 @@ export function RealmCard({
 
 export function AudioRow({ item, onPress, playing = false }: { item: AudioItem; onPress?: () => void; playing?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${playing ? "Pause" : "Play"} ${item.title}`} onPress={onPress} style={({ pressed }) => [localStyles.audioRow, pressed && { opacity: 0.68 }]}> 
-      <View style={[localStyles.audioThumb, { backgroundColor: `${accentColor(item.accent)}20` }]}>
-        <Ionicons name={item.icon} size={20} color={accentColor(item.accent)} />
-      </View>
-      <View style={{ flex: 1, marginHorizontal: 12 }}>
-        <Text numberOfLines={1} style={localStyles.audioTitle}>{item.title}</Text>
-        <Text numberOfLines={1} style={localStyles.audioMeta}>{item.subtitle}  ·  {item.duration}</Text>
-      </View>
+    <View style={localStyles.audioRow}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${playing ? "Pause" : "Play"} ${item.title}`} onPress={onPress} style={({ pressed }) => [{ flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0 }, pressed && { opacity: 0.68 }]}>
+        <View style={[localStyles.audioThumb, { backgroundColor: `${accentColor(item.accent)}20` }]}>
+          <Ionicons name={item.icon} size={20} color={accentColor(item.accent)} />
+        </View>
+        <View style={{ flex: 1, marginHorizontal: 12, minWidth: 0 }}>
+          <Text numberOfLines={1} style={localStyles.audioTitle}>{item.title}</Text>
+          <Text numberOfLines={1} style={localStyles.audioMeta}>{item.subtitle}  ·  {item.duration}</Text>
+        </View>
+      </Pressable>
       <IconButton icon={playing ? "pause" : "play"} size={34} filled={playing} tint={COLORS.text} onPress={onPress} label={playing ? "Pause" : "Play"} />
-    </Pressable>
+    </View>
   );
 }
 
@@ -356,25 +358,20 @@ export function LivingLight({ accent = "lavender", progress = 0.22, compact = fa
   );
 }
 
-export function MiniPlayer({ title = "Moonlit Harbor", subtitle = "Warm voice · 08:24", onPress, playing: controlledPlaying, defaultPlaying = true, onPlayingChange }: { title?: string; subtitle?: string; onPress?: () => void; playing?: boolean; defaultPlaying?: boolean; onPlayingChange?: (playing: boolean) => void }) {
+export function MiniPlayer({ title, subtitle, onPress, playing = false, progress = 0, onPlayingChange }: { title: string; subtitle: string; onPress?: () => void; playing?: boolean; progress?: number; onPlayingChange?: (playing: boolean) => void }) {
   const router = useRouter();
-  const [uncontrolledPlaying, setUncontrolledPlaying] = useState(defaultPlaying);
-  const playing = controlledPlaying ?? uncontrolledPlaying;
   const handlePress = onPress ?? (() => router.push("/player"));
-  const togglePlaying = () => {
-    const nextPlaying = !playing;
-    if (controlledPlaying === undefined) setUncontrolledPlaying(nextPlaying);
-    onPlayingChange?.(nextPlaying);
-  };
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Open player: ${title}`} onPress={handlePress} style={({ pressed }) => [localStyles.miniPlayer, pressed && { opacity: 0.82 }]}> 
-      <LivingLight compact accent="lavender" progress={0.42} />
-      <View style={{ flex: 1, marginLeft: 10 }}>
-        <Text numberOfLines={1} style={localStyles.miniTitle}>{title}</Text>
-        <Text style={localStyles.miniMeta}>{subtitle}</Text>
-      </View>
-      <IconButton icon={playing ? "pause" : "play"} size={36} filled label={playing ? "Pause" : "Play"} onPress={togglePlaying} />
-    </Pressable>
+    <View style={localStyles.miniPlayer}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Open player: ${title}`} onPress={handlePress} style={({ pressed }) => [{ flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0 }, pressed && { opacity: 0.82 }]}>
+        <LivingLight compact accent="lavender" progress={progress} />
+        <View style={{ flex: 1, marginLeft: 10, minWidth: 0 }}>
+          <Text numberOfLines={1} style={localStyles.miniTitle}>{title}</Text>
+          <Text numberOfLines={1} style={localStyles.miniMeta}>{subtitle}</Text>
+        </View>
+      </Pressable>
+      <IconButton icon={playing ? "pause" : "play"} size={36} filled label={playing ? "Pause" : "Play"} onPress={() => onPlayingChange?.(!playing)} />
+    </View>
   );
 }
 

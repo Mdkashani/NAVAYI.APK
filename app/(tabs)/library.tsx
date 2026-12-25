@@ -1,30 +1,155 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { AUDIO_ITEMS, COLORS } from "@/constants/navayi";
-import { useNavayiStore } from "@/constants/navayi-state";
-import { AudioRow, NavayiScreen, Pill, SectionHeader, styles } from "@/components/navayi/ui";
+import { COLORS } from "@/constants/navayi";
+import { AudioRow, IconButton, NavayiScreen, SectionHeader, styles } from "@/components/navayi/ui";
+import { getAppBackendServices } from "@/lib/backend/runtime";
+import { toAudioItem, toPlayableTrack } from "@/lib/backend/audio-mapping";
+import type { EntityRecord } from "@/lib/backend/services";
+import { seekPlayer, startPlayback, usePlayerState } from "@/lib/player-store";
 
-const FILTERS = ["Saved", "Created by me", "Favorites", "History", "Memories"];
+const FILTERS = ["Saved", "Created by me", "Favorites", "History", "Memories"] as const;
+type Filter = (typeof FILTERS)[number];
+type MemoryRecord = EntityRecord & { title?: string; body?: string; createdAt?: string };
+
+function recordId(record: EntityRecord) {
+  return String(record.contentId ?? record.id ?? "");
+}
 
 export default function LibraryScreen() {
   const router = useRouter();
-  const [filter, setFilter] = useState(FILTERS[0]);
-  const store = useNavayiStore();
-  const allItems = [...store.created, ...AUDIO_ITEMS.filter((item) => !store.created.some((created) => created.title === item.title))];
-  const items = filter === "Created by me" ? store.created : filter === "Favorites" ? allItems.filter((item) => store.saved.includes(item.title)) : filter === "History" ? allItems.filter((item) => store.history.includes(item.title)) : filter === "Memories" ? AUDIO_ITEMS.slice(2, 3) : allItems;
+  const queryClient = useQueryClient();
+  const [filter, setFilter] = useState<Filter>("Saved");
+  const [memoryTitle, setMemoryTitle] = useState("");
+  const [memoryBody, setMemoryBody] = useState("");
+  const [actionError, setActionError] = useState<string | null>(null);
+  const player = usePlayerState();
+
+  const libraryQuery = useQuery({ queryKey: ["navayi", "library"], queryFn: async () => (await getAppBackendServices()).library.list() });
+  const createdQuery = useQuery({ queryKey: ["navayi", "created"], queryFn: async () => (await getAppBackendServices()).content.listMine(), enabled: filter === "Created by me" });
+  const historyQuery = useQuery({ queryKey: ["navayi", "history"], queryFn: async () => (await getAppBackendServices()).history.list(), enabled: filter === "History" });
+  const memoriesQuery = useQuery({ queryKey: ["navayi", "memories"], queryFn: async () => (await getAppBackendServices()).memory.list() as Promise<MemoryRecord[]>, enabled: filter === "Memories" });
+
+  const libraryItems = useMemo(() => (libraryQuery.data ?? []).map((record) => ({ record, item: toAudioItem(record), track: toPlayableTrack(record) })), [libraryQuery.data]);
+  const activeQuery = filter === "Created by me" ? createdQuery : filter === "History" ? historyQuery : filter === "Memories" ? memoriesQuery : libraryQuery;
+  const visibleItems = filter === "Favorites"
+    ? libraryItems.filter(({ record }) => record.isFavorite === true)
+    : libraryItems;
+
+  const play = async (record: EntityRecord, resume = false) => {
+    setActionError(null);
+    const track = toPlayableTrack(record);
+    if (!track) { setActionError("This item has no valid published audio file."); return; }
+    try {
+      await startPlayback(track);
+      const contentId = recordId(record);
+      const position = typeof record.positionSeconds === "number" ? record.positionSeconds : 0;
+      if (resume && position > 0) await seekPlayer(position);
+      void getAppBackendServices().then((services) => services.history.record(contentId, resume ? position : 0)).catch(() => undefined);
+      router.push("/player");
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Playback could not be started.");
+    }
+  };
+
+  const toggleFavorite = async (record: EntityRecord) => {
+    try {
+      await (await getAppBackendServices()).library.setFavorite(String(record.id), record.isFavorite !== true);
+      await queryClient.invalidateQueries({ queryKey: ["navayi", "library"] });
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Favorite status could not be updated.");
+    }
+  };
+
+  const removeSaved = async (record: EntityRecord) => {
+    try {
+      await (await getAppBackendServices()).library.remove(String(record.id));
+      await queryClient.invalidateQueries({ queryKey: ["navayi", "library"] });
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "This item could not be removed.");
+    }
+  };
+
+  const saveMemory = async () => {
+    setActionError(null);
+    try {
+      await (await getAppBackendServices()).memory.create({ title: memoryTitle, body: memoryBody });
+      setMemoryTitle(""); setMemoryBody("");
+      await queryClient.invalidateQueries({ queryKey: ["navayi", "memories"] });
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Private memory could not be saved.");
+    }
+  };
+
+  const deleteMemory = async (id: string) => {
+    try {
+      await (await getAppBackendServices()).memory.remove(id);
+      await queryClient.invalidateQueries({ queryKey: ["navayi", "memories"] });
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Memory could not be deleted.");
+    }
+  };
+
+  const contentRecords = filter === "Created by me" ? (createdQuery.data ?? []) : filter === "History" ? (historyQuery.data ?? []) : [];
+  const memoryRecords = memoriesQuery.data ?? [];
+
   return (
     <NavayiScreen>
-      <View style={styles.between}><View><Text style={styles.eyebrow}>YOUR LIBRARY</Text><Text style={[styles.title, { marginTop: 7 }]}>Keep what moves you.</Text></View><Ionicons name="bookmarks-outline" size={27} color={COLORS.lavender} /></View>
-      <Text style={[styles.body, { marginTop: 9, maxWidth: 300 }]}>Your saved worlds, personal mixes and the sounds you were not ready to leave.</Text>
-      <View style={libraryStyles.filterWrap}>{FILTERS.map((item) => <Pressable key={item} onPress={() => setFilter(item)} style={[libraryStyles.filter, item === filter && libraryStyles.filterActive]}><Text style={[libraryStyles.filterText, item === filter && { color: COLORS.ink }]}>{item}</Text></Pressable>)}</View>
-      {filter === "Memories" && <View style={libraryStyles.memoryCard}><View style={libraryStyles.memoryIcon}><Ionicons name="heart-outline" size={22} color={COLORS.warm} /></View><View style={{ flex: 1, marginLeft: 12 }}><Pill accent="warm">PRIVATE SPACE</Pill><Text style={libraryStyles.memoryTitle}>Voices to remember</Text><Text style={styles.tiny}>A quiet collection for familiar moments.</Text></View><Ionicons name="chevron-forward" size={18} color={COLORS.muted} /></View>}
-      <SectionHeader title={`${filter} · ${items.length}`} action="Sort" />
-      {items.map((item, index) => <AudioRow key={`${item.title}-${index}`} item={item} playing={index === 0 && filter === "History"} onPress={() => router.push({ pathname: "/player", params: { title: item.title } })} />)}
-      {items.length === 0 && <Text style={[styles.body, { textAlign: "center", paddingVertical: 28 }]}>Nothing here yet. Save a realm or create your first experience in Studio.</Text>}
-      <View style={libraryStyles.collectionCard}><View style={styles.between}><View><Text style={styles.eyebrow}>PERSONAL COLLECTION</Text><Text style={libraryStyles.collectionTitle}>Slow Sunday</Text></View><Ionicons name="ellipsis-horizontal" size={21} color={COLORS.muted} /></View><Text style={[styles.body, { marginTop: 8 }]}>Rain, soft voices and low light. 7 experiences.</Text><View style={libraryStyles.collectionBottom}><View style={libraryStyles.miniStack}><View style={[libraryStyles.stackDot, { backgroundColor: COLORS.lavender }]} /><View style={[libraryStyles.stackDot, { backgroundColor: COLORS.teal, marginLeft: -8 }]} /><View style={[libraryStyles.stackDot, { backgroundColor: COLORS.warm, marginLeft: -8 }]} /></View><Text style={styles.tiny}>Edited 2 days ago</Text></View></View>
+      <View style={styles.between}>
+        <View><Text style={styles.eyebrow}>YOUR LIBRARY</Text><Text style={[styles.title, { marginTop: 7 }]}>Keep what moves you.</Text></View>
+        <Ionicons name="bookmarks-outline" size={27} color={COLORS.lavender} />
+      </View>
+      <Text style={[styles.body, { marginTop: 9, maxWidth: 300 }]}>Your saved audio, creations, listening history and private memories.</Text>
+      <View style={libraryStyles.filterWrap}>
+        {FILTERS.map((item) => <Pressable key={item} onPress={() => setFilter(item)} style={[libraryStyles.filter, item === filter && libraryStyles.filterActive]}><Text style={[libraryStyles.filterText, item === filter && { color: COLORS.ink }]}>{item}</Text></Pressable>)}
+      </View>
+
+      <SectionHeader title={`${filter} · ${filter === "Memories" ? memoryRecords.length : filter === "Created by me" || filter === "History" ? contentRecords.length : visibleItems.length}`} />
+      {activeQuery.isLoading && <Text style={[styles.body, libraryStyles.state]}>Loading your {filter.toLowerCase()}…</Text>}
+      {activeQuery.isError && <Text accessibilityRole="alert" style={libraryStyles.error}>{activeQuery.error instanceof Error ? activeQuery.error.message : "This Library section could not be loaded."}</Text>}
+      {actionError && <Text accessibilityRole="alert" style={libraryStyles.error}>{actionError}</Text>}
+
+      {(filter === "Saved" || filter === "Favorites") && !libraryQuery.isLoading && !libraryQuery.isError && visibleItems.map(({ record, item, track }) => (
+        <View key={String(record.id)} style={libraryStyles.itemRow}>
+          <View style={{ flex: 1 }}><AudioRow item={item} playing={Boolean(track && player.current?.id === track.id && player.playing)} onPress={() => void play(record)} /></View>
+          <View style={libraryStyles.actions}>
+            <IconButton icon={record.isFavorite === true ? "heart" : "heart-outline"} tint={record.isFavorite === true ? COLORS.warm : COLORS.muted} label="Toggle favorite" onPress={() => void toggleFavorite(record)} />
+            <IconButton icon="bookmark" tint={COLORS.muted} label="Remove from saved" onPress={() => void removeSaved(record)} />
+          </View>
+        </View>
+      ))}
+
+      {(filter === "Created by me" || filter === "History") && !activeQuery.isLoading && !activeQuery.isError && contentRecords.map((record) => (
+        <View key={String(record.id)} style={libraryStyles.itemRow}>
+          <View style={{ flex: 1 }}><AudioRow item={toAudioItem(record)} playing={Boolean(player.current?.id === recordId(record) && player.playing)} onPress={() => void play(record, filter === "History")} /></View>
+          {filter === "History" && <Text style={libraryStyles.position}>{typeof record.positionSeconds === "number" ? `${Math.floor(record.positionSeconds / 60)}:${String(Math.floor(record.positionSeconds % 60)).padStart(2, "0")}` : ""}</Text>}
+        </View>
+      ))}
+
+      {filter === "Memories" && (
+        <View style={libraryStyles.memoryComposer}>
+          <Text style={libraryStyles.memoryHeading}>Save a private memory</Text>
+          <TextInput value={memoryTitle} onChangeText={setMemoryTitle} placeholder="Title" placeholderTextColor={COLORS.dim} style={libraryStyles.input} maxLength={120} />
+          <TextInput value={memoryBody} onChangeText={setMemoryBody} placeholder="Write something you want to keep…" placeholderTextColor={COLORS.dim} style={[libraryStyles.input, libraryStyles.multiline]} multiline maxLength={5000} />
+          <Pressable disabled={!memoryTitle.trim() || !memoryBody.trim()} onPress={() => void saveMemory()} style={[libraryStyles.saveButton, (!memoryTitle.trim() || !memoryBody.trim()) && { opacity: 0.45 }]}><Text style={libraryStyles.saveText}>Save memory</Text></Pressable>
+          <Text style={libraryStyles.privacyNote}>Private to your account. You can delete each memory here. These notes are not used to infer emotions or generate a profile.</Text>
+          {!memoriesQuery.isLoading && !memoriesQuery.isError && memoryRecords.map((memory) => (
+            <View key={String(memory.id)} style={libraryStyles.memoryCard}>
+              <View style={styles.between}><Text style={libraryStyles.memoryTitle}>{memory.title ?? "Untitled memory"}</Text><IconButton icon="trash-outline" label="Delete memory" onPress={() => void deleteMemory(String(memory.id))} /></View>
+              <Text style={styles.body}>{memory.body ?? ""}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {!activeQuery.isLoading && !activeQuery.isError && (
+        filter === "Memories" ? memoryRecords.length === 0 && <Text style={[styles.body, libraryStyles.empty]}>No private memories saved yet.</Text>
+        : (filter === "Created by me" || filter === "History") ? contentRecords.length === 0 && <Text style={[styles.body, libraryStyles.empty]}>{filter === "Created by me" ? "You have not published any audio creations yet. Content appears here after your own audio is uploaded and published." : "Your listening history is empty. Play a published item to start building it."}</Text>
+        : visibleItems.length === 0 && <Text style={[styles.body, libraryStyles.empty]}>{filter === "Favorites" ? "You have not marked any saved audio as a favorite." : "Your Library is empty. Save published audio from Explore."}</Text>
+      )}
     </NavayiScreen>
   );
 }
@@ -34,12 +159,19 @@ const libraryStyles = StyleSheet.create({
   filter: { borderRadius: 20, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surfaceMuted, paddingHorizontal: 13, paddingVertical: 9 },
   filterActive: { backgroundColor: COLORS.lavender, borderColor: COLORS.lavender },
   filterText: { color: COLORS.muted, fontSize: 12, fontWeight: "700" },
-  memoryCard: { borderRadius: 21, borderWidth: 1, borderColor: `${COLORS.warm}45`, backgroundColor: `${COLORS.warm}0D`, padding: 13, flexDirection: "row", alignItems: "center", marginTop: 19 },
-  memoryIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: `${COLORS.warm}1F`, alignItems: "center", justifyContent: "center" },
-  memoryTitle: { color: COLORS.text, fontSize: 15, fontWeight: "800", marginTop: 7, marginBottom: 2 },
-  collectionCard: { borderRadius: 23, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, padding: 18, marginTop: 18 },
-  collectionTitle: { color: COLORS.text, fontSize: 20, fontWeight: "800", marginTop: 6 },
-  collectionBottom: { flexDirection: "row", alignItems: "center", marginTop: 17 },
-  miniStack: { flexDirection: "row", alignItems: "center", marginRight: 10 },
-  stackDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: COLORS.surface },
+  state: { textAlign: "center", paddingVertical: 24 },
+  error: { color: COLORS.danger, fontSize: 12, paddingVertical: 12 },
+  empty: { textAlign: "center", paddingVertical: 28 },
+  itemRow: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: COLORS.border, paddingRight: 4 },
+  actions: { flexDirection: "row", alignItems: "center" },
+  position: { color: COLORS.muted, fontSize: 11, marginLeft: 6 },
+  memoryComposer: { borderRadius: 20, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surface, padding: 14, marginTop: 6 },
+  memoryHeading: { color: COLORS.text, fontSize: 15, fontWeight: "800", marginBottom: 10 },
+  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11, color: COLORS.text, marginTop: 8, fontSize: 13 },
+  multiline: { minHeight: 94, textAlignVertical: "top" },
+  saveButton: { backgroundColor: COLORS.teal, borderRadius: 13, alignItems: "center", padding: 12, marginTop: 10 },
+  saveText: { color: COLORS.ink, fontWeight: "800" },
+  privacyNote: { color: COLORS.muted, fontSize: 10, lineHeight: 15, marginTop: 9 },
+  memoryCard: { borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 12, marginTop: 12, gap: 6 },
+  memoryTitle: { color: COLORS.text, fontSize: 14, fontWeight: "800", flex: 1 },
 });

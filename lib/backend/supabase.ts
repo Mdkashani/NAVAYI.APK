@@ -5,6 +5,9 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { getBackendConfig } from "./config";
 import type { BackendClient, BackendHealth, BackendRequestInit } from "./types";
+import { createRequestExecutor } from "./transport";
+import { createSupabaseAuthHeaders } from "./bearer-token";
+import { mergeRequestHeaders } from "./request-headers";
 
 let supabaseClient: SupabaseClient | null = null;
 
@@ -27,23 +30,26 @@ export function getSupabaseClient(): SupabaseClient | null {
 async function requestSupabase<T>(path: string, init: BackendRequestInit = {}): Promise<T> {
   const config = getBackendConfig();
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
-    throw new Error("Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.");
+    throw new Error("Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or the legacy anon key).");
   }
-
   const { accessToken, headers, ...requestInit } = init;
-  const response = await fetch(`${config.supabaseUrl.replace(/\/$/, "")}/${path.replace(/^\//, "")}`, {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    throw new Error("Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or the legacy anon key).");
+  }
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  const userAccessToken = accessToken?.trim() || sessionData.session?.access_token || null;
+  const request = createRequestExecutor();
+  return request<T>(`${config.supabaseUrl.replace(/\/$/, "")}/functions/v1/navayi-content-api/${path.replace(/^\//, "")}`, {
     ...requestInit,
-    headers: {
-      apikey: config.supabaseAnonKey,
-      Authorization: `Bearer ${accessToken ?? config.supabaseAnonKey}`,
+    headers: mergeRequestHeaders({
+      ...createSupabaseAuthHeaders(config.supabaseAnonKey, userAccessToken),
       "Content-Type": "application/json",
-      ...headers,
-    },
+    }, headers),
   });
-  if (!response.ok) throw new Error(`Supabase request failed (${response.status})`);
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
 }
+
 
 export function createSupabaseBackendClient(): BackendClient {
   const config = getBackendConfig();

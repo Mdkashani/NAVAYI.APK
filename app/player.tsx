@@ -1,62 +1,98 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-
 import { COLORS } from "@/constants/navayi";
-import { addHistory, toggleSaved } from "@/constants/navayi-state";
-import { setPlaying as setStorePlaying, startPlayback, usePlayerState } from "@/lib/player-store";
-import { AmbientBackdrop, BackHeader, IconButton, LivingLight, NavayiScreen, Pill, PrimaryButton, Waveform, styles } from "@/components/navayi/ui";
 
+import { seekPlayer, setPlaying, setPlayerRepeat, setPlayerVolume, skipToNext, skipToPrevious, usePlayerState } from "@/lib/player-store";
+import { getAppBackendServices } from "@/lib/backend/runtime";
+import type { RepeatMode } from "@/lib/audio-engine-core";
+import { AmbientBackdrop, BackHeader, IconButton, LivingLight, NavayiScreen, Pill, PrimaryButton, ProgressBar, styles } from "@/components/navayi/ui";
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "00:00";
+  const safe = Math.floor(seconds);
+  return `${String(Math.floor(safe / 60)).padStart(2, "0")}:${String(safe % 60).padStart(2, "0")}`;
+}
 export default function PlayerScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ title?: string }>();
-  const { playing } = usePlayerState();
-  const setPlaying = (update: (value: boolean) => boolean) => setStorePlaying(update(playing));
-  const [mode, setMode] = useState("Immersive");
-  const [ambientOn, setAmbientOn] = useState(true);
-  const [volume, setVolume] = useState(0.68);
-  const [repeatOn, setRepeatOn] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [queueIndex, setQueueIndex] = useState(0);
-  const title = params.title ?? "Moonlit Harbor";
-  const queue = [title, "River, 3 AM", "A Soft Place to Land"];
-  const displayTitle = queue[queueIndex];
-
+  const player = usePlayerState();
+  const queryClient = useQueryClient();
+  const [progressWidth, setProgressWidth] = useState(0);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
+  const libraryQuery = useQuery({ queryKey: ["navayi", "library"], queryFn: async () => (await getAppBackendServices()).library.list() });
+  const savedEntry = (libraryQuery.data ?? []).find((item) => String(item.contentId ?? "") === player.current?.id);
+  const saved = Boolean(savedEntry);
+  const lastHistoryCheckpoint = useRef(0);
+  const title = player.current?.title ?? (typeof params.title === "string" ? params.title : "No audio selected");
+  const subtitle = player.current?.subtitle || "NAVAYI Audio";
+  const hasTrack = Boolean(player.current);
+  const progress = player.duration > 0 ? player.currentTime / player.duration : 0;
+  const repeatNext: RepeatMode = player.repeat === "off" ? "track" : player.repeat === "track" ? "queue" : "off";
   useEffect(() => {
-    addHistory(displayTitle);
-    startPlayback({ title: displayTitle, subtitle: "Warm voice · Moonlit Harbor" });
-  }, [displayTitle]);
-
+    lastHistoryCheckpoint.current = 0;
+    if (player.current?.id) {
+      void getAppBackendServices().then((services) => services.history.record(player.current!.id, 0)).catch(() => undefined);
+    }
+  }, [player.current?.id]);
+  useEffect(() => {
+    if (!player.current?.id || !player.playing) return;
+    const checkpoint = Math.floor(player.currentTime / 15) * 15;
+    if (checkpoint < 15 || checkpoint === lastHistoryCheckpoint.current) return;
+    lastHistoryCheckpoint.current = checkpoint;
+    void getAppBackendServices().then((services) => services.history.record(player.current!.id, checkpoint)).catch(() => undefined);
+  }, [player.current?.id, player.currentTime, player.playing]);
+  const adjustVolume = () => setPlayerVolume(player.volume >= 0.9 ? 0.2 : Math.min(1, player.volume + 0.2));
   return (
     <NavayiScreen>
       <BackHeader title="Now listening" subtitle="Your sound, in motion" right={<IconButton icon="ellipsis-horizontal" label="More options" />} />
       <AmbientBackdrop accent="lavender" secondary="blue" style={playerStyles.stage} intensity={1.35}>
-        <View style={playerStyles.stageTop}><Pill accent="lavender" icon="moon-outline">SLEEP STORY</Pill><Text style={styles.tiny}>08:24 / 21:00</Text></View>
-        <View style={playerStyles.artwork}><LivingLight accent="lavender" progress={0.39} /><View style={playerStyles.starOne} /><View style={playerStyles.starTwo} /><View style={playerStyles.cloudLine} /></View>
-        <Text style={playerStyles.title}>{displayTitle}</Text>
-        <Text style={playerStyles.subtitle}>Warm female narrator  ·  Moonlit Harbor</Text>
-        <Waveform active={10} color={COLORS.lavender} />
-        <View style={styles.between}><Text style={styles.tiny}>08:24</Text><Text style={styles.tiny}>21:00</Text></View>
+        <View style={playerStyles.stageTop}><Pill accent="lavender" icon="moon-outline">AUDIO PLAYER</Pill><Text style={styles.tiny}>{player.status.toUpperCase()}</Text></View>
+        <View style={playerStyles.artwork}><LivingLight accent="lavender" progress={progress} /><View style={playerStyles.starOne} /><View style={playerStyles.starTwo} /><View style={playerStyles.cloudLine} /></View>
+        <Text style={playerStyles.title}>{title}</Text>
+        <Text style={playerStyles.subtitle}>{subtitle}</Text>
+        <View style={{ marginTop: 12 }} onLayout={(event) => setProgressWidth(event.nativeEvent.layout.width)}>
+          <Pressable accessibilityRole="adjustable" accessibilityLabel="Seek audio position" disabled={!hasTrack || player.duration <= 0 || progressWidth <= 0} onPress={(event) => {
+            const position = Math.max(0, Math.min(1, event.nativeEvent.locationX / progressWidth));
+            void seekPlayer(position * player.duration);
+          }} style={{ paddingVertical: 8 }}>
+            <ProgressBar progress={progress} color={COLORS.lavender} height={5} />
+          </Pressable>
+        </View>
+        <View style={styles.between}><Text style={styles.tiny}>{formatTime(player.currentTime)}</Text><Text style={styles.tiny}>{player.duration > 0 ? formatTime(player.duration) : "--:--"}</Text></View>
       </AmbientBackdrop>
-
-      <View style={playerStyles.controlRow}><IconButton icon="repeat" tint={repeatOn ? COLORS.lavender : COLORS.text} label="Repeat" onPress={() => setRepeatOn((value) => !value)} /><IconButton icon="play-skip-back" label="Previous" onPress={() => setQueueIndex((value) => (value + queue.length - 1) % queue.length)} /><Pressable onPress={() => setPlaying((value) => !value)} style={({ pressed }) => [playerStyles.playButton, pressed && { transform: [{ scale: 0.95 }], opacity: 0.82 }]}><Ionicons name={playing ? "pause" : "play"} size={28} color={COLORS.ink} /></Pressable><IconButton icon="play-skip-forward" label="Next" onPress={() => setQueueIndex((value) => (value + 1) % queue.length)} /><IconButton icon={saved ? "heart" : "heart-outline"} tint={saved ? COLORS.warm : COLORS.text} label="Save" onPress={() => { toggleSaved(displayTitle); setSaved((value) => !value); }} /></View>
-
-      <View style={playerStyles.controlPanel}>
-        <View style={styles.between}><View style={styles.row}><Ionicons name="volume-medium-outline" size={18} color={COLORS.muted} /><Text style={playerStyles.panelLabel}>Volume</Text></View><Text style={styles.tiny}>{Math.round(volume * 100)}%</Text></View>
-        <Pressable onPress={() => setVolume((value) => value > 0.8 ? 0.2 : value + 0.2)} style={playerStyles.slider}><View style={[playerStyles.sliderFill, { width: `${volume * 100}%` }]} /><View style={[playerStyles.sliderKnob, { left: `${volume * 100 - 2}%` }]} /></Pressable>
-        <View style={[styles.between, { marginTop: 17 }]}><View style={styles.row}><Ionicons name="water-outline" size={18} color={COLORS.teal} /><Text style={playerStyles.panelLabel}>Ambient layer</Text></View><Pressable onPress={() => setAmbientOn((value) => !value)} style={[playerStyles.smallToggle, ambientOn && playerStyles.smallToggleOn]}><Text style={[playerStyles.smallToggleText, ambientOn && { color: COLORS.ink }]}>{ambientOn ? "ON" : "OFF"}</Text></Pressable></View>
-        <View style={styles.row}><Text style={styles.tiny}>Rain  ·  Ocean  ·  Soft room tone</Text></View>
+      {libraryError && <Text accessibilityRole="alert" style={playerStyles.error}>{libraryError}</Text>}
+      {!hasTrack && <View style={playerStyles.notice}><Ionicons name="information-circle-outline" size={19} color={COLORS.gold} /><Text style={playerStyles.noticeText}>No playable audio source is attached to this item yet. Playback controls will become available when a real audio asset is loaded from your Library or backend.</Text></View>}
+      {player.error && <Text accessibilityRole="alert" style={playerStyles.error}>{player.error}</Text>}
+      <View style={playerStyles.controlRow}>
+        <IconButton icon="repeat" tint={player.repeat === "off" ? COLORS.text : COLORS.lavender} label={`Repeat ${player.repeat}`} onPress={() => setPlayerRepeat(repeatNext)} />
+        <IconButton icon="play-skip-back" label="Previous" disabled={!hasTrack || player.queueCount < 2} onPress={skipToPrevious} />
+        <Pressable disabled={!hasTrack} onPress={() => setPlaying(!player.playing)} style={({ pressed }) => [playerStyles.playButton, (!hasTrack || pressed) && { opacity: 0.5 }]}><Ionicons name={player.playing ? "pause" : "play"} size={28} color={COLORS.ink} /></Pressable>
+        <IconButton icon="play-skip-forward" label="Next" disabled={!hasTrack || player.queueCount < 2} onPress={skipToNext} />
+        <IconButton icon={saved ? "heart" : "heart-outline"} tint={saved ? COLORS.warm : COLORS.text} label={saved ? "Remove from Library" : "Save to Library"} disabled={!hasTrack || libraryQuery.isLoading} onPress={() => {
+          void (async () => {
+            if (!player.current) return;
+            setLibraryError(null);
+            try {
+              const services = await getAppBackendServices();
+              if (savedEntry) await services.library.remove(String(savedEntry.id));
+              else await services.library.add(player.current.id);
+              await queryClient.invalidateQueries({ queryKey: ["navayi", "library"] });
+            } catch (error) {
+              setLibraryError(error instanceof Error ? error.message : "Library could not be updated.");
+            }
+          })();
+        }} />
       </View>
-
-      <Text style={[styles.sectionTitle, { marginTop: 26, marginBottom: 12 }]}>Player atmosphere</Text>
-      <View style={playerStyles.modes}>{["Focus", "Immersive", "Night"].map((item) => <Pressable key={item} onPress={() => setMode(item)} style={[playerStyles.mode, mode === item && playerStyles.modeActive]}><Text style={[playerStyles.modeText, mode === item && { color: COLORS.lavender }]}>{item}</Text></Pressable>)}</View>
-      <Text style={[styles.body, { marginTop: 12 }]}>In Night mode, NAVAYI gradually lowers contrast and lets the final light fade with the story.</Text>
+      <View style={playerStyles.controlPanel}>
+        <View style={styles.between}><View style={styles.row}><Ionicons name="volume-medium-outline" size={18} color={COLORS.muted} /><Text style={playerStyles.panelLabel}>Volume</Text></View><Text style={styles.tiny}>{Math.round(player.volume * 100)}%</Text></View>
+        <Pressable disabled={!hasTrack} onPress={adjustVolume} style={playerStyles.slider}><View style={[playerStyles.sliderFill, { width: `${player.volume * 100}%` }]} /><View style={[playerStyles.sliderKnob, { left: `${player.volume * 100 - 2}%` }]} /></Pressable>
+      </View>
       <View style={{ marginTop: 19 }}><PrimaryButton title="Set sleep timer · 30 min" icon="timer-outline" onPress={() => router.push("/sleep")} accent="blue" /></View>
     </NavayiScreen>
   );
 }
-
 const playerStyles = StyleSheet.create({
   stage: { borderRadius: 29, borderWidth: 1, borderColor: `${COLORS.lavender}5A`, backgroundColor: COLORS.surface, padding: 19, minHeight: 405 },
   stageTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
@@ -73,11 +109,7 @@ const playerStyles = StyleSheet.create({
   slider: { height: 22, justifyContent: "center", marginTop: 3 },
   sliderFill: { height: 5, borderRadius: 4, backgroundColor: COLORS.lavender },
   sliderKnob: { position: "absolute", width: 13, height: 13, borderRadius: 7, backgroundColor: COLORS.lavender, top: 4 },
-  smallToggle: { minWidth: 42, height: 25, borderRadius: 13, backgroundColor: COLORS.border, alignItems: "center", justifyContent: "center" },
-  smallToggleOn: { backgroundColor: COLORS.teal },
-  smallToggleText: { color: COLORS.muted, fontSize: 10, fontWeight: "800" },
-  modes: { flexDirection: "row", borderRadius: 16, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surfaceMuted, padding: 4 },
-  mode: { flex: 1, minHeight: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  modeActive: { backgroundColor: `${COLORS.lavender}18` },
-  modeText: { color: COLORS.muted, fontSize: 12, fontWeight: "700" },
+  notice: { flexDirection: "row", alignItems: "flex-start", gap: 9, borderWidth: 1, borderColor: `${COLORS.gold}55`, borderRadius: 16, padding: 13, marginTop: 15 },
+  noticeText: { flex: 1, color: COLORS.muted, fontSize: 12, lineHeight: 18 },
+  error: { color: "#FF8D8D", fontSize: 12, marginTop: 10 },
 });
