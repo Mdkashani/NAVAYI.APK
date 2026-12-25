@@ -4,12 +4,13 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { COLORS, MOODS, REALMS } from "@/constants/navayi";
+import { CourtyardHouse } from "@/components/navayi/courtyard-house";
+import { MoonLogo } from "@/components/navayi/moon-logo";
+import { HouseScene, type HouseHotspot } from "@/components/navayi/house-scene";
 import {
-  AmbientBackdrop,
   BrandMark,
   IconButton,
   LivingLight,
-  MiniPlayer,
   MoodOrb,
   NavayiScreen,
   Pill,
@@ -18,7 +19,6 @@ import {
   SectionHeader,
   styles,
 } from "@/components/navayi/ui";
-import { HouseScene, type HouseHotspot } from "@/components/navayi/house-scene";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -43,6 +43,7 @@ export default function HomeScreen() {
     const route = routes[hotspot];
     if (route) router.push(route);
   };
+
   return (
     <NavayiScreen>
       <View style={[styles.between, { marginBottom: 24 }]}> 
@@ -51,36 +52,31 @@ export default function HomeScreen() {
       </View>
 
       <Text style={styles.eyebrow}>SATURDAY, 28 NOVEMBER</Text>
-      <Text style={[styles.title, { marginTop: 8, maxWidth: 310 }]}>What would feel good right now?</Text>
-      <Text style={[styles.body, { marginTop: 9, maxWidth: 300 }]}>A small, living space for your sound, your story and your next quiet moment.</Text>
+      <Text style={[styles.title, { marginTop: 8, maxWidth: 310 }]}>Welcome home.</Text>
+      <Text style={[styles.body, { marginTop: 9, maxWidth: 300 }]}>Walk through the courtyard. Every object opens a quiet moment.</Text>
 
-      <AmbientBackdrop accent={selectedMood.accent} secondary="blue" style={homeStyles.hero} intensity={1.2}>
-        <View style={styles.between}>
-          <View style={{ flex: 1, paddingRight: 8 }}>
-            <Pill accent={selectedMood.accent} icon={selectedMood.icon}>For your {selectedMood.label.toLowerCase()}</Pill>
-            <Text style={homeStyles.heroTitle}>{selectedMood.prompt}</Text>
-            <Text style={homeStyles.heroBody}>Curated around your mood, not a playlist.</Text>
-            <Pressable onPress={() => router.push(moodRoutes[selectedMood.label])} style={({ pressed }) => [homeStyles.heroCta, pressed && { opacity: 0.7 }]}> 
-              <Text style={homeStyles.heroCtaText}>Enter this space</Text>
-              <Ionicons name="arrow-forward" size={16} color={COLORS.ink} />
-            </Pressable>
-          </View>
-          <LivingLight accent={selectedMood.accent} progress={0.18} />
-        </View>
-      </AmbientBackdrop>
+      <View style={{ marginTop: 8, marginBottom: 6 }}>
+        <MoonLogo />
+      </View>
 
+      <View style={{ marginTop: 20 }}>
+        <CourtyardHouse />
+      </View>
       <HouseScene onHotspot={openHouseHotspot} />
 
       <SectionHeader title="How are you arriving?" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 18 }}>
         {MOODS.map((mood) => <MoodOrb key={mood.label} mood={mood} selected={mood.label === selectedMood.label} onPress={() => setSelectedMood(mood)} />)}
       </ScrollView>
-
       <View style={homeStyles.quickGrid}>
         <QuickActionCard icon="moon-outline" title="Sleep" subtitle="Stories & timers" accent="lavender" onPress={() => router.push("/sleep")} />
         <QuickActionCard icon="mic-outline" title="Voice" subtitle="A private moment" accent="warm" onPress={() => router.push("/voice")} />
         <QuickActionCard icon="compass-outline" title="Explore" subtitle="Find a new realm" accent="teal" onPress={() => router.push("/explore")} />
       </View>
+      <Pressable onPress={() => router.push(moodRoutes[selectedMood.label])} style={homeStyles.moodCta}>
+        <Text style={homeStyles.moodCtaText}>{selectedMood.prompt}</Text>
+        <Ionicons name="arrow-forward" size={16} color={COLORS.ink} />
+      </Pressable>
 
       <SectionHeader title="Continue listening" action="See all" onAction={() => router.push("/player")} />
       <Pressable onPress={() => router.push("/player")} style={({ pressed }) => [homeStyles.continueCard, pressed && { opacity: 0.8 }]}> 
@@ -105,18 +101,13 @@ export default function HomeScreen() {
         <Text style={[styles.body, { marginTop: 8 }]}>A 12-minute guided pause for the space between a long day and a quieter night.</Text>
         <View style={[styles.row, { marginTop: 16 }]}><Pill accent="warm">12 min</Pill><Text style={[styles.tiny, { marginLeft: 10 }]}>Recommended for you</Text></View>
       </View>
-
-      <MiniPlayer />
     </NavayiScreen>
   );
 }
 
 const homeStyles = StyleSheet.create({
-  hero: { minHeight: 218, borderRadius: 28, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surface, padding: 20, marginTop: 24 },
-  heroTitle: { color: COLORS.text, fontSize: 22, lineHeight: 27, fontWeight: "800", marginTop: 17, maxWidth: 210, letterSpacing: -0.3 },
-  heroBody: { color: COLORS.muted, fontSize: 12, lineHeight: 17, marginTop: 8, maxWidth: 190 },
-  heroCta: { alignSelf: "flex-start", marginTop: 18, minHeight: 38, borderRadius: 14, paddingHorizontal: 13, backgroundColor: COLORS.lavender, flexDirection: "row", alignItems: "center" },
-  heroCtaText: { color: COLORS.ink, fontSize: 12, fontWeight: "800", marginRight: 7 },
+  moodCta: { alignSelf: "flex-start", marginTop: 12, minHeight: 38, borderRadius: 14, paddingHorizontal: 13, backgroundColor: COLORS.lavender, flexDirection: "row", alignItems: "center" },
+  moodCtaText: { color: COLORS.ink, fontSize: 12, fontWeight: "800", marginRight: 7 },
   continueCard: { minHeight: 96, borderRadius: 22, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.surface, padding: 12, flexDirection: "row", alignItems: "center" },
   continueArtwork: { width: 73, height: 73, borderRadius: 20, backgroundColor: `${COLORS.lavender}18`, alignItems: "center", justifyContent: "center" },
   continueTitle: { color: COLORS.text, fontSize: 16, fontWeight: "800", marginTop: 8 },

@@ -11,9 +11,10 @@ export default function TabLayout() {
   const bottomPadding = Platform.OS === "web" ? 10 : Math.max(insets.bottom, 10);
   return (
     <Tabs
+      backBehavior="initialRoute"
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.lavender,
+        tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.dim,
         tabBarButton: HapticTab,
         tabBarLabelStyle: { fontSize: 10, fontWeight: "700", marginBottom: 1 },
@@ -26,7 +27,7 @@ export default function TabLayout() {
           paddingTop: 8,
           paddingBottom: bottomPadding,
           borderRadius: 24,
-          backgroundColor: "#111B32F5",
+          backgroundColor: "#071326F5",
           borderTopWidth: 1,
           borderTopColor: COLORS.border,
           elevation: 0,
@@ -52,6 +53,6 @@ export default function TabLayout() {
 }
 
 const tabStyles = StyleSheet.create({
-  createOrb: { width: 47, height: 47, borderRadius: 24, backgroundColor: COLORS.lavender, alignItems: "center", justifyContent: "center", marginTop: -16, borderWidth: 4, borderColor: COLORS.ink },
+  createOrb: { width: 47, height: 47, borderRadius: 24, backgroundColor: COLORS.primary, alignItems: "center", justifyContent: "center", marginTop: -16, borderWidth: 4, borderColor: COLORS.ink },
   createOrbActive: { backgroundColor: COLORS.gold },
 });

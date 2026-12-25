@@ -32,3 +32,13 @@ export const accentColor = (accent: Accent = "lavender"): string => COLORS[accen
 
 /** Use two hexadecimal characters for opacity, e.g. alpha("lavender", "18"). */
 export const alpha = (accent: Accent, opacityHex: string): string => `${accentColor(accent)}${opacityHex}`;
+
+export const MOTION = {
+  fast: 160,
+  base: 280,
+  slow: 600,
+  camera: 700,
+} as const;
+
+/** Camera languages of the Home house (see docs: normal vs POV). */
+export type CameraMode = "normal" | "pov";

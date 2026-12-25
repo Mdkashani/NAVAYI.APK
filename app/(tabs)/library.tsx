@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AUDIO_ITEMS, COLORS } from "@/constants/navayi";
 import { useNavayiStore } from "@/constants/navayi-state";
-import { AudioRow, MiniPlayer, NavayiScreen, Pill, SectionHeader, styles } from "@/components/navayi/ui";
+import { AudioRow, NavayiScreen, Pill, SectionHeader, styles } from "@/components/navayi/ui";
 
 const FILTERS = ["Saved", "Created by me", "Favorites", "History", "Memories"];
 
@@ -25,7 +25,6 @@ export default function LibraryScreen() {
       {items.map((item, index) => <AudioRow key={`${item.title}-${index}`} item={item} playing={index === 0 && filter === "History"} onPress={() => router.push({ pathname: "/player", params: { title: item.title } })} />)}
       {items.length === 0 && <Text style={[styles.body, { textAlign: "center", paddingVertical: 28 }]}>Nothing here yet. Save a realm or create your first experience in Studio.</Text>}
       <View style={libraryStyles.collectionCard}><View style={styles.between}><View><Text style={styles.eyebrow}>PERSONAL COLLECTION</Text><Text style={libraryStyles.collectionTitle}>Slow Sunday</Text></View><Ionicons name="ellipsis-horizontal" size={21} color={COLORS.muted} /></View><Text style={[styles.body, { marginTop: 8 }]}>Rain, soft voices and low light. 7 experiences.</Text><View style={libraryStyles.collectionBottom}><View style={libraryStyles.miniStack}><View style={[libraryStyles.stackDot, { backgroundColor: COLORS.lavender }]} /><View style={[libraryStyles.stackDot, { backgroundColor: COLORS.teal, marginLeft: -8 }]} /><View style={[libraryStyles.stackDot, { backgroundColor: COLORS.warm, marginLeft: -8 }]} /></View><Text style={styles.tiny}>Edited 2 days ago</Text></View></View>
-      <MiniPlayer />
     </NavayiScreen>
   );
 }

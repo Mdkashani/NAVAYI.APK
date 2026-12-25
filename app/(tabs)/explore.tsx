@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { AUDIO_ITEMS, CATEGORIES, COLORS, REALMS } from "@/constants/navayi";
-import { AudioRow, IconButton, MiniPlayer, NavayiScreen, Pill, RealmCard, SectionHeader, styles } from "@/components/navayi/ui";
+import { AudioRow, IconButton, NavayiScreen, Pill, RealmCard, SectionHeader, styles } from "@/components/navayi/ui";
 
 export default function ExploreScreen() {
   const router = useRouter();
@@ -49,7 +49,6 @@ export default function ExploreScreen() {
       <SectionHeader title={query ? "Matching experiences" : "Keep exploring"} />
       {filtered.slice(0, 4).map((item) => <AudioRow key={item.title} item={item} onPress={() => router.push("/player")} />)}
       {filtered.length === 0 && <Text style={[styles.body, { textAlign: "center", paddingVertical: 30 }]}>No realm found yet. Try “rain”, “story” or “voice”.</Text>}
-      <MiniPlayer />
     </NavayiScreen>
   );
 }

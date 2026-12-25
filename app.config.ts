@@ -73,7 +73,8 @@ const config: ExpoConfig = {
   extra: publicRuntime,
   orientation: "portrait",
   icon: "./assets/images/icon.png",
-  scheme: env.scheme,
+  // Keep the legacy generated scheme (OAuth callback depends on it) and add the product scheme: navayi://player, navayi://sleep ...
+  scheme: [env.scheme, "navayi"],
   userInterfaceStyle: "automatic",
   ios: {
     supportsTablet: true,
@@ -99,6 +100,10 @@ const config: ExpoConfig = {
         data: [
           {
             scheme: env.scheme,
+            host: "*",
+          },
+          {
+            scheme: "navayi",
             host: "*",
           },
         ],

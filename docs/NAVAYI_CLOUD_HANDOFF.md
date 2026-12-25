@@ -1,6 +1,8 @@
 # سند تحویل حرفه‌ای NAVAYI برای ادامه‌ی توسعه
 
-پرامپت اجرایی مستقیم برای Cloud در فایل [`NAVAYI_CLOUD_PROMPT.md`](./NAVAYI_CLOUD_PROMPT.md) قرار دارد. Cloud باید آن فایل را به‌عنوان دستور شروع، همراه با این سند، مطالعه کند.
+این سند تاریخچه و محدوده‌ی محصول را ثبت می‌کند. دستور شروع Cloud در [`NAVAYI_CLOUD_PROMPT.md`](./NAVAYI_CLOUD_PROMPT.md) و نقشه‌ی فنی/اجرایی مرحله‌به‌مرحله در [`NAVAYI_PRODUCTION_EXECUTION_GUIDE.md`](./NAVAYI_PRODUCTION_EXECUTION_GUIDE.md) قرار دارد. Cloud باید هر سه سند را پیش از توسعه مطالعه کند؛ راهنمای فنی جدید مرجع مراحل، تست، امنیت، معیار پذیرش و انتشار است.
+
+> **توجه به تازگی اطلاعات:** وضعیت Git، فایل‌های untracked، commitها، CI و تست‌های ذکرشده در بخش‌های بعدی snapshotهای تاریخی‌اند. آن‌ها را وضعیت زنده فرض نکن. پیش از هر تغییر، branch و working tree و آخرین commit را از GitHub و محیط اجرایی دوباره بررسی کن. فقط شاخه‌ی `navayi-expo-mobile` مجاز به توسعه است؛ `main` بدون تصمیم معماری تغییر نکند.
 
 ## ۱. خلاصه‌ی اجرایی
 
@@ -723,3 +725,16 @@ Settings:
 ## ۱۰. وضعیت پایان این سند
 
 NAVAYI از مرحله‌ی prototype، flowهای اولیه، backend دوگانه و Intro موشن عبور کرده است. کار اصلی باقی‌مانده، تبدیل ساختار مفهومی به یک محصول production-ready است: design system واقعی، routeهای کامل، state management صوتی، اتصال کامل دو backend، Voice Studio، Living Memory، Living Light، Live Conversation، تست native و انتشار امن.
+
+
+## تکمیل مرجع تحویل و برنامه‌ی اجرایی
+
+مرجع اصلی دستور Cloud اکنون [NAVAYI_CLOUD_MASTER_PROMPT.md](./NAVAYI_CLOUD_MASTER_PROMPT.md) است. برنامه‌ی فنی گام‌به‌گام و Sprintها در [NAVAYI_PRODUCTION_EXECUTION_GUIDE.md](./NAVAYI_PRODUCTION_EXECUTION_GUIDE.md) قرار دارد. پیش از اجرای هر ادعای وضعیت، branch و HEAD فعلی را بررسی کن؛ SHAهای ذکرشده در تاریخچه، از جمله `411ea83` و `9b958bd`، به‌تنهایی نشان‌دهنده‌ی HEAD فعلی نیستند.
+
+### مرجع ارائه‌ی مفهومی
+
+ارائه‌ی ۱۱ اسلایدی «جزئیات کانسپت و فلوچارت صفحات خانه‌ی نوایی» مرجع مفهومی محصول است: خانه و فضاها، معماری اطلاعات پنج‌تب، ورود، Home، Explore، Create، Player/Sleep، Voice/Presence، Living Memory، Living Light، VIP و UI states. این ارائه تأیید پیاده‌سازی یا آمادگی انتشار محسوب نمی‌شود.
+
+### مرجع الهام معماری
+
+الهام از مسجد نصیرالملک شیراز صرفاً برای نور صبح، رنگ عبوری از شیشه، سایه و ریتم فضایی است. از کپی پلان، محراب، کتیبه یا تزئینات مذهبی خودداری شود. پالت مرجع در راهنمای فنی ثبت شده و باید از طریق tokenهای واحد اعمال شود.

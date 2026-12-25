@@ -144,7 +144,7 @@ export function IconButton({
       onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
         localStyles.iconButton,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: filled ? COLORS.lavender : COLORS.surfaceMuted },
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: filled ? COLORS.primary : COLORS.surfaceMuted },
         pressed && !disabled && { opacity: 0.72, transform: [{ scale: 0.96 }] },
         disabled && { opacity: 0.42 },
       ]}
@@ -197,7 +197,7 @@ export function PrimaryButton({
   onPress,
   icon,
   full = true,
-  accent = "lavender",
+  accent = "teal",
   disabled = false,
 }: {
   title: string;

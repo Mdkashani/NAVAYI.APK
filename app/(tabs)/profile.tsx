@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { COLORS } from "@/constants/navayi";
-import { IconButton, MiniPlayer, NavayiScreen, Pill, SectionHeader, styles } from "@/components/navayi/ui";
+import { IconButton, NavayiScreen, Pill, SectionHeader, styles } from "@/components/navayi/ui";
 
 const PROFILE_ROWS = [
   { title: "Personalization", subtitle: "Your moods, recommendations and rhythm", icon: "sparkles-outline" as const, route: "/settings" as const },
@@ -22,7 +22,6 @@ export default function ProfileScreen() {
       <Pressable onPress={() => router.push("/vip")} style={({ pressed }) => [profileStyles.vipCard, pressed && { opacity: 0.8 }]}><View style={styles.between}><Pill accent="gold" icon="sparkles-outline">NAVAYI VIP</Pill><Ionicons name="arrow-forward" size={20} color={COLORS.gold} /></View><Text style={profileStyles.vipTitle}>More depth for your inner world.</Text><Text style={styles.body}>Premium sleep worlds, advanced creation and more intimate voice experiences.</Text><Text style={profileStyles.vipLink}>Explore membership benefits <Ionicons name="arrow-forward" size={14} color={COLORS.gold} /></Text></Pressable>
       <SectionHeader title="Preferences & account" />
       <View style={profileStyles.settingsCard}>{PROFILE_ROWS.map((row) => <Pressable key={row.title} onPress={() => router.push(row.route)} style={({ pressed }) => [profileStyles.settingRow, pressed && { opacity: 0.7 }]}><View style={profileStyles.settingIcon}><Ionicons name={row.icon} size={19} color={COLORS.lavender} /></View><View style={{ flex: 1, marginHorizontal: 12 }}><Text style={profileStyles.settingTitle}>{row.title}</Text><Text style={styles.tiny}>{row.subtitle}</Text></View><Ionicons name="chevron-forward" size={17} color={COLORS.dim} /></Pressable>)}</View>
-      <MiniPlayer />
     </NavayiScreen>
   );
 }
