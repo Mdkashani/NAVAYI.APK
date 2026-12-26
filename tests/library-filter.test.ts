@@ -20,6 +20,11 @@ describe("filterLibraryItems", () => {
     expect(filterLibraryItems({ items, filter: "Created by me", savedTitles: [], historyTitles: [], createdTitles: ["Forest"] })).toEqual([{ title: "Forest" }]);
   });
 
+  it("keeps separately created items with duplicate titles", () => {
+    const duplicates = [{ title: "Same", id: "newer" }, { title: "Same", id: "older" }];
+    expect(filterLibraryItems({ items: duplicates, filter: "Created by me", savedTitles: [], historyTitles: [], createdTitles: ["Same"] })).toEqual(duplicates);
+  });
+
   it("preserves most-recent-first history order", () => {
     expect(filterLibraryItems({ items, filter: "History", savedTitles: [], historyTitles: ["Moon", "Rain"], createdTitles: [] })).toEqual([{ title: "Moon" }, { title: "Rain" }]);
   });
