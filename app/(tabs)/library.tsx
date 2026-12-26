@@ -6,15 +6,16 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { AUDIO_ITEMS, COLORS } from "@/constants/navayi";
 import { useNavayiStore } from "@/constants/navayi-state";
 import { AudioRow, NavayiScreen, Pill, SectionHeader, styles } from "@/components/navayi/ui";
+import { filterLibraryItems, type LibraryFilter } from "@/lib/library/filter";
 
-const FILTERS = ["Saved", "Created by me", "Favorites", "History", "Memories"];
+const FILTERS: LibraryFilter[] = ["All", "Saved", "Created by me", "History", "Memories"];
 
 export default function LibraryScreen() {
   const router = useRouter();
-  const [filter, setFilter] = useState(FILTERS[0]);
+  const [filter, setFilter] = useState<LibraryFilter>(FILTERS[0]);
   const store = useNavayiStore();
   const allItems = [...store.created, ...AUDIO_ITEMS.filter((item) => !store.created.some((created) => created.title === item.title))];
-  const items = filter === "Created by me" ? store.created : filter === "Favorites" ? allItems.filter((item) => store.saved.includes(item.title)) : filter === "History" ? allItems.filter((item) => store.history.includes(item.title)) : filter === "Memories" ? AUDIO_ITEMS.slice(2, 3) : allItems;
+  const items = filterLibraryItems({ items: allItems, filter, savedTitles: store.saved, historyTitles: store.history, createdTitles: store.created.map((item) => item.title) });
   return (
     <NavayiScreen>
       <View style={styles.between}><View><Text style={styles.eyebrow}>YOUR LIBRARY</Text><Text style={[styles.title, { marginTop: 7 }]}>Keep what moves you.</Text></View><Ionicons name="bookmarks-outline" size={27} color={COLORS.lavender} /></View>
