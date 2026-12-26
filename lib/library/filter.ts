@@ -27,8 +27,10 @@ export function filterLibraryItems<T extends { title: string }>({
   switch (filter) {
     case "Saved":
       return inRequestedOrder(items, savedTitles);
-    case "Created by me":
-      return inRequestedOrder(items, createdTitles);
+    case "Created by me": {
+      const created = new Set(createdTitles);
+      return items.filter((item) => created.has(item.title));
+    }
     case "History":
       return inRequestedOrder(items, historyTitles);
     case "Memories":
